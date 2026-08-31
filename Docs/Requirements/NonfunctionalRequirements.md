@@ -149,3 +149,4 @@ Requisitos relacionados à conformidade com leis, regulamentações e normas apl
 | **Compatibilidade** | 2 |
 | **Usabilidade** | 4 |
 | **Conformidade Legal** | 10 |
+| ***Total***| 52 |
