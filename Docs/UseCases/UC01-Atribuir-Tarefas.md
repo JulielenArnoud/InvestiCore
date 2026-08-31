@@ -1,6 +1,6 @@
 ## UC01 – Atribuir Tarefas
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC01 - Atribuir Tarefas |
 | **Ator Principal** | Chefe de Investigação |

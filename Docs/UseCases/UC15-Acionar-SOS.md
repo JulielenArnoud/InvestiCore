@@ -1,6 +1,6 @@
 ## UC15 – Acionar SOS
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC15 - Acionar SOS |
 | **Ator** | Investigador |

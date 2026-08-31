@@ -1,6 +1,6 @@
 ## UC05 – Consultar Dados OSINT
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC05 - Consultar Dados OSINT |
 | **Ator** | Investigador |

@@ -1,6 +1,6 @@
 ## UC10 – Registrar Atividades de Campo
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC10 - Registrar Atividades de Campo |
 | **Ator Principal** | Investigador |

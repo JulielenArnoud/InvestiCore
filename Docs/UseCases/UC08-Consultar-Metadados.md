@@ -1,6 +1,6 @@
 ## UC08 – Consultar Metadados
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC08 - Consultar Metadados |
 | **Ator** | Investigador |

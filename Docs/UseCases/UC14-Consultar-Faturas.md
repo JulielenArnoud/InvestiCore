@@ -1,6 +1,6 @@
 ## UC14 – Consultar Faturas
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC14 - Consultar Faturas |
 | **Ator** | Cliente |

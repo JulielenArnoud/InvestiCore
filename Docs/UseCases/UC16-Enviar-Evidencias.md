@@ -1,6 +1,6 @@
 ## UC16 – Enviar Evidências
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC16 - Enviar Evidências |
 | **Ator** | Perito |

@@ -1,6 +1,6 @@
 ## UC03 – Criar Dossiê
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC03 - Criar Dossiê |
 | **Ator** | Analista de Backoffice |

@@ -1,6 +1,6 @@
 ## UC13 – Realizar Extração Forense
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC13 - Realizar Extração Forense |
 | **Ator Principal** | Perito |

@@ -1,6 +1,6 @@
 ## UC17 – Solicitar Análise de Vídeo
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC17 - Solicitar Análise de Vídeo |
 | **Ator** | Perito |

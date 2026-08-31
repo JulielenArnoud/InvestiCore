@@ -1,6 +1,6 @@
 ## UC11 – Consultar Vínculos
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC11 - Consultar Vínculos |
 | **Ator Principal** | Investigador |

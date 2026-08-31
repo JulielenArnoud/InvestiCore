@@ -1,6 +1,6 @@
 ## UC06 – Gerenciar Casos
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC06 (era: "Alterar Status do Caso") - Gerenciar Casos |
 | **Ator** | Analista de Backoffice |

@@ -1,6 +1,6 @@
 ## UC07 – Registrar Despesas
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC07 - Registrar Despesas |
 | **Ator** | Analista de Backoffice |

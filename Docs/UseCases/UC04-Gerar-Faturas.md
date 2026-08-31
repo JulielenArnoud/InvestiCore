@@ -1,6 +1,6 @@
 ## UC04 – Gerar Faturas
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC04- Gerar Faturas |
 | **Ator** | Analista de Backoffice |

@@ -1,6 +1,6 @@
 ## UC02 – Aprovar Relatórios
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC02 - Aprovar Relatórios |
 | **Ator Principal** | Chefe de Investigação |

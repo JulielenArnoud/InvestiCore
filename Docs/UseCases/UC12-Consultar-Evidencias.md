@@ -1,6 +1,6 @@
 ## UC12 – Consultar Evidências
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC12 - Consultar Evidências |
 | **Atores Principais** | Perito e Investigador |

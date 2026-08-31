@@ -1,6 +1,6 @@
 ## UC09 – Solicitar Investigação
 
-| Campo | Valor |
+|  |  |
 |---|---|
 | **Nome do Caso de Uso** | UC09 - Solicitar Investigação |
 | **Ator** | Cliente |
