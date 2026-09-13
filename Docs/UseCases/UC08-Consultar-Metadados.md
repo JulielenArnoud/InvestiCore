@@ -1,4 +1,4 @@
-## UC08 – Consultar Metadados
+## UC08 – Consultar metadados
 
 |  |  |
 |---|---|
@@ -21,25 +21,25 @@
 | | 5. O sistema extrai os metadados disponíveis |
 | | 6. O sistema exibe as informações ao usuário |
 
-### Cenário alternativo - Metadados parciais
+### Cenário Alternativo - Metadados Parciais
 
 | Ator | Sistema |
 |---|---|
 | | 1. O sistema identifica que nem todos os dados estão disponíveis<br>2. O sistema exibe apenas os metadados encontrados<br>3. O sistema informa limitação ao usuário |
 
-### Cenário de Erro I - Arquivo sem metadados
+### Cenário de Erro I - Arquivo sem Metadados
 
 | Ator | Sistema |
 |---|---|
 | | 1. O sistema não encontra informações no arquivo<br>2. O sistema informa que não há metadados disponíveis |
 
-### Cenário de Erro II - Formato não suportado
+### Cenário de Erro II - Formato não Suportado
 
 | Ator | Sistema |
 |---|---|
 | | 1. O sistema identifica formato incompatível<br>2. O sistema exibe mensagem de erro |
 
-### Cenário de Erro III - Falha no processamento
+### Cenário de Erro III - Falha no Processamento
 
 | Ator | Sistema |
 |---|---|

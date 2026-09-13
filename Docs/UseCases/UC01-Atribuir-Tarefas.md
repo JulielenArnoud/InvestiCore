@@ -1,8 +1,8 @@
-## UC01 – Atribuir Tarefas
+## UC01 – Atribuir tarefas
 
 |  |  |
 |---|---|
-| **Nome do Caso de Uso** | UC01 - Atribuir Tarefas |
+| **Nome do Caso de Uso** | UC01 - Atribuir tarefas |
 | **Ator Principal** | Chefe de Investigação |
 | **Atores Secundários** | Investigador |
 | **Resumo** | Permite ao Chefe de Investigação criar uma tarefa ou diligência, vinculá-la a um caso de investigação e atribuí-la a um Investigador. |

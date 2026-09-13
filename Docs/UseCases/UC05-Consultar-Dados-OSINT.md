@@ -1,11 +1,11 @@
-## UC05 – Consultar Dados OSINT
+## UC05 – Consultar dados OSINT
 
 |  |  |
 |---|---|
-| **Nome do Caso de Uso** | UC05 - Consultar Dados OSINT |
+| **Nome do Caso de Uso** | UC05 - Consultar dados OSINT |
 | **Ator** | Investigador |
 | **Atores Secundários** | Fontes OSINT (sistema externo) |
-| **Resumo** | Permite consultar, em fontes públicas externas (redes sociais, bases públicas, mecanismos de busca — OSINT), dados sobre uma entidade relacionada ao caso. |
+| **Resumo** | Permite consultar, em fontes públicas externas (redes sociais, bases públicas, mecanismos de busca — OSINT), dados sobre uma entidade relacionada ao caso, complementando a base interna do sistema. |
 | **Pré-condições** | Usuário autenticado<br>Fonte OSINT (sistema externo) disponível/acessível |
 | **Pós-condições** | Dados exibidos |
 
@@ -18,20 +18,20 @@
 | | 3. Sistema envia a consulta às fontes OSINT (sistema externo) e aguarda o retorno |
 | | 4. Sistema exibe resultados consolidados |
 
-### Cenário alternativo - Analisar metadados
+### Cenário Alternativo - Analisar Metadados
 
 | Ator | Sistema |
 |---|---|
 | 1. Usuário solicita análise detalhada | |
 | | 2. Executa Caso de Uso "Consultar Metadados" |
 
-### Cenário de Erro I - Nenhum dado encontrado
+### Cenário de Erro I - Nenhum Dado Encontrado
 
 | Ator | Sistema |
 |---|---|
 | | Sistema informa ausência de resultados |
 
-### Cenário de Erro II - Falha na fonte externa
+### Cenário de Erro II - Falha na Fonte Externa
 
 | Ator | Sistema |
 |---|---|

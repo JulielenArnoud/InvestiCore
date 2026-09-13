@@ -1,4 +1,4 @@
-## UC21 – Editar Relatórios
+## UC21 – Editar relatórios
 
 |  |  |
 |---|---|
@@ -34,7 +34,7 @@
 | | 4. O sistema altera o status para "Aguardando Aprovação". |
 | | 5. O sistema disponibiliza o relatório ao Chefe de Investigação. |
 
-### Cenário de Erro I - Relatório Não Editável
+### Cenário de Erro I - Relatório não Editável
 
 | Ator | Sistema |
 |---|---|

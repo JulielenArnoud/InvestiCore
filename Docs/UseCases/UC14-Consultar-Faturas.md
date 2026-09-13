@@ -1,4 +1,4 @@
-## UC14 – Consultar Faturas
+## UC14 – Consultar faturas
 
 |  |  |
 |---|---|
@@ -20,20 +20,20 @@
 | 4. O ator seleciona uma fatura | |
 | | 5. O sistema exibe os detalhes da fatura |
 
-### Cenário alternativo - Filtrar faturas
+### Cenário Alternativo - Filtrar Faturas
 
 | Ator | Sistema |
 |---|---|
 | 1. O ator aplica filtros (data, valor, status) | |
 | | 2. O sistema exibe resultados filtrados |
 
-### Cenário de Erro I - Nenhuma fatura encontrada
+### Cenário de Erro I - Nenhuma Fatura Encontrada
 
 | Ator | Sistema |
 |---|---|
 | | 1. O sistema não encontra registros<br>2. O sistema informa ausência de dados |
 
-### Cenário de Erro II - Acesso não autorizado
+### Cenário de Erro II - Acesso não Autorizado
 
 | Ator | Sistema |
 |---|---|
