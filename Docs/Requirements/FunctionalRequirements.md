@@ -12,7 +12,7 @@ Requisitos relacionados à criação, solicitação, atribuição e gerenciament
 | **RF03** | O sistema deve permitir que o Back-Office Analyst crie um dossiê de investigação, disponibilizando-o para uso.              | Back-Office Analyst   | UC03 |
 | **RF06** | O sistema deve permitir que o Back-Office Analyst altere o status de um caso para em andamento, concluído ou arquivado.     | Back-Office Analyst   | UC06 |
 | **RF09** | O sistema deve permitir que os Clientes enviem uma solicitação de Investigação fornecendo informações iniciais do caso.     | Client                | UC09 |
-| **RF15** | O sistema deve permitir que o Investigador visualize a lista de tarefas atribuídas a ele.                                   | Investigator          | UC15 |
+| **RF15** | O sistema deve permitir que o Investigador visualize a lista de tarefas atribuídas a ele.                                   | Investigator          | UC20 |
 | **RF22** | O sistema deve permitir que o Back-Office Analyst gerencie (crie, edite) entidades investigadas.                            | Back-Office Analyst   | UC22 |
 | **RF23** | O sistema deve permitir que o Head of Investigation monitore a localização da equipe via GPS.                               | Head of Investigation | UC23 |
 
@@ -27,10 +27,10 @@ Requisitos relacionados à coleta, consulta, extração e análise de evidência
 | **RF08** | O sistema deve permitir que o Investigador analise metadados de arquivos (imagens, documentos, vídeos), permitindo a extração de informações como localização, data, dispositivo e autoria. | Investigator                  | UC08 |
 | **RF12** | O sistema deve permitir que investigadores e peritos forenses visualizem evidências digitais armazenadas no cofre digital, gerando um registro de auditoria para cada acesso.               | Investigator, Forensic Expert | UC12 |
 | **RF13** | O sistema deve permitir que o perito forense realize a extração forense de dispositivos apreendidos, recuperando arquivos excluídos e gerando um relatório automático.                      | Forensic Expert               | UC13 |
-| **RF17** | O sistema deve permitir que o Investigador visualize a análise de geolocalização relacionada a uma entidade ou caso investigado.                                                            | Investigator                  | UC17 |
-| **RF18** | O sistema deve permitir que o Perito Forense envie evidências coletadas para um caso.                                                                                                       | Forensic Expert               | UC18 |
-| **RF19** | O sistema deve permitir que o Perito Forense solicite uma análise de vídeo para uma evidência.                                                                                              | Forensic Expert               | UC19 |
-| **RF20** | O sistema deve permitir que o Perito Forense visualize os resultados de uma análise de vídeo solicitada.                                                                                    | Forensic Expert               | UC20 |
+| **RF17** | O sistema deve permitir que o Investigador visualize a análise de geolocalização relacionada a uma entidade ou caso investigado.                                                            | Investigator                  | UC19 |
+| **RF18** | O sistema deve permitir que o Perito Forense envie evidências coletadas para um caso.                                                                                                       | Forensic Expert               | UC16 |
+| **RF19** | O sistema deve permitir que o Perito Forense solicite uma análise de vídeo para uma evidência.                                                                                              | Forensic Expert               | UC17 |
+| **RF20** | O sistema deve permitir que o Perito Forense visualize os resultados de uma análise de vídeo solicitada.                                                                                    | Forensic Expert               | UC18 |
 
 ---
 
@@ -63,7 +63,7 @@ Requisitos relacionados ao suporte às atividades realizadas durante as operaç�
 
 | ID       | Requisito                                                                                   | Ator(es)     | UC   |
 | :------- | :------------------------------------------------------------------------------------------ | :----------- | :--- |
-| **RF16** | O sistema deve permitir que o Investigador acione um alerta SOS durante operações de campo. | Investigator | UC16 |
+| **RF16** | O sistema deve permitir que o Investigador acione um alerta SOS durante operações de campo. | Investigator | UC15 |
 
 ---
 

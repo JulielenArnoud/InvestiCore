@@ -90,12 +90,12 @@ Nesta seção estão os requisitos funcionais definidos para o MVP e suas respec
 | RF12 | Must Have | Incluído | UC12 |
 | RF13 | Must Have | Incluído | UC13 |
 | RF14 | Should Have | Incluído | UC14 |
-| RF15 | Must Have | Incluído | UC15 |
-| RF16 | Should Have | Adiado | UC16 |
-| RF17 | Could Have | Adiado | UC17 |
-| RF18 | Must Have | Incluído | UC18 |
-| RF19 | Could Have | Adiado | UC19 |
-| RF20 | Could Have | Adiado | UC20 |
+| RF15 | Must Have | Incluído | UC20 |
+| RF16 | Should Have | Adiado | UC15 |
+| RF17 | Could Have | Adiado | UC19 |
+| RF18 | Must Have | Incluído | UC16 |
+| RF19 | Could Have | Adiado | UC17 |
+| RF20 | Could Have | Adiado | UC18 |
 | RF21 | Should Have | Adiado | UC21 |
 | RF22 | Must Have | Incluído | UC22 |
 | RF23 | Could Have | Adiado | UC23 |
@@ -304,7 +304,7 @@ Nesta seção estão os requisitos funcionais definidos para o MVP e suas respec
 **Requisito:** O sistema deve permitir que o Investigador visualize a lista de tarefas atribuídas a ele.
 
 **Ator:** Investigator  
-**UC:** UC15  
+**UC:** UC20  
 **Prioridade:** Must Have  
 **Status:** Incluído no MVP
 
@@ -318,7 +318,7 @@ Nesta seção estão os requisitos funcionais definidos para o MVP e suas respec
 **Requisito:** O sistema deve permitir que o Investigador acione um alerta SOS durante operações de campo.
 
 **Ator:** Investigator  
-**UC:** UC16  
+**UC:** UC15  
 **Prioridade:** Should Have  
 **Status:** Adiado
 
@@ -332,7 +332,7 @@ Nesta seção estão os requisitos funcionais definidos para o MVP e suas respec
 **Requisito:** O sistema deve permitir que o Investigador visualize a análise de geolocalização relacionada a uma entidade ou caso investigado.
 
 **Ator:** Investigator  
-**UC:** UC17  
+**UC:** UC19  
 **Prioridade:** Could Have  
 **Status:** Adiado
 
@@ -346,7 +346,7 @@ Nesta seção estão os requisitos funcionais definidos para o MVP e suas respec
 **Requisito:** O sistema deve permitir que o Perito Forense envie evidências coletadas para um caso.
 
 **Ator:** Forensic Expert  
-**UC:** UC18  
+**UC:** UC16  
 **Prioridade:** Must Have  
 **Status:** Incluído no MVP
 
@@ -360,7 +360,7 @@ Nesta seção estão os requisitos funcionais definidos para o MVP e suas respec
 **Requisito:** O sistema deve permitir que o Perito Forense solicite uma análise de vídeo para uma evidência.
 
 **Ator:** Forensic Expert  
-**UC:** UC19  
+**UC:** UC17  
 **Prioridade:** Could Have  
 **Status:** Adiado
 
@@ -374,7 +374,7 @@ Nesta seção estão os requisitos funcionais definidos para o MVP e suas respec
 **Requisito:** O sistema deve permitir que o Perito Forense visualize os resultados de uma análise de vídeo solicitada.
 
 **Ator:** Forensic Expert  
-**UC:** UC20  
+**UC:** UC18  
 **Prioridade:** Could Have  
 **Status:** Adiado
 
@@ -437,8 +437,8 @@ Os seguintes casos de uso serão incluídos na primeira versão:
 | UC12 | Consulta de evidências digitais | RF12 | Must Have |
 | UC13 | Extração forense de dispositivos | RF13 | Must Have |
 | UC14 | Consulta de faturas pelo cliente | RF14 | Should Have |
-| UC15 | Visualização das tarefas atribuídas | RF15 | Must Have |
-| UC18 | Submissão de evidências coletadas | RF18 | Must Have |
+| UC20 | Visualização das tarefas atribuídas | RF15 | Must Have |
+| UC16 | Submissão de evidências coletadas | RF18 | Must Have |
 | UC22 | Gerenciamento de entidades investigadas | RF22 | Must Have |
 
 A seleção considera os requisitos classificados como Must Have na priorização. O RF14 também foi incluído por completar o fluxo básico de faturamento para o cliente.
