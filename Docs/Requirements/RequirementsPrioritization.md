@@ -83,7 +83,7 @@ Exemplo: "Suporte a 10.000 acessos simultâneos" (se a previsão de usuários pa
 | **RNF-USU-04** | S (Should) | WCAG é um diferencial de inclusão, mas para uma ferramenta forense interna (B2B), a ausência não quebra contrato nem lei (a menos que seja órgão público). |
 | **RNF-LEG-01** | M (Must) | Violar a LGPD gera multas pesadas (até 2% do faturamento) e sanções. É absolutamente obrigatório estar em conformidade. |
 | **RNF-LEG-02** | S (Should) | O RIPD é uma exigência documental; o sistema pode auxiliar na geração, mas a análise de risco pode ser feita fora do sistema em V1. |
-| **RNF-LEG-03** | M (Must) | O sistema deve ter rastreabilidade para permitir a notificação em até 72h em caso de violação. É um prazo legal imperativo. |
+| **RNF-LEG-03** | M (Should) | O sistema deve ter rastreabilidade para permitir a notificação em até 72h em caso de violação. É um prazo legal imperativo. |
 | **RNF-LEG-04** | M (Must) | *Privacy by Design* é um princípio legal da LGPD; deve ser aplicado desde a concepção do sistema, não podendo ser postergado. |
 | **RNF-LEG-05** | C (Could) | Pseudonimização em ambientes de não-produção é uma boa prática de segurança, mas sua ausência não impacta a operação do sistema em V1. |
 | **RNF-LEG-06** | S (Should) | A portabilidade é um direito do titular, mas em V1 pode ser atendida via exportação manual de relatórios em CSV/PDF (não quebra a lei imediatamente). |
