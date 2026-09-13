@@ -72,7 +72,7 @@ A consulta das faturas corresponde ao RF14, classificado como Should Have. Esse 
 
 ## 2. Requisitos Funcionais do MVP
 
-Para facilitar a consulta durante a avaliação, os requisitos funcionais são apresentados em ordem numérica. As caixas abaixo permitem visualizar a descrição do requisito sem precisar consultar outro arquivo.
+Nesta seção estão os requisitos funcionais definidos para o MVP e suas respectivas prioridades.
 
 | ID | Prioridade | Status no MVP | UC |
 | :--- | :--- | :--- | :--- |
