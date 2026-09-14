@@ -1,0 +1,24 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+
+# Caches de testes e linters
+.pytest_cache/
+.ruff_cache/
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# IDEs e editores
+.idea/
+.vscode/
+
+# Bancos de dados locais (SQLite)
+*.db
+*.sqlite
+*.sqlite3
