@@ -1,4 +1,4 @@
-// Serviço responsável por conversar com o endpoint de Investigation
+﻿// Serviço responsável por conversar com o endpoint de Investigation
 // Requests da API (RF09 / UC09, ver Issue 20 no backend).
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
@@ -47,3 +47,22 @@ export async function createInvestigationRequest({ caseDescription, clientName }
 
   return data
 }
+
+// Lista as solicitações registradas, usado pela tela de criação de
+// dossiê (Issue 33) para o analista escolher a solicitação de origem.
+export async function listInvestigationRequests() {
+  let response
+
+  try {
+    response = await fetch(`${API_BASE_URL}/investigation-requests`)
+  } catch {
+    throw new InvestigationRequestApiError('Não foi possível carregar as solicitações.')
+  }
+
+  if (!response.ok) {
+    throw new InvestigationRequestApiError('Não foi possível carregar as solicitações.', response.status)
+  }
+
+  return response.json()
+}
+

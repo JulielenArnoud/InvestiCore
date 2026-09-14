@@ -5,6 +5,10 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.interface.api.routers.dossies import router as dossies_router
+from app.interface.api.routers.investigated_entities import (
+    router as investigated_entities_router,
+)
 from app.interface.api.routers.investigation_requests import router as investigation_requests_router
 
 app = FastAPI(
@@ -26,8 +30,11 @@ app.add_middleware(
 )
 
 app.include_router(investigation_requests_router)
+app.include_router(dossies_router)
+app.include_router(investigated_entities_router)
 
 
 @app.get("/", tags=["Status"])
 def root() -> dict[str, str]:
     return {"status": "ok"}
+

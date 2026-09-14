@@ -1,4 +1,4 @@
-.counter {
+﻿.counter {
   font-size: 16px;
   padding: 5px 10px;
   border-radius: 5px;
@@ -182,3 +182,31 @@
     border-right-color: var(--border);
   }
 }
+
+.app-tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.app-tab {
+  font-size: 15px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  color: var(--text-h);
+  background: transparent;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.app-tab:hover {
+  border-color: var(--accent-border);
+}
+
+.app-tab.active {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: transparent;
+}
+
