@@ -1,4 +1,4 @@
-## UC07 – Registrar Despesas
+## UC07 – Registrar despesas
 
 |  |  |
 |---|---|
@@ -20,7 +20,7 @@
 | 5. Confirma | |
 | | 6. Sistema salva |
 
-### Cenário de Erro - Valor inválido
+### Cenário de Erro - Valor Inválido
 
 | Ator | Sistema |
 |---|---|

@@ -1,34 +1,43 @@
-﻿import { useState } from 'react'
-import InvestigationRequestForm from './components/InvestigationRequestForm'
-import DossieWorkspace from './components/DossieWorkspace'
-import './App.css'
+﻿import { Route, Routes } from "react-router-dom";
+import { AppLayout } from "./layouts/AppLayout";
+import { Login } from "./pages/Login";
+import { Dashboard } from "./pages/Dashboard";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { PROTECTED_ROUTES } from "./data/routesConfig";
+import "./App.css";
 
-function App() {
-  const [activeTab, setActiveTab] = useState('request')
-
-  return (
-    <main>
-      <nav className="app-tabs">
-        <button
-          type="button"
-          className={activeTab === 'request' ? 'app-tab active' : 'app-tab'}
-          onClick={() => setActiveTab('request')}
-        >
-          Solicitar investigação
-        </button>
-        <button
-          type="button"
-          className={activeTab === 'dossie' ? 'app-tab active' : 'app-tab'}
-          onClick={() => setActiveTab('dossie')}
-        >
-          Dossiê
-        </button>
-      </nav>
-
-      {activeTab === 'request' ? <InvestigationRequestForm /> : <DossieWorkspace />}
-    </main>
-  )
+function Placeholder({ title }) {
+  return <h2>{title} (em construção)</h2>;
 }
 
-export default App
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
 
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <AppLayout />
+          </ProtectedRoute>
+        }
+      >
+        {/* Painel inicial: qualquer perfil autenticado pode ver */}
+        <Route index element={<Dashboard />} />
+
+        {PROTECTED_ROUTES.map(({ path, label, role }) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <ProtectedRoute allowedRoles={[role]}>
+                <Placeholder title={label} />
+              </ProtectedRoute>
+            }
+          />
+        ))}
+      </Route>
+    </Routes>
+  );
+}

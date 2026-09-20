@@ -1,8 +1,8 @@
-## UC02 – Aprovar Relatórios
+## UC02 – Aprovar relatórios
 
 |  |  |
 |---|---|
-| **Nome do Caso de Uso** | UC02 - Aprovar Relatórios |
+| **Nome do Caso de Uso** | UC02 - Aprovar relatórios |
 | **Ator Principal** | Chefe de Investigação |
 | **Atores Secundários** | N/A |
 | **Resumo** | Este caso de uso descreve os passos realizados pelo Chefe de Investigação para avaliar um relatório de diligência submetido por um Investigador, podendo aprová-lo para encerrar a tarefa ou devolvê-lo solicitando revisões e correções. |

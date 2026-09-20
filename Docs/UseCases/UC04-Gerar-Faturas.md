@@ -1,8 +1,8 @@
-## UC04 – Gerar Faturas
+## UC04 – Gerar faturas
 
 |  |  |
 |---|---|
-| **Nome do Caso de Uso** | UC04- Gerar Faturas |
+| **Nome do Caso de Uso** | UC04 - Gerar Faturas |
 | **Ator** | Analista de Backoffice |
 | **Atores Secundários** | N/A |
 | **Resumo** | Permite gerar a fatura de um caso, consolidando as despesas registradas e as horas de trabalho apontadas pelos investigadores. |
@@ -20,13 +20,13 @@
 | 5. Confirma geração | |
 | | 6. Sistema gera fatura |
 
-### Cenário alternativo - Ajuste manual de valores
+### Cenário Alternativo - Ajuste Manual de Valores
 
 | Ator | Sistema |
 |---|---|
 | Ator altera valores antes da confirmação | |
 
-### Cenário de Erro - Dados insuficientes
+### Cenário de Erro - Dados Insuficientes
 
 | Ator | Sistema |
 |---|---|
