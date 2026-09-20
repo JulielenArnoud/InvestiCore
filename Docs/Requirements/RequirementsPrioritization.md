@@ -120,17 +120,4 @@ Exemplo: "Suporte a 10.000 acessos simultâneos" (se a previsão de usuários pa
 | **RNF-LEG-09** | M (Must) | Registro de data/hora imutável é obrigatório para auditoria, prestação de contas e comprovação temporal em processos judiciais. |
 | **RNF-LEG-10** | S (Should) | A retenção controlada (ex: 5 anos) é importante para cumprir políticas legais, contratuais e para futuras reaberturas de casos, mas pode ser estruturada posteriormente. |
 
-## Resumo:
-| Categoria | Total de Requisitos |
-| :--- | :--- |
-| **Segurança** | 15 |
-| **Desempenho** | 2 |
-| **Escalabilidade** | 2 |
-| **Disponibilidade** | 6 |
-| **Confiabilidade** | 5 |
-| **Manutenibilidade** | 4 |
-| **Portabilidade** | 2 |
-| **Compatibilidade** | 2 |
-| **Usabilidade** | 4 |
-| **Conformidade Legal** | 10 |
-| ***Total***| 52 |
+
