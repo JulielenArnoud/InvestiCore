@@ -1,4 +1,4 @@
-## UC19 – Consultar Análise de Geolocalização
+## UC19 – Consultar análise de geolocalização
 
 |  |  |
 |---|---|

@@ -1,4 +1,4 @@
-## UC23 – Monitorar Equipe via GPS
+## UC23 – Monitorar equipe via GPS
 
 |  |  |
 |---|---|

@@ -1,4 +1,4 @@
-## UC09 – Solicitar Investigação
+## UC09 – Solicitar investigação
 
 |  |  |
 |---|---|
@@ -22,20 +22,20 @@
 | | 6. O sistema registra a solicitação |
 | | 7. O sistema confirma o envio |
 
-### Cenário alternativo - Solicitação anônima
+### Cenário Alternativo - Solicitação Anônima
 
 | Ator | Sistema |
 |---|---|
 | 1. O ator opta por não se identificar | |
 | | 2. O sistema permite envio com dados mínimos |
 
-### Cenário de Erro I - Dados obrigatórios ausentes
+### Cenário de Erro I - Dados Obrigatórios Ausentes
 
 | Ator | Sistema |
 |---|---|
 | | 1. O sistema identifica campos não preenchidos<br>2. O sistema solicita correção |
 
-### Cenário de Erro II - Falha no envio
+### Cenário de Erro II - Falha no Envio
 
 | Ator | Sistema |
 |---|---|

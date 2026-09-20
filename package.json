@@ -1,0 +1,10 @@
+{
+  "name": "investicore",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"cd src/backend && uv run uvicorn app.main:app --reload\" \"cd src/frontend && npm run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}

@@ -1,8 +1,8 @@
-## UC06 – Gerenciar Casos
+## UC06 – Gerenciar casos
 
 |  |  |
 |---|---|
-| **Nome do Caso de Uso** | UC06 (era: "Alterar Status do Caso") - Gerenciar Casos |
+| **Nome do Caso de Uso** | UC06 - Gerenciar Casos |
 | **Ator** | Analista de Backoffice |
 | **Atores Secundários** | N/A |
 | **Resumo** | Permite gerenciar o ciclo de vida de um caso de investigação: consultar, editar dados cadastrais e alterar o status (em andamento, concluído, arquivado). |
@@ -18,7 +18,7 @@
 | 3. Confirma | |
 | | 4. Sistema valida e atualiza |
 
-### Cenário Alternativo - Alterar apenas o status do caso
+### Cenário Alternativo - Alterar Apenas o Status do Caso
 
 | Ator | Sistema |
 |---|---|
@@ -26,13 +26,13 @@
 | 2. Confirma | |
 | | 3. Sistema atualiza o status |
 
-### Cenário de Erro I - Status inválido
+### Cenário de Erro I - Status Inválido
 
 | Ator | Sistema |
 |---|---|
 | | Sistema rejeita |
 
-### Cenário de Erro II - Caso já encerrado
+### Cenário de Erro II - Caso já Encerrado
 
 | Ator | Sistema |
 |---|---|

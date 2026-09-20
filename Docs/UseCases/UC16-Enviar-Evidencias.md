@@ -1,4 +1,4 @@
-## UC16 – Enviar Evidências
+## UC16 – Enviar evidências
 
 |  |  |
 |---|---|
@@ -20,19 +20,19 @@
 | | 5. Sistema armazena o(s) arquivo(s) e gera o registro de cadeia de custódia. |
 | | 6. Sistema confirma o envio ao perito. |
 
-### Cenário de Erro I - Formato não suportado
+### Cenário de Erro I - Formato não Suportado
 
 | Ator | Sistema |
 |---|---|
 | | Sistema rejeita o arquivo e informa os formatos aceitos. |
 
-### Cenário de Erro II - Arquivo corrompido
+### Cenário de Erro II - Arquivo Corrompido
 
 | Ator | Sistema |
 |---|---|
 | | Sistema detecta falha na integridade do arquivo durante o upload e solicita novo envio. |
 
-### Cenário de Erro III - Tamanho excedido
+### Cenário de Erro III - Tamanho Excedido
 
 | Ator | Sistema |
 |---|---|

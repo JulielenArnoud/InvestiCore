@@ -1,4 +1,4 @@
-## UC17 – Solicitar Análise de Vídeo
+## UC17 – Solicitar análise de vídeo
 
 |  |  |
 |---|---|
@@ -21,14 +21,14 @@
 | | 6. Sistema registra a solicitação com status "Pendente" e a coloca na fila de análise. |
 | | 7. Sistema confirma o registro ao perito. |
 
-### Cenário Alternativo I - Priorizar análise
+### Cenário Alternativo I - Priorizar Análise
 
 | Ator | Sistema |
 |---|---|
 | 1. Perito marca a solicitação como urgente. | |
 | | 2. Sistema reordena a fila de análise, dando prioridade a essa solicitação. |
 
-### Cenário de Erro I - Vídeo indisponível/corrompido
+### Cenário de Erro I - Vídeo Indisponível/corrompido
 
 | Ator | Sistema |
 |---|---|
