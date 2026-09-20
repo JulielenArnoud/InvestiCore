@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "njpwerner.autodocstring",
+    "pkief.material-icon-theme",
+    "tamasfe.even-better-toml",
+    "mechatroner.rainbow-csv",
+    "littlefoxteam.vscode-python-test-adapter",
+    "dbaeumer.vscode-eslint"
+  ]
+}
