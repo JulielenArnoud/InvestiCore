@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout";
 import { Login } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
+import { ForensicExtraction } from "./pages/ForensicExtraction";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PROTECTED_ROUTES } from "./data/routesConfig";
 import "./App.css";
@@ -25,8 +26,9 @@ export default function App() {
       >
         {/* Painel inicial: qualquer perfil autenticado pode ver */}
         <Route index element={<Dashboard />} />
+        <Route path="/extracao-forense" element={<ProtectedRoute allowedRoles={["Forensic Expert"]}><ForensicExtraction /></ProtectedRoute>} />
 
-        {PROTECTED_ROUTES.map(({ path, label, role }) => (
+        {PROTECTED_ROUTES.filter(({ path }) => path !== "/extracao-forense").map(({ path, label, role }) => (
           <Route
             key={path}
             path={path}

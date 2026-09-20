@@ -59,3 +59,17 @@ export async function authFetch(path, token, options = {}) {
     },
   });
 }
+
+async function extractionRequest(path, token, options) {
+  const response = await authFetch(path, token, options);
+  if (!response.ok) throw new Error("Forensic extraction request failed");
+  return response.json();
+}
+
+export function startForensicExtraction(caseId, deviceId, token) {
+  return extractionRequest("/forensic-extractions", token, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ case_id: caseId, device_id: deviceId }) });
+}
+
+export function getForensicExtraction(extractionId, token) {
+  return extractionRequest(`/forensic-extractions/${extractionId}`, token);
+}
