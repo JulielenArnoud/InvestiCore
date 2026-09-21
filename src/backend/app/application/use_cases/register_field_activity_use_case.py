@@ -1,0 +1,83 @@
+from app.infrastructure.database.models.field_activity_model import FieldActivityModel
+from app.infrastructure.database.repositories.task_repository import TaskRepository
+from app.domain.field_activity import FieldActivity
+from app.application.dtos.task_dto import RegisterFieldActivityDTO
+
+
+class RegisterFieldActivityUseCase:
+    """
+    UC10 – Registrar atividades de campo / Issue #24
+    Permite que o investigador registre notas e tempo gasto em uma tarefa.
+    Impede que o mesmo investigador registre horas sobrepostas.
+    """
+
+    def __init__(self, task_repository: TaskRepository):
+        self.task_repository = task_repository
+
+    def execute(
+        self,
+        task_id: int,
+        investigator_id: int,
+        dto: RegisterFieldActivityDTO,
+    ) -> FieldActivityModel:
+        """
+        Executa as validações e o registro da atividade de campo:
+        1. Verifica se a tarefa existe e está atribuída ao investigador.
+        2. Verifica o status da tarefa (não pode ser Concluída ou Cancelada).
+        3. Valida a entidade de domínio FieldActivity (horário final > inicial e calcula horas).
+        4. Verifica e recusa registro se houver sobreposição de horários com outra atividade do mesmo investigador.
+        5. Persiste e retorna a atividade de campo registrada.
+        """
+        # 1. Recuperar tarefa
+        task = self.task_repository.get_task_by_id(task_id)
+        if not task:
+            raise ValueError("Tarefa não encontrada.")
+
+        # Validação de atribuição
+        if task.assigned_investigator_id != investigator_id:
+            raise PermissionError("O investigador não tem permissão para registrar atividades nesta tarefa.")
+
+        # 2. Validação do status da tarefa (UC10: tarefas concluídas ou canceladas não aceitam registros)
+        if task.status in ["Concluída", "Cancelada"]:
+            raise ValueError(f"Não é permitido registrar atividades em tarefas com status '{task.status}'.")
+
+        # 3. Validação de domínio (end_time > start_time e cálculo de horas_spent)
+        activity_domain = FieldActivity(
+            activity_id=None,
+            task_id=task_id,
+            investigator_id=investigator_id,
+            description=dto.description,
+            activity_date=dto.activity_date,
+            start_time=dto.start_time,
+            end_time=dto.end_time,
+            notes=dto.notes or "",
+            location=dto.location or "",
+        )
+
+        # 4. Critério de aceite: O sistema recusa o registro de uma atividade que sobreponha o horário
+        # de outra atividade do mesmo investigador (mesmo em tarefas ou casos diferentes).
+        has_conflict = self.task_repository.check_time_conflict(
+            investigator_id=investigator_id,
+            activity_date=dto.activity_date,
+            start_time=dto.start_time,
+            end_time=dto.end_time,
+        )
+        if has_conflict:
+            raise ValueError(
+                "Conflito de horário: já existe uma atividade registrada para este investigador no período informado."
+            )
+
+        # 5. Persistência
+        activity_model = FieldActivityModel(
+            task_id=activity_domain.task_id,
+            investigator_id=activity_domain.investigator_id,
+            description=activity_domain.description,
+            activity_date=activity_domain.activity_date,
+            start_time=activity_domain.start_time,
+            end_time=activity_domain.end_time,
+            hours_spent=activity_domain.hours_spent,
+            notes=activity_domain.notes,
+            location=activity_domain.location,
+        )
+
+        return self.task_repository.save_activity(activity_model)

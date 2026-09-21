@@ -12,8 +12,11 @@ from app.infrastructure.database.session import engine
 from app.infrastructure.database.models.case_model import CaseModel  # noqa: F401
 from app.infrastructure.database.models.invoice_model import InvoiceModel  # noqa: F401
 from app.infrastructure.database.models.expense_model import ExpenseModel  # noqa: F401
+from app.infrastructure.database.models.task_model import TaskModel  # noqa: F401
+from app.infrastructure.database.models.field_activity_model import FieldActivityModel  # noqa: F401
 
 from app.presentation.api.v1.invoices import router as invoices_router
+from app.presentation.api.v1.tasks import router as tasks_router
 
 
 @asynccontextmanager
@@ -48,6 +51,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(example_router)
 app.include_router(invoices_router, prefix="/api/v1")
+app.include_router(tasks_router, prefix="/api/v1")
 
 
 @app.get("/", tags=["Health Check"])

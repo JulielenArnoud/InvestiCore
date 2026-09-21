@@ -21,3 +21,5 @@ class CaseModel(Base):
 
     # Relacionamento 1..* com Faturas
     invoices = relationship("InvoiceModel", back_populates="case")
+    # Relacionamento 1..* com Tarefas
+    tasks = relationship("TaskModel", back_populates="case")
