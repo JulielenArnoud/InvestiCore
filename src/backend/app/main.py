@@ -1,6 +1,11 @@
-from fastapi import FastAPI
 from contextlib import asynccontextmanager
 
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.auth.router import router as auth_router
+from app.db import init_db
+from app.example_protected_router import router as example_router
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.session import engine
 # Importar models para registro de tabelas no metadata do SQLAlchemy
@@ -15,6 +20,7 @@ from app.presentation.api.v1.invoices import router as invoices_router
 async def lifespan(app: FastAPI):
     # Criação das tabelas do banco de dados na inicialização
     Base.metadata.create_all(bind=engine)
+    init_db()
     yield
 
 
@@ -25,7 +31,22 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Registro das rotas da v1
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Registro das rotas
+app.include_router(auth_router)
+app.include_router(example_router)
 app.include_router(invoices_router, prefix="/api/v1")
 
 

@@ -1,4 +1,4 @@
-## UC18 – Consultar Resultados de Análise de Vídeo
+## UC18 – Consultar resultados de análise de vídeo
 
 |  |  |
 |---|---|

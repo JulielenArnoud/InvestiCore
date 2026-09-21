@@ -19,13 +19,13 @@
 | | 4. Sistema notifica imediatamente o Chefe de Investigação responsável pelo caso. |
 | | 5. Sistema confirma ao investigador que o alerta foi enviado. |
 
-### Cenário de Erro I - Falha na geolocalização
+### Cenário de Erro I - Falha na Geolocalização
 
 | Ator | Sistema |
 |---|---|
 | | Sistema não consegue capturar a localização, registra o alerta mesmo assim (sem coordenadas) e notifica a chefia informando a ausência de localização. |
 
-### Cenário de Erro II - Falha no envio da notificação
+### Cenário de Erro II - Falha no Envio da Notificação
 
 | Ator | Sistema |
 |---|---|

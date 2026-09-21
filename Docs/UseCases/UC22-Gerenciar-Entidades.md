@@ -1,4 +1,4 @@
-## UC22 – Gerenciar Entidades
+## UC22 – Gerenciar entidades
 
 |  |  |
 |---|---|
