@@ -60,6 +60,24 @@ export async function getDossie(dossieId) {
   return response.json()
 }
 
+// Lista os dossiês registrados, usado pela tela de Atribuição de
+// Tarefas (Issue 34) para o Chefe de Investigação escolher o caso.
+export async function listDossies() {
+  let response
+
+  try {
+    response = await fetch(`${API_BASE_URL}/dossies`)
+  } catch {
+    throw new DossieApiError('Não foi possível carregar os dossiês.')
+  }
+
+  if (!response.ok) {
+    throw await parseError(response)
+  }
+
+  return response.json()
+}
+
 // Vincula uma entidade investigada, já cadastrada, ao dossiê
 // (UC22, cenário principal e Cenário Alternativo I).
 export async function linkEntityToDossie(dossieId, entityId) {
@@ -81,4 +99,3 @@ export async function linkEntityToDossie(dossieId, entityId) {
 
   return response.json()
 }
-

@@ -4,11 +4,22 @@ import { Login } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PROTECTED_ROUTES } from "./data/routesConfig";
+import InvestigationRequestForm from "./components/InvestigationRequestForm";
+import DossieWorkspace from "./components/DossieWorkspace";
+import AssignTaskForm from "./components/AssignTaskForm";
 import "./App.css";
 
 function Placeholder({ title }) {
   return <h2>{title} (em construção)</h2>;
 }
+
+// Telas reais já implementadas, por path. Quando uma nova tela ficar
+// pronta, basta adicionar a entrada aqui.
+const PATH_COMPONENTS = {
+  "/solicitar-investigacao": InvestigationRequestForm,
+  "/criar-dossie": DossieWorkspace,
+  "/atribuir-tarefas": AssignTaskForm,
+};
 
 export default function App() {
   return (
@@ -26,17 +37,20 @@ export default function App() {
         {/* Painel inicial: qualquer perfil autenticado pode ver */}
         <Route index element={<Dashboard />} />
 
-        {PROTECTED_ROUTES.map(({ path, label, role }) => (
-          <Route
-            key={path}
-            path={path}
-            element={
-              <ProtectedRoute allowedRoles={[role]}>
-                <Placeholder title={label} />
-              </ProtectedRoute>
-            }
-          />
-        ))}
+        {PROTECTED_ROUTES.map(({ path, label, role }) => {
+          const Component = PATH_COMPONENTS[path];
+          return (
+            <Route
+              key={path}
+              path={path}
+              element={
+                <ProtectedRoute allowedRoles={[role]}>
+                  {Component ? <Component /> : <Placeholder title={label} />}
+                </ProtectedRoute>
+              }
+            />
+          );
+        })}
       </Route>
     </Routes>
   );
