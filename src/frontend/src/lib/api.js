@@ -2,6 +2,27 @@ const API_BASE_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 
+function getErrorMessage(data) {
+  if (typeof data?.detail === "string") {
+    return data.detail;
+  }
+
+  if (Array.isArray(data?.detail)) {
+    const emailError = data.detail.some(
+      (error) => error?.loc?.includes("email")
+    );
+
+    if (emailError) {
+      return "Informe um endereço de e-mail válido.";
+    }
+
+    return "Os dados informados são inválidos. Verifique os campos e tente novamente.";
+  }
+
+  return "Não foi possível entrar. Tente novamente.";
+}
+
+
 export async function loginRequest(email, password) {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -10,7 +31,7 @@ export async function loginRequest(email, password) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        email,
+        email: email.trim(),
         password,
       }),
     });
@@ -20,16 +41,15 @@ export async function loginRequest(email, password) {
     if (!response.ok) {
       return {
         success: false,
-        message:
-          data?.detail ??
-          "Não foi possível entrar. Verifique seu e-mail e senha.",
+        message: getErrorMessage(data),
       };
     }
 
     if (!data?.access_token || !data?.user) {
       return {
         success: false,
-        message: "O servidor retornou uma resposta de autenticação inválida.",
+        message:
+          "O servidor retornou uma resposta de autenticação inválida.",
       };
     }
 
@@ -38,8 +58,8 @@ export async function loginRequest(email, password) {
       token: data.access_token,
       user: data.user,
     };
-  } catch (error) {
-    console.error("Erro ao realizar login:", error);
+  } catch (requestError) {
+    console.error("Login request failed:", requestError);
 
     return {
       success: false,
@@ -51,11 +71,16 @@ export async function loginRequest(email, password) {
 
 
 export async function authFetch(path, token, options = {}) {
-  return fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: {
-      ...(options.headers ?? {}),
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  try {
+    return await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers: {
+        ...(options.headers ?? {}),
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  } catch (requestError) {
+    console.error("Authenticated request failed:", requestError);
+    throw requestError;
+  }
 }
