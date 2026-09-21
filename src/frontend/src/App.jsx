@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout";
 import { Login } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
+import { InvestigatorTasks } from "./pages/InvestigatorTasks";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PROTECTED_ROUTES } from "./data/routesConfig";
 import "./App.css";
@@ -25,8 +26,9 @@ export default function App() {
       >
         {/* Painel inicial: qualquer perfil autenticado pode ver */}
         <Route index element={<Dashboard />} />
+        <Route path="/visualizar-tarefas" element={<ProtectedRoute allowedRoles={["Investigator"]}><InvestigatorTasks /></ProtectedRoute>} />
 
-        {PROTECTED_ROUTES.map(({ path, label, role }) => (
+        {PROTECTED_ROUTES.filter(({ path }) => path !== "/visualizar-tarefas").map(({ path, label, role }) => (
           <Route
             key={path}
             path={path}
