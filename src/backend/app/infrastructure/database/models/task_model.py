@@ -1,0 +1,25 @@
+from sqlalchemy import Column, Integer, String, Date, ForeignKey
+from sqlalchemy.orm import relationship
+
+from app.infrastructure.database.models import Base
+
+
+class TaskModel(Base):
+    """
+    Modelo ORM para persistência de Tarefas no banco de dados.
+    """
+    __tablename__ = "tasks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    description = Column(String(500), nullable=False)
+    status = Column(String(50), nullable=False, default="Pendente")
+    deadline = Column(Date, nullable=False)
+    priority = Column(String(50), nullable=False, default="Média")
+    
+    # Identificador do caso e do investigador responsável
+    case_id = Column(Integer, ForeignKey("cases.id"), nullable=True, index=True)
+    assigned_investigator_id = Column(Integer, nullable=True, index=True)
+
+    # Relacionamentos
+    case = relationship("CaseModel", back_populates="tasks")
+    field_activities = relationship("FieldActivityModel", back_populates="task", cascade="all, delete-orphan")

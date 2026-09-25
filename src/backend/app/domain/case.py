@@ -11,3 +11,4 @@ class Case:  # Caso
         self.closing_date = closing_date        # dataFechamento
         self.priority = priority                # prioridade
         self.secrecy_level = secrecy_level      # nivelSigilo
+

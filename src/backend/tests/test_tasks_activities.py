@@ -1,0 +1,350 @@
+from datetime import date, time
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+from fastapi.testclient import TestClient
+
+from app.infrastructure.database.base import Base
+from app.infrastructure.database.session import get_db
+from app.infrastructure.database.models.case_model import CaseModel
+from app.infrastructure.database.models.task_model import TaskModel
+from app.infrastructure.database.models.field_activity_model import FieldActivityModel
+from app.infrastructure.database.repositories.task_repository import TaskRepository
+from app.application.use_cases.register_field_activity_use_case import (
+    RegisterFieldActivityUseCase,
+)
+from app.application.dtos.task_dto import RegisterFieldActivityDTO
+from app.domain.task import Task
+from app.domain.field_activity import FieldActivity
+from app.main import app
+
+
+@pytest.fixture
+def db_session():
+    """
+    Cria uma sessão isolada SQLite em memória para os testes.
+    """
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(bind=engine)
+    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = TestingSessionLocal()
+
+    # Criação de dados de suporte
+    case1 = CaseModel(
+        id=1,
+        title="Caso Alfa - Investigação Corporativa",
+        opening_date=date(2026, 1, 1),
+        client_id=10,
+    )
+    case2 = CaseModel(
+        id=2,
+        title="Caso Beta - Monitoramento",
+        opening_date=date(2026, 2, 1),
+        client_id=11,
+    )
+    session.add_all([case1, case2])
+    session.commit()
+
+    # Criação de tarefas de teste
+    task1 = TaskModel(
+        id=1,
+        description="Vigilância no ponto A",
+        status="Em andamento",
+        deadline=date(2026, 12, 31),
+        priority="Alta",
+        case_id=1,
+        assigned_investigator_id=100,  # Investigador 100
+    )
+    task2 = TaskModel(
+        id=2,
+        description="Entrevista com testemunha no ponto B (Outro caso)",
+        status="Em andamento",
+        deadline=date(2026, 12, 31),
+        priority="Média",
+        case_id=2,
+        assigned_investigator_id=100,  # Mesmo investigador 100 em outro caso
+    )
+    task_other_investigator = TaskModel(
+        id=3,
+        description="Diligência independente",
+        status="Em andamento",
+        deadline=date(2026, 12, 31),
+        priority="Baixa",
+        case_id=1,
+        assigned_investigator_id=200,  # Outro investigador 200
+    )
+    session.add_all([task1, task2, task_other_investigator])
+    session.commit()
+
+    yield session
+    session.close()
+
+
+@pytest.fixture
+def client(db_session):
+    def override_get_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+# ==========================================
+# TESTES DE DOMÍNIO (Task & FieldActivity)
+# ==========================================
+
+def test_task_domain_methods():
+    """
+    Testa métodos da tabela UML da entidade Tarefa:
+    - criarTarefa(dadosTarefa)
+    - criarTarefa(dados, idInv, status)
+    - setStatus(status)
+    - validarRestricoes(data, escala)
+    """
+    dados = {
+        "description": "Campana noturna",
+        "deadline": date(2026, 10, 15),
+        "priority": "Alta",
+    }
+    t1 = Task.criar_tarefa(dados)
+    assert t1.description == "Campana noturna"
+    assert t1.status == "Não Atribuída"
+
+    t2 = Task.criar_tarefa_com_investigador(dados, id_inv=5, status="Pendente")
+    assert t2.assigned_investigator_id == 5
+    assert t2.status == "Pendente"
+
+    t2.set_status("Em andamento")
+    assert t2.status == "Em andamento"
+
+    # Validação de restrições de data
+    with pytest.raises(ValueError, match="A data limite não pode ser anterior"):
+        t2.validar_restricoes(data_referencia=date(2026, 12, 1))
+
+    # Validação de limite de tarefas ativas
+    with pytest.raises(ValueError, match="limite de tarefas ativas"):
+        t2.validar_restricoes(data_referencia=date(2026, 10, 1), limite_tarefas_ativas=3, tarefas_ativas_atuais=3)
+
+
+def test_field_activity_domain_calculation_and_overlap():
+    """
+    Testa notas, cálculo de horas e método de detecção de sobreposição.
+    """
+    act = FieldActivity(
+        activity_id=1,
+        task_id=1,
+        investigator_id=100,
+        description="Monitoramento externo",
+        activity_date=date(2026, 9, 21),
+        start_time=time(14, 0),
+        end_time=time(16, 30),
+        notes="Suspeito visto entrando no prédio.",
+        location="Av. Principal, 100",
+    )
+    # 2 horas e 30 minutos = 2.5 horas
+    assert act.hours_spent == 2.5
+    assert act.notes == "Suspeito visto entrando no prédio."
+
+    # Sobreposições no mesmo dia:
+    # 1. Sobreposição total / contida (14:30 às 15:30) -> Conflito
+    assert act.verificar_sobreposicao(date(2026, 9, 21), time(14, 30), time(15, 30)) is True
+    # 2. Sobreposição parcial no início (13:30 às 14:30) -> Conflito
+    assert act.verificar_sobreposicao(date(2026, 9, 21), time(13, 30), time(14, 30)) is True
+    # 3. Sobreposição parcial no fim (16:00 às 17:00) -> Conflito
+    assert act.verificar_sobreposicao(date(2026, 9, 21), time(16, 0), time(17, 0)) is True
+    # 4. Horários adjacentes (termina às 14:00 ou começa às 16:30) -> Não conflita
+    assert act.verificar_sobreposicao(date(2026, 9, 21), time(12, 0), time(14, 0)) is False
+    assert act.verificar_sobreposicao(date(2026, 9, 21), time(16, 30), time(18, 0)) is False
+    # 5. Outro dia no mesmo horário -> Não conflita
+    assert act.verificar_sobreposicao(date(2026, 9, 22), time(14, 0), time(16, 30)) is False
+
+
+def test_field_activity_domain_invalid_times():
+    """
+    Valida que o horário final deve ser posterior ao inicial.
+    """
+    with pytest.raises(ValueError, match="horário final deve ser posterior"):
+        FieldActivity(
+            activity_id=1,
+            task_id=1,
+            investigator_id=100,
+            description="Teste horário inválido",
+            activity_date=date(2026, 9, 21),
+            start_time=time(16, 0),
+            end_time=time(15, 0),
+        )
+
+
+# ==========================================
+# TESTES DE CASO DE USO (UC10 / Issue #24)
+# ==========================================
+
+def test_register_activity_success(db_session):
+    """
+    Verifica o registro bem-sucedido de atividade de campo com notas e horas calculadas.
+    """
+    repo = TaskRepository(db_session)
+    use_case = RegisterFieldActivityUseCase(repo)
+
+    dto = RegisterFieldActivityDTO(
+        description="Campana no portão principal",
+        activity_date=date(2026, 9, 21),
+        start_time=time(8, 0),
+        end_time=time(12, 0),
+        notes="Tiradas 15 fotos da movimentação.",
+        location="Portão A",
+    )
+    activity = use_case.execute(task_id=1, investigator_id=100, dto=dto)
+
+    assert activity.id is not None
+    assert activity.hours_spent == 4.0
+    assert activity.notes == "Tiradas 15 fotos da movimentação."
+    assert activity.task_id == 1
+
+
+def test_register_activity_rejects_overlapping_times_same_task(db_session):
+    """
+    Critério de Aceite: O sistema recusa o registro de uma atividade que
+    sobreponha o horário de outra atividade do mesmo investigador na mesma tarefa.
+    """
+    repo = TaskRepository(db_session)
+    use_case = RegisterFieldActivityUseCase(repo)
+
+    # Registro 1: das 09:00 às 11:00
+    dto1 = RegisterFieldActivityDTO(
+        description="Primeira ronda",
+        activity_date=date(2026, 9, 21),
+        start_time=time(9, 0),
+        end_time=time(11, 0),
+    )
+    use_case.execute(task_id=1, investigator_id=100, dto=dto1)
+
+    # Registro 2: das 10:30 às 12:30 (sobrepõe 30 min)
+    dto2 = RegisterFieldActivityDTO(
+        description="Segunda ronda conflitante",
+        activity_date=date(2026, 9, 21),
+        start_time=time(10, 30),
+        end_time=time(12, 30),
+    )
+
+    with pytest.raises(ValueError, match="Conflito de horário"):
+        use_case.execute(task_id=1, investigator_id=100, dto=dto2)
+
+
+def test_register_activity_rejects_overlapping_times_across_two_different_cases(db_session):
+    """
+    Critério Específico: Impedir que o mesmo investigador registre horas sobrepostas em dois casos ao mesmo tempo!
+    - Tarefa 1 está no Caso 1
+    - Tarefa 2 está no Caso 2
+    """
+    repo = TaskRepository(db_session)
+    use_case = RegisterFieldActivityUseCase(repo)
+
+    # Investigador 100 registra atividade na Tarefa 1 (Caso 1) das 14:00 às 17:00
+    dto_case1 = RegisterFieldActivityDTO(
+        description="Perseguição veicular Caso 1",
+        activity_date=date(2026, 9, 21),
+        start_time=time(14, 0),
+        end_time=time(17, 0),
+        notes="Acompanhamento do alvo até o estacionamento",
+    )
+    use_case.execute(task_id=1, investigator_id=100, dto=dto_case1)
+
+    # Mesmo investigador 100 tenta registrar na Tarefa 2 (Caso 2) das 15:00 às 16:00
+    dto_case2 = RegisterFieldActivityDTO(
+        description="Entrevista simultânea no Caso 2",
+        activity_date=date(2026, 9, 21),
+        start_time=time(15, 0),
+        end_time=time(16, 0),
+        notes="Tentativa em dois casos ao mesmo tempo",
+    )
+
+    with pytest.raises(ValueError, match="Conflito de horário"):
+        use_case.execute(task_id=2, investigator_id=100, dto=dto_case2)
+
+
+def test_different_investigators_can_have_same_time_window(db_session):
+    """
+    Garante que outro investigador (ex: ID 200) PODE registrar atividade
+    no mesmo horário em que o investigador 100 está trabalhando.
+    """
+    repo = TaskRepository(db_session)
+    use_case = RegisterFieldActivityUseCase(repo)
+
+    dto1 = RegisterFieldActivityDTO(
+        description="Trabalho do Investigador 100",
+        activity_date=date(2026, 9, 21),
+        start_time=time(14, 0),
+        end_time=time(17, 0),
+    )
+    use_case.execute(task_id=1, investigator_id=100, dto=dto1)
+
+    dto2 = RegisterFieldActivityDTO(
+        description="Trabalho do Investigador 200",
+        activity_date=date(2026, 9, 21),
+        start_time=time(14, 0),
+        end_time=time(17, 0),
+    )
+    # Deve registrar sem erro
+    act2 = use_case.execute(task_id=3, investigator_id=200, dto=dto2)
+    assert act2.investigator_id == 200
+
+
+# ==========================================
+# TESTES DE INTEGRAÇÃO / API FASTAPI
+# ==========================================
+
+def test_api_register_activity_and_conflict_response(client):
+    """
+    Testa a rota HTTP POST /api/v1/tasks/{task_id}/activities
+    - 201 Created na primeira
+    - 409 Conflict na sobreposição
+    """
+    payload1 = {
+        "description": "Vigilância matutina",
+        "activity_date": "2026-09-25",
+        "start_time": "08:00:00",
+        "end_time": "12:00:00",
+        "notes": "Registro de placas dos veículos",
+        "location": "Rua X",
+    }
+    resp1 = client.post("/api/v1/tasks/1/activities?investigator_id=100", json=payload1)
+    assert resp1.status_code == 201
+    data1 = resp1.json()
+    assert data1["hours_spent"] == 4.0
+    assert data1["notes"] == "Registro de placas dos veículos"
+
+    # Segunda tentativa sobreposta (11:00 às 13:00) -> 409 Conflict
+    payload2 = {
+        "description": "Tentativa com conflito",
+        "activity_date": "2026-09-25",
+        "start_time": "11:00:00",
+        "end_time": "13:00:00",
+        "notes": "Tentativa sobreposta",
+    }
+    resp2 = client.post("/api/v1/tasks/1/activities?investigator_id=100", json=payload2)
+    assert resp2.status_code == 409
+    assert "Conflito de horário" in resp2.json()["detail"]
+
+
+def test_api_register_activity_unauthorized_investigator(client):
+    """
+    Investigador tentando registrar atividade em tarefa que pertence a outro.
+    Retorna 403 Forbidden.
+    """
+    payload = {
+        "description": "Intrusão em tarefa alheia",
+        "activity_date": "2026-09-25",
+        "start_time": "14:00:00",
+        "end_time": "15:00:00",
+    }
+    # Tarefa 1 está atribuída ao investigador 100, investigador 999 tenta registrar
+    resp = client.post("/api/v1/tasks/1/activities?investigator_id=999", json=payload)
+    assert resp.status_code == 403
