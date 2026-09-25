@@ -11,6 +11,7 @@ from app.auth.router import router as auth_router
 from app.db import init_db
 from app.example_protected_router import router as example_router
 from app.interface.api.routers.dossies import router as dossies_router
+from app.interface.api.routers.evidences import router as evidences_router
 from app.interface.api.routers.investigated_entities import (
     router as investigated_entities_router,
 )
@@ -52,6 +53,7 @@ app.include_router(investigation_requests_router)
 app.include_router(dossies_router)
 app.include_router(investigated_entities_router)
 app.include_router(tasks_router)
+app.include_router(evidences_router)
 
 
 @app.get("/", tags=["Status"])

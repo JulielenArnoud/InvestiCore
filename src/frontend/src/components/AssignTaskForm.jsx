@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { listDossies } from '../services/dossiesApi'
 import { TaskApiError, assignTask, listTasks } from '../services/tasksApi'
@@ -29,14 +29,14 @@ function AssignTaskForm() {
   const [error, setError] = useState('')
   const [lastCreatedTask, setLastCreatedTask] = useState(null)
 
+  const refreshTasks = useCallback(() => {
+    listTasks().then(setTasks).catch(() => {})
+  }, [])
+
   useEffect(() => {
     listDossies().then(setDossies).catch(() => {})
     refreshTasks()
-  }, [])
-
-  const refreshTasks = () => {
-    listTasks().then(setTasks).catch(() => {})
-  }
+  }, [refreshTasks])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -52,11 +52,7 @@ function AssignTaskForm() {
         dueDate: form.dueDate,
         priority: form.priority,
         investigatorId: form.investigatorId.trim(),
-        // O perfil vem do usuário logado de verdade (ver
-        // AuthContext), convertido para o formato que a API espera
-        // (minúsculo, com underscore). Isso substitui o placeholder
-        // que era mandado fixo antes do login existir.
-        requestedByRole: (user?.role ?? '').toLowerCase(),
+        requestedByRole: (user?.role ?? '').trim().toLowerCase().replace(/\s+/g, '_'),
       })
       setLastCreatedTask(created)
       setForm(EMPTY_FORM)
