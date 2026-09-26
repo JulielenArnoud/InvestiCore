@@ -10,6 +10,7 @@ import DossieWorkspace from "./components/DossieWorkspace";
 import AssignTaskForm from "./components/AssignTaskForm";
 import EvidenceWorkspace from "./pages/EvidenceWorkspace";
 import { ForensicExtraction } from "./pages/ForensicExtraction";
+import { InvestigatorTasks } from "./pages/InvestigatorTasks";
 import "./App.css";
 
 function Placeholder({ title }) {
@@ -23,6 +24,7 @@ const PATH_COMPONENTS = {
   "/enviar-evidencias": EvidenceWorkspace,
   "/consultar-evidencias": EvidenceWorkspace,
   "/extracao-forense": ForensicExtraction,
+  "/visualizar-tarefas": InvestigatorTasks,
 };
 
 const ROUTES_BY_PATH = Object.values(

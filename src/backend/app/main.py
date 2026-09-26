@@ -25,6 +25,7 @@ from app.interface.api.routers.investigation_requests import (
     router as investigation_requests_router,
 )
 from app.interface.api.routers.tasks import router as legacy_tasks_router
+from app.investigator_router import router as investigator_router
 from app.presentation.api.v1.invoices import router as invoices_router
 from app.presentation.api.v1.tasks import router as api_v1_tasks_router
 
@@ -66,6 +67,7 @@ app.include_router(investigated_entities_router)
 app.include_router(evidences_router)
 app.include_router(legacy_tasks_router)
 app.include_router(forensic_extraction_router)
+app.include_router(investigator_router)
 
 
 @app.get("/", tags=["Health Check"])
