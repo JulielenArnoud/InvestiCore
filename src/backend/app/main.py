@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.auth.router import router as auth_router
 from app.db import init_db
 from app.example_protected_router import router as example_router
+from app.forensic_extraction_router import router as forensic_extraction_router
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.session import engine
 from app.infrastructure.database.models.case_model import CaseModel  # noqa: F401
@@ -64,6 +65,7 @@ app.include_router(dossies_router)
 app.include_router(investigated_entities_router)
 app.include_router(evidences_router)
 app.include_router(legacy_tasks_router)
+app.include_router(forensic_extraction_router)
 
 
 @app.get("/", tags=["Health Check"])

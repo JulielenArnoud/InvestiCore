@@ -1,6 +1,7 @@
 ﻿import { Route, Routes } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout";
 import { Login } from "./pages/Login";
+import { Register } from "./pages/Register";
 import { Dashboard } from "./pages/Dashboard";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PROTECTED_ROUTES } from "./data/routesConfig";
@@ -8,24 +9,22 @@ import InvestigationRequestForm from "./components/InvestigationRequestForm";
 import DossieWorkspace from "./components/DossieWorkspace";
 import AssignTaskForm from "./components/AssignTaskForm";
 import EvidenceWorkspace from "./pages/EvidenceWorkspace";
+import { ForensicExtraction } from "./pages/ForensicExtraction";
 import "./App.css";
-import { Register } from "./pages/Register";
 
 function Placeholder({ title }) {
   return <h2>{title} (em construção)</h2>;
 }
 
-// Telas reais já implementadas, por path.
 const PATH_COMPONENTS = {
   "/solicitar-investigacao": InvestigationRequestForm,
   "/criar-dossie": DossieWorkspace,
   "/atribuir-tarefas": AssignTaskForm,
   "/enviar-evidencias": EvidenceWorkspace,
   "/consultar-evidencias": EvidenceWorkspace,
+  "/extracao-forense": ForensicExtraction,
 };
 
-// Agrupa caminhos repetidos e reúne os perfis autorizados.
-// Ex.: /consultar-evidencias pode ser acessada por Investigador e Perito Forense.
 const ROUTES_BY_PATH = Object.values(
   PROTECTED_ROUTES.reduce((routes, route) => {
     if (!routes[route.path]) {
@@ -55,7 +54,6 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        {/* Painel inicial: qualquer perfil autenticado pode ver */}
         <Route index element={<Dashboard />} />
 
         {ROUTES_BY_PATH.map(({ path, label, roles }) => {
