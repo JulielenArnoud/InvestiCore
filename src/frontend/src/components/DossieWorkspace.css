@@ -1,0 +1,147 @@
+﻿.dossie-form,
+.dossie-panel {
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 32px;
+  text-align: left;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+.dossie-form h2,
+.dossie-panel h2,
+.dossie-panel h3 {
+  text-align: left;
+}
+
+.dossie-intro {
+  color: var(--color-text);
+  opacity: 0.8;
+  margin-bottom: 20px;
+}
+
+.dossie-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.dossie-field-inline {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.dossie-field-inline select {
+  flex: 1;
+}
+
+.dossie-field label {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 15px;
+}
+
+.dossie-field textarea,
+.dossie-field input,
+.dossie-field select,
+.dossie-field-inline select {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--color-text);
+}
+
+.dossie-field textarea:focus-visible,
+.dossie-field input:focus-visible,
+.dossie-field select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+  border-color: var(--color-primary);
+}
+
+.dossie-banner-error {
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  color: var(--color-accent);
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.dossie-submit {
+  font-size: 16px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: #ffffff;
+  background: var(--color-primary);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.dossie-submit:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.dossie-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dossie-secondary-button {
+  font-size: 14px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid #d1d5db;
+  cursor: pointer;
+}
+
+.dossie-secondary-button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.dossie-secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dossie-entity-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dossie-entity-list li {
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.dossie-panel hr {
+  border: none;
+  border-top: 1px solid #d1d5db;
+  margin: 24px 0;
+}
+
+.dossie-link-existing-form {
+  margin-top: 24px;
+}

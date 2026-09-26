@@ -1,10 +1,11 @@
-# Byte-compiled / optimized / DLL files
+# Cache e arquivos compilados do Python
 __pycache__/
+**/__pycache__/
 *.py[cod]
 *$py.class
+*.pyc
 
-
-# Caches de testes e linters
+# Testes e linters
 .pytest_cache/
 .ruff_cache/
 
@@ -22,4 +23,6 @@ ENV/
 *.db
 *.sqlite
 *.sqlite3
-*.pyc
+
+# Dependências do Node
+node_modules/

@@ -6,6 +6,7 @@ export const MENU_BY_ROLE = {
     { label: "Solicitar Investigação", path: "/solicitar-investigacao" },
     { label: "Consultar Faturas", path: "/consultar-faturas" },
   ],
+
   [ROLES.BACKOFFICE_ANALYST]: [
     { label: "Criar Dossiê", path: "/criar-dossie" },
     { label: "Gerenciar Casos", path: "/gerenciar-casos" },
@@ -14,11 +15,13 @@ export const MENU_BY_ROLE = {
     { label: "Editar Relatórios", path: "/editar-relatorios" },
     { label: "Gerenciar Entidades", path: "/gerenciar-entidades" },
   ],
+
   [ROLES.HEAD_OF_INVESTIGATION]: [
     { label: "Atribuir Tarefas", path: "/atribuir-tarefas" },
     { label: "Aprovar Relatórios", path: "/aprovar-relatorios" },
     { label: "Monitorar Equipe via GPS", path: "/monitorar-equipe" },
   ],
+
   [ROLES.INVESTIGATOR]: [
     { label: "Visualizar Tarefas", path: "/visualizar-tarefas" },
     { label: "Registrar Atividades de Campo", path: "/registrar-atividades" },
@@ -27,7 +30,9 @@ export const MENU_BY_ROLE = {
     { label: "Consultar Metadados", path: "/consultar-metadados" },
     { label: "Consultar Geolocalização", path: "/consultar-geolocalizacao" },
     { label: "Acionar SOS", path: "/acionar-sos" },
+    { label: "Consultar Evidências", path: "/consultar-evidencias" },
   ],
+
   [ROLES.FORENSIC_EXPERT]: [
     { label: "Enviar Evidências", path: "/enviar-evidencias" },
     { label: "Realizar Extração Forense", path: "/extracao-forense" },

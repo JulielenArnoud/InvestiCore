@@ -9,6 +9,7 @@ dependencies = [
     "passlib[argon2]>=1.7.4",
     "pydantic[email]>=2.13.5",
     "python-jose[cryptography]>=3.5.0",
+    "python-multipart>=0.0.32",
     "sqlalchemy>=2.0.54",
     "sqlmodel>=0.0.42",
     "uvicorn>=0.52.4",
