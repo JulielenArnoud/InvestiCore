@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -25,23 +24,23 @@ from app.interface.api.schemas.investigated_entity_schema import (
     UpdateInvestigatedEntityBody,
 )
 
-router = APIRouter(prefix="/investigated-entities", tags=["Investigated Entities"])
+router = APIRouter(
+    prefix="/investigated-entities",
+    tags=["Investigated Entities"],
+)
 
 
 @lru_cache
 def get_investigated_entity_repository() -> InvestigatedEntityRepository:
-    """Fornece o repositório de entidades usado pela API.
-
-    Assim como no repositório de solicitações, o cache mantém uma
-    única instância por processo enquanto não existe um banco de
-    dados de verdade.
-    """
+    """Fornece o repositório de entidades em memória para a API."""
 
     return InMemoryInvestigatedEntityRepository()
 
 
 def get_manage_investigated_entity_use_case(
-    repository: InvestigatedEntityRepository = Depends(get_investigated_entity_repository),
+    repository: InvestigatedEntityRepository = Depends(
+        get_investigated_entity_repository
+    ),
 ) -> CreateOrUpdateInvestigatedEntityUseCase:
     return CreateOrUpdateInvestigatedEntityUseCase(repository)
 
@@ -68,9 +67,6 @@ def create_investigated_entity(
             )
         )
     except DuplicateInvestigatedEntityError as error:
-        # Cenário de Erro I do UC22. devolve a entidade já existente
-        # para o analista decidir se quer vinculá-la em vez de criar
-        # uma nova.
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail={
@@ -81,7 +77,10 @@ def create_investigated_entity(
             },
         )
     except ValueError as error:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error),
+        )
 
     return InvestigatedEntityResponse.from_entity(entity)
 
@@ -92,7 +91,7 @@ def create_investigated_entity(
     summary="Editar uma entidade investigada",
 )
 def update_investigated_entity(
-    entity_id: UUID,
+    entity_id: int,
     body: UpdateInvestigatedEntityBody,
     use_case: CreateOrUpdateInvestigatedEntityUseCase = Depends(
         get_manage_investigated_entity_use_case
@@ -118,7 +117,10 @@ def update_investigated_entity(
             },
         )
     except ValueError as error:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error),
+        )
 
     return InvestigatedEntityResponse.from_entity(entity)
 
@@ -129,7 +131,11 @@ def update_investigated_entity(
     summary="Listar entidades investigadas cadastradas",
 )
 def list_investigated_entities(
-    repository: InvestigatedEntityRepository = Depends(get_investigated_entity_repository),
+    repository: InvestigatedEntityRepository = Depends(
+        get_investigated_entity_repository
+    ),
 ) -> list[InvestigatedEntityResponse]:
-    return [InvestigatedEntityResponse.from_entity(entity) for entity in repository.list_all()]
-
+    return [
+        InvestigatedEntityResponse.from_entity(entity)
+        for entity in repository.list_all()
+    ]

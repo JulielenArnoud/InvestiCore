@@ -1,10 +1,14 @@
 import unittest
 from datetime import date
+from uuid import uuid4
 
 from app.domain.user import User
 from app.domain.task import Task
 from app.domain.invoice import Invoice
-from app.domain.investigated_entity import InvestigatedEntity
+from app.domain.investigated_entity import (
+    InvestigatedEntity,
+    InvestigatedEntityType,
+)
 from app.domain.field_activity import FieldActivity
 from app.domain.expense import Expense
 from app.domain.evidence import Evidence
@@ -17,18 +21,22 @@ from app.domain.profiles.forensic_expert import ForensicExpert
 from app.domain.profiles.client import Client
 from app.domain.profiles.back_office_analyst import BackOfficeAnalyst
 
+
 class TestClassCreation(unittest.TestCase):
 
     def test_create_investigated_entity(self):
         entity = InvestigatedEntity(
             entity_id=1,
             name="Empresa XYZ Ltda",
-            type="Pessoa Jurídica",
+            entity_type=InvestigatedEntityType.ORGANIZATION,
             document="12.345.678/0001-90",
-            address="Av. Paulista, 1000"
+            address="Av. Paulista, 1000",
         )
         self.assertEqual(entity.name, "Empresa XYZ Ltda")
-        self.assertEqual(entity.type, "Pessoa Jurídica")
+        self.assertEqual(
+            entity.entity_type,
+            InvestigatedEntityType.ORGANIZATION,
+        )
         self.assertEqual(entity.entity_id, 1)
 
     def test_create_user(self):
@@ -38,7 +46,7 @@ class TestClassCreation(unittest.TestCase):
             email="smith@investigacao.com",
             password="senha_segura123",
             phone=11999998888,
-            access_level="Administrador"
+            access_level="Administrador",
         )
         self.assertEqual(user.name, "Agente Smith")
         self.assertEqual(user.access_level, "Administrador")
@@ -52,7 +60,7 @@ class TestClassCreation(unittest.TestCase):
             opening_date=date(2023, 10, 1),
             closing_date=date(2023, 12, 31),
             priority="Alta",
-            secrecy_level="Confidencial"
+            secrecy_level="Confidencial",
         )
         self.assertEqual(case.title, "Fraude Corporativa")
         self.assertEqual(case.status, "Em Andamento")
@@ -63,7 +71,7 @@ class TestClassCreation(unittest.TestCase):
             dossier_id=10,
             registration_number=12345.67,
             creation_date=date(2023, 10, 5),
-            observations="Dossiê inicial do caso 500"
+            observations="Dossiê inicial do caso 500",
         )
         self.assertEqual(dossier.registration_number, 12345.67)
         self.assertEqual(dossier.dossier_id, 10)
@@ -74,21 +82,22 @@ class TestClassCreation(unittest.TestCase):
             description="Coletar depoimento de testemunha",
             status="Pendente",
             deadline=date(2023, 10, 15),
-            priority="Média"
+            priority="Média",
         )
         self.assertEqual(task.description, "Coletar depoimento de testemunha")
         self.assertEqual(task.status, "Pendente")
 
     def test_create_evidence(self):
         evidence = Evidence(
-            evidence_id=7,
-            type="Documento",
-            description="Extrato bancário adulterado",
-            collection_date=date(2023, 10, 2),
-            collection_location="Escritório Central"
+            dossie_id=uuid4(),
+            filename="extrato.pdf",
+            content_type="application/pdf",
+            content=b"%PDF-1.4 conteudo de teste",
+            uploaded_by="perito-teste",
         )
-        self.assertEqual(evidence.type, "Documento")
-        self.assertEqual(evidence.collection_location, "Escritório Central")
+        self.assertEqual(evidence.filename, "extrato.pdf")
+        self.assertEqual(evidence.content_type, "application/pdf")
+        self.assertTrue(evidence.verify_integrity())
 
     def test_create_expense(self):
         expense = Expense(
@@ -96,7 +105,7 @@ class TestClassCreation(unittest.TestCase):
             description="Passagem aérea",
             amount=1500.50,
             date=date(2023, 10, 3),
-            type="Viagem"
+            type="Viagem",
         )
         self.assertEqual(expense.amount, 1500.50)
         self.assertEqual(expense.type, "Viagem")
@@ -106,7 +115,7 @@ class TestClassCreation(unittest.TestCase):
             invoice_id=300,
             total_amount=5000.00,
             issue_date=date(2023, 10, 10),
-            payment_status="Pendente"
+            payment_status="Pendente",
         )
         self.assertEqual(invoice.total_amount, 5000.00)
         self.assertEqual(invoice.payment_status, "Pendente")
@@ -117,9 +126,12 @@ class TestClassCreation(unittest.TestCase):
             description="Vigilância na residência do suspeito",
             execution_date=date(2023, 10, 12),
             location="Rua das Flores, 123",
-            observations="Nenhuma movimentação suspeita até o momento."
+            observations="Nenhuma movimentação suspeita até o momento.",
         )
-        self.assertEqual(activity.description, "Vigilância na residência do suspeito")
+        self.assertEqual(
+            activity.description,
+            "Vigilância na residência do suspeito",
+        )
         self.assertEqual(activity.location, "Rua das Flores, 123")
 
     def test_create_client(self):
@@ -128,7 +140,7 @@ class TestClassCreation(unittest.TestCase):
             name="Carlos Silva",
             email="carlos.silva@email.com",
             phone=11988887777,
-            address="Rua das Palmeiras, 45"
+            address="Rua das Palmeiras, 45",
         )
         self.assertEqual(client.client_id, 50)
         self.assertEqual(client.name, "Carlos Silva")
@@ -145,13 +157,11 @@ class TestClassCreation(unittest.TestCase):
             phone=11977776666,
             access_level="Analista",
             sector="Financeiro",
-            responsibility_level="Alto"
+            responsibility_level="Alto",
         )
-        # Testa atributos herdados de User
         self.assertEqual(analyst.user_id, 201)
         self.assertEqual(analyst.name, "Mariana Costa")
         self.assertEqual(analyst.access_level, "Analista")
-        # Testa atributos próprios de BackOfficeAnalyst
         self.assertEqual(analyst.sector, "Financeiro")
         self.assertEqual(analyst.responsibility_level, "Alto")
 
@@ -164,12 +174,10 @@ class TestClassCreation(unittest.TestCase):
             phone=11966665555,
             access_level="Chefe",
             department="Departamento de Fraudes",
-            secrecy_level="Ultra Secreto"
+            secrecy_level="Ultra Secreto",
         )
-        # Testa atributos herdados de User
         self.assertEqual(head.name, "Roberto Almeida")
         self.assertEqual(head.access_level, "Chefe")
-        # Testa atributos próprios de HeadOfInvestigation
         self.assertEqual(head.department, "Departamento de Fraudes")
         self.assertEqual(head.secrecy_level, "Ultra Secreto")
 
@@ -182,14 +190,15 @@ class TestClassCreation(unittest.TestCase):
             phone=11955554444,
             access_level="Investigador",
             registration_id=98765,
-            area_of_expertise="Crimes Cibernéticos"
+            area_of_expertise="Crimes Cibernéticos",
         )
-        # Testa atributos herdados de User
         self.assertEqual(investigator.name, "Fernanda Lima")
         self.assertEqual(investigator.email, "fernanda.lima@investigacao.com")
-        # Testa atributos próprios de Investigator
         self.assertEqual(investigator.registration_id, 98765)
-        self.assertEqual(investigator.area_of_expertise, "Crimes Cibernéticos")
+        self.assertEqual(
+            investigator.area_of_expertise,
+            "Crimes Cibernéticos",
+        )
 
     def test_create_forensic_expert(self):
         expert = ForensicExpert(
@@ -200,16 +209,14 @@ class TestClassCreation(unittest.TestCase):
             phone=11944443333,
             access_level="Perito",
             specialty="Balística",
-            professional_license="CRM-12345"
+            professional_license="CRM-12345",
         )
-        # Testa atributos herdados de User
         self.assertEqual(expert.name, "Dr. Paulo Mendes")
         self.assertEqual(expert.access_level, "Perito")
-        # Testa atributos próprios de ForensicExpert
         self.assertEqual(expert.specialty, "Balística")
         self.assertEqual(expert.professional_license, "CRM-12345")
 
-if __name__ == '__main__':
-    # Executa os testes unitários
+
+if __name__ == "__main__":
     print("Executando testes de criação de classes...")
     unittest.main()

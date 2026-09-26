@@ -41,7 +41,7 @@ class AssignTaskInput:
     due_date: date
     requested_by_role: str
     priority: TaskPriority = TaskPriority.MEDIUM
-    investigator_id: UUID | None = None
+    investigator_id: int | None = None
 
 
 class AssignTaskUseCase:
@@ -49,27 +49,30 @@ class AssignTaskUseCase:
     ou deixando-a sem atribuição, conforme o UC01.
     """
 
-    def __init__(self, task_repository: TaskRepository, dossie_repository: DossieRepository) -> None:
+    def __init__(
+        self,
+        task_repository: TaskRepository,
+        dossie_repository: DossieRepository,
+    ) -> None:
         self._task_repository = task_repository
         self._dossie_repository = dossie_repository
 
     def execute(self, input_data: AssignTaskInput) -> Task:
-        # Checagem de perfil provisória, ver aviso na docstring de
-        # UnauthorizedRoleError.
         if input_data.requested_by_role != HEAD_OF_INVESTIGATION_ROLE:
             raise UnauthorizedRoleError(
                 "Somente o Chefe de Investigação pode atribuir tarefas."
             )
 
-        # Cenário de erro do UC01: o caso informado não existe.
         dossie = self._dossie_repository.find_by_id(input_data.dossie_id)
         if dossie is None:
             raise ValueError("Caso (dossiê) não encontrado.")
 
-        # Cenário de Exceção II: limite de tarefas ativas do investigador.
+        active_count = 0
         if input_data.investigator_id is not None:
-            active_count = self._task_repository.count_active_tasks_for_investigator(
-                input_data.investigator_id
+            active_count = (
+                self._task_repository.count_active_tasks_for_investigator(
+                    input_data.investigator_id
+                )
             )
             if active_count >= MAX_ACTIVE_TASKS_PER_INVESTIGATOR:
                 raise InvestigatorAtCapacityError(
@@ -77,8 +80,6 @@ class AssignTaskUseCase:
                     "tarefas ativas e está indisponível para uma nova atribuição."
                 )
 
-        # A validação da data limite (Cenário de Exceção I) acontece
-        # dentro da própria entidade Task.
         task = Task(
             dossie_id=dossie.id,
             title=input_data.title,
@@ -87,5 +88,12 @@ class AssignTaskUseCase:
             priority=input_data.priority,
             investigator_id=input_data.investigator_id,
         )
+
+        task.validar_restricoes(
+            data_referencia=date.today(),
+            limite_tarefas_ativas=MAX_ACTIVE_TASKS_PER_INVESTIGATOR,
+            tarefas_ativas_atuais=active_count,
+        )
+
         self._task_repository.save(task)
         return task

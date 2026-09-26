@@ -12,7 +12,10 @@ from app.application.use_cases.assign_task import (
     InvestigatorAtCapacityError,
     UnauthorizedRoleError,
 )
-from app.application.use_cases.create_dossie import CreateDossieInput, CreateDossieUseCase
+from app.application.use_cases.create_dossie import (
+    CreateDossieInput,
+    CreateDossieUseCase,
+)
 from app.application.use_cases.create_investigation_request import (
     CreateInvestigationRequestInput,
     CreateInvestigationRequestUseCase,
@@ -24,7 +27,9 @@ from app.infrastructure.repositories.in_memory_dossie_repository import (
 from app.infrastructure.repositories.in_memory_investigation_request_repository import (
     InMemoryInvestigationRequestRepository,
 )
-from app.infrastructure.repositories.in_memory_task_repository import InMemoryTaskRepository
+from app.infrastructure.repositories.in_memory_task_repository import (
+    InMemoryTaskRepository,
+)
 
 TOMORROW = date.today() + timedelta(days=1)
 YESTERDAY = date.today() - timedelta(days=1)
@@ -40,10 +45,14 @@ def existing_dossie():
     investigation_request_repository = InMemoryInvestigationRequestRepository()
     dossie_repository = InMemoryDossieRepository()
 
-    request = CreateInvestigationRequestUseCase(investigation_request_repository).execute(
+    request = CreateInvestigationRequestUseCase(
+        investigation_request_repository
+    ).execute(
         CreateInvestigationRequestInput(case_description="Caso de teste.")
     )
-    dossie = CreateDossieUseCase(dossie_repository, investigation_request_repository).execute(
+    dossie = CreateDossieUseCase(
+        dossie_repository, investigation_request_repository
+    ).execute(
         CreateDossieInput(investigation_request_id=request.id)
     )
     return dossie, dossie_repository
@@ -69,16 +78,20 @@ def _base_input(dossie_id, **overrides) -> AssignTaskInput:
 
 def test_main_scenario_assigns_task_to_investigator(use_case, existing_dossie):
     dossie, _ = existing_dossie
-    investigator_id = uuid4()
+    investigator_id = 42
 
-    task = use_case.execute(_base_input(dossie.id, investigator_id=investigator_id))
+    task = use_case.execute(
+        _base_input(dossie.id, investigator_id=investigator_id)
+    )
 
     assert task.dossie_id == dossie.id
     assert task.investigator_id == investigator_id
     assert task.status == TaskStatus.PENDING
 
 
-def test_alternative_scenario_saves_task_without_assignment(use_case, existing_dossie):
+def test_alternative_scenario_saves_task_without_assignment(
+    use_case, existing_dossie
+):
     dossie, _ = existing_dossie
 
     task = use_case.execute(_base_input(dossie.id))
@@ -98,16 +111,21 @@ def test_error_scenario_investigator_at_capacity_raises_specific_exception(
     use_case, existing_dossie
 ):
     dossie, _ = existing_dossie
-    investigator_id = uuid4()
+    investigator_id = 42
 
     for _ in range(3):
-        use_case.execute(_base_input(dossie.id, investigator_id=investigator_id))
+        use_case.execute(
+            _base_input(dossie.id, investigator_id=investigator_id)
+        )
 
     with pytest.raises(InvestigatorAtCapacityError):
-        use_case.execute(_base_input(dossie.id, investigator_id=investigator_id))
+        use_case.execute(
+            _base_input(dossie.id, investigator_id=investigator_id)
+        )
 
 
 def test_error_scenario_unknown_case_raises_exception(use_case):
+    # O ID do dossiê permanece UUID.
     with pytest.raises(ValueError):
         use_case.execute(_base_input(uuid4()))
 
@@ -116,4 +134,6 @@ def test_error_scenario_wrong_role_is_rejected(use_case, existing_dossie):
     dossie, _ = existing_dossie
 
     with pytest.raises(UnauthorizedRoleError):
-        use_case.execute(_base_input(dossie.id, requested_by_role="investigator"))
+        use_case.execute(
+            _base_input(dossie.id, requested_by_role="investigator")
+        )

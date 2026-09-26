@@ -5,70 +5,104 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.application.exceptions import DuplicateEntityError, EntityNotFoundError
-from app.application.ports.investigated_entity_repository import InvestigatedEntityRepository
+from app.application.ports.investigated_entity_repository import (
+    InvestigatedEntityRepository,
+)
 from app.domain.investigated_entity import InvestigatedEntity
 from app.infrastructure.models import InvestigatedEntityModel, normalize_document
 
 
 class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
-    """As operações fazem flush; o commit fica com quem controla a sessão
-    (ver `session_scope`), permitindo criar dossiê + entidades atomicamente."""
+    """Adaptador SQLAlchemy para persistir entidades investigadas."""
 
-    def __init__(self, session: Session):
+    def __init__(self, session: Session) -> None:
         self._session = session
 
-    def _find_model_by_document(self, document: str) -> Optional[InvestigatedEntityModel]:
+    def _find_model_by_document(
+        self,
+        document: str,
+    ) -> Optional[InvestigatedEntityModel]:
         key = normalize_document(document)
         return self._session.scalars(
-            select(InvestigatedEntityModel).where(InvestigatedEntityModel.document_key == key)
+            select(InvestigatedEntityModel).where(
+                InvestigatedEntityModel.document_key == key
+            )
         ).first()
 
+    def save(self, entity: InvestigatedEntity) -> InvestigatedEntity:
+        if entity.id is None:
+            return self.add(entity)
+        return self.update(entity)
+
+    def find_by_id(self, entity_id: int) -> InvestigatedEntity | None:
+        return self.get(entity_id)
+
     def add(self, entity: InvestigatedEntity) -> InvestigatedEntity:
+        if not entity.document:
+            raise ValueError(
+                "O documento é obrigatório para persistir a entidade no banco."
+            )
+
         existing = self._find_model_by_document(entity.document)
-        if existing:
+        if existing is not None:
             raise DuplicateEntityError(entity.document, existing.id)
 
         model = InvestigatedEntityModel(
-            id=entity.entity_id,
+            id=entity.id,
             name=entity.name,
             type=entity.type,
             document=entity.document,
             document_key=normalize_document(entity.document),
             address=entity.address,
         )
+
         try:
-            # SAVEPOINT: se a unique constraint disparar (corrida entre
-            # requisições), só este INSERT é desfeito, não a sessão inteira.
             with self._session.begin_nested():
                 self._session.add(model)
+                self._session.flush()
         except IntegrityError:
             existing = self._find_model_by_document(entity.document)
-            if existing:
+            if existing is not None:
                 raise DuplicateEntityError(entity.document, existing.id)
             raise
+
         return model.to_domain()
 
     def get(self, entity_id: int) -> Optional[InvestigatedEntity]:
         model = self._session.get(InvestigatedEntityModel, entity_id)
-        return model.to_domain() if model else None
+        return model.to_domain() if model is not None else None
 
-    def find_by_document(self, document: str) -> Optional[InvestigatedEntity]:
+    def find_by_document(
+        self,
+        document: str,
+    ) -> Optional[InvestigatedEntity]:
+        if not document or not document.strip():
+            return None
+
         model = self._find_model_by_document(document)
-        return model.to_domain() if model else None
+        return model.to_domain() if model is not None else None
 
     def list_all(self) -> list[InvestigatedEntity]:
         models = self._session.scalars(
             select(InvestigatedEntityModel).order_by(InvestigatedEntityModel.id)
         )
-        return [m.to_domain() for m in models]
+        return [model.to_domain() for model in models]
 
     def update(self, entity: InvestigatedEntity) -> InvestigatedEntity:
-        model = self._session.get(InvestigatedEntityModel, entity.entity_id)
+        if entity.id is None:
+            raise EntityNotFoundError(-1)
+
+        if not entity.document:
+            raise ValueError(
+                "O documento é obrigatório para persistir a entidade no banco."
+            )
+
+        model = self._session.get(InvestigatedEntityModel, entity.id)
         if model is None:
-            raise EntityNotFoundError(entity.entity_id)
+            raise EntityNotFoundError(entity.id)
 
         other = self._find_model_by_document(entity.document)
-        if other and other.id != model.id:
+        if other is not None and other.id != model.id:
             raise DuplicateEntityError(entity.document, other.id)
 
         model.name = entity.name
@@ -76,5 +110,6 @@ class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
         model.document = entity.document
         model.document_key = normalize_document(entity.document)
         model.address = entity.address
+
         self._session.flush()
         return model.to_domain()

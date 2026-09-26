@@ -45,15 +45,18 @@ function AssignTaskForm() {
     setLastCreatedTask(null)
 
     try {
+      const investigatorId = form.investigatorId.trim()
+
       const created = await assignTask({
         dossieId: form.dossieId,
         title: form.title.trim(),
         description: form.description.trim(),
         dueDate: form.dueDate,
         priority: form.priority,
-        investigatorId: form.investigatorId.trim(),
+        investigatorId: investigatorId ? Number(investigatorId) : null,
         requestedByRole: (user?.role ?? '').trim().toLowerCase().replace(/\s+/g, '_'),
       })
+
       setLastCreatedTask(created)
       setForm(EMPTY_FORM)
       refreshTasks()
@@ -144,13 +147,17 @@ function AssignTaskForm() {
         </div>
 
         <div className="assign-task-field">
-          <label htmlFor="task-investigator">Id do investigador (opcional)</label>
+          <label htmlFor="task-investigator">ID do investigador (opcional)</label>
           <input
             id="task-investigator"
-            type="text"
+            type="number"
+            step="1"
+            min="1"
             placeholder="Deixe em branco para não atribuir agora"
             value={form.investigatorId}
-            onChange={(event) => setForm({ ...form, investigatorId: event.target.value })}
+            onChange={(event) =>
+              setForm({ ...form, investigatorId: event.target.value })
+            }
           />
         </div>
 
@@ -163,7 +170,9 @@ function AssignTaskForm() {
         {lastCreatedTask && (
           <div className="assign-task-banner-success" role="status">
             Tarefa criada com status{' '}
-            <strong>{lastCreatedTask.status === 'pending' ? 'Pendente' : 'Não atribuída'}</strong>.
+            <strong>
+              {lastCreatedTask.status === 'pending' ? 'Pendente' : 'Não atribuída'}
+            </strong>.
           </div>
         )}
 

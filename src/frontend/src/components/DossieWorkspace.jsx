@@ -20,7 +20,12 @@ const ENTITY_TYPE_LABELS = {
   other: 'Outro',
 }
 
-const EMPTY_ENTITY_FORM = { name: '', entityType: 'person', document: '', address: '' }
+const EMPTY_ENTITY_FORM = {
+  name: '',
+  entityType: 'person',
+  document: '',
+  address: '',
+}
 
 function DossieWorkspace() {
   const [investigationRequests, setInvestigationRequests] = useState([])
@@ -66,7 +71,9 @@ function DossieWorkspace() {
       setDossie(created)
     } catch (error) {
       setDossieError(
-        error instanceof DossieApiError ? error.message : 'Não foi possível criar o dossiê.',
+        error instanceof DossieApiError
+          ? error.message
+          : 'Não foi possível criar o dossiê.',
       )
     } finally {
       setCreatingDossie(false)
@@ -79,8 +86,7 @@ function DossieWorkspace() {
       const updated = await getDossie(dossie.id)
       setDossie(updated)
     } catch {
-      // Se a atualização falhar, mantém o dossiê como estava, o
-      // analista ainda pode tentar de novo manualmente.
+      // Se a atualização falhar, mantém o dossiê como estava.
     }
   }
 
@@ -97,7 +103,7 @@ function DossieWorkspace() {
         document: entityForm.document.trim(),
         address: entityForm.address.trim(),
       })
-      // Cenário principal do UC22. cadastra e já vincula ao dossiê.
+
       await linkEntityToDossie(dossie.id, created.id)
       setEntityForm(EMPTY_ENTITY_FORM)
       refreshEntities()
@@ -129,7 +135,9 @@ function DossieWorkspace() {
       await refreshDossie()
     } catch (error) {
       setEntityError(
-        error instanceof DossieApiError ? error.message : 'Não foi possível vincular a entidade.',
+        error instanceof DossieApiError
+          ? error.message
+          : 'Não foi possível vincular a entidade.',
       )
     } finally {
       setEntitySubmitting(false)
@@ -147,7 +155,9 @@ function DossieWorkspace() {
       await refreshDossie()
     } catch (error) {
       setEntityError(
-        error instanceof DossieApiError ? error.message : 'Não foi possível vincular a entidade.',
+        error instanceof DossieApiError
+          ? error.message
+          : 'Não foi possível vincular a entidade.',
       )
     } finally {
       setLinkingExisting(false)
@@ -157,6 +167,7 @@ function DossieWorkspace() {
   const linkedEntities = dossie
     ? entities.filter((entity) => dossie.linked_entity_ids.includes(entity.id))
     : []
+
   const unlinkedEntities = dossie
     ? entities.filter((entity) => !dossie.linked_entity_ids.includes(entity.id))
     : []
@@ -240,7 +251,9 @@ function DossieWorkspace() {
             id="entity-name"
             type="text"
             value={entityForm.name}
-            onChange={(event) => setEntityForm({ ...entityForm, name: event.target.value })}
+            onChange={(event) =>
+              setEntityForm({ ...entityForm, name: event.target.value })
+            }
           />
         </div>
 
@@ -249,7 +262,9 @@ function DossieWorkspace() {
           <select
             id="entity-type"
             value={entityForm.entityType}
-            onChange={(event) => setEntityForm({ ...entityForm, entityType: event.target.value })}
+            onChange={(event) =>
+              setEntityForm({ ...entityForm, entityType: event.target.value })
+            }
           >
             {Object.entries(ENTITY_TYPE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -265,7 +280,9 @@ function DossieWorkspace() {
             id="entity-document"
             type="text"
             value={entityForm.document}
-            onChange={(event) => setEntityForm({ ...entityForm, document: event.target.value })}
+            onChange={(event) =>
+              setEntityForm({ ...entityForm, document: event.target.value })
+            }
           />
         </div>
 
@@ -275,7 +292,9 @@ function DossieWorkspace() {
             id="entity-address"
             type="text"
             value={entityForm.address}
-            onChange={(event) => setEntityForm({ ...entityForm, address: event.target.value })}
+            onChange={(event) =>
+              setEntityForm({ ...entityForm, address: event.target.value })
+            }
           />
         </div>
 
@@ -306,7 +325,10 @@ function DossieWorkspace() {
           <div className="dossie-field-inline">
             <select
               value={selectedExistingEntityId}
-              onChange={(event) => setSelectedExistingEntityId(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value
+                setSelectedExistingEntityId(value === '' ? '' : Number(value))
+              }}
             >
               <option value="">Selecione uma entidade</option>
               {unlinkedEntities.map((entity) => (
@@ -330,4 +352,3 @@ function DossieWorkspace() {
 }
 
 export default DossieWorkspace
-

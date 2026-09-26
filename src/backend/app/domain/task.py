@@ -1,84 +1,140 @@
-from datetime import date
-from typing import Optional, Dict, Any
+from datetime import date, datetime, timezone
+from enum import Enum
+from typing import Any, Dict, Optional
+from uuid import UUID
 
 
-class Task:  # Tarefa
-    """
-    Entidade de Domínio representando uma Tarefa atribuída a um investigador.
-    Implementa as operações modeladas no diagrama UML de classes:
-    - idTarefa (task_id)
-    - descricao (description)
-    - status (status)
-    - dataLimite (deadline)
-    - prioridade (priority)
-    """
+MAX_ACTIVE_TASKS_PER_INVESTIGATOR = 3
+
+
+class TaskPriority(str, Enum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
+class TaskStatus(str, Enum):
+    PENDING = "pending"
+    UNASSIGNED = "unassigned"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+class Task:
+    """Entidade de domínio Tarefa."""
 
     def __init__(
         self,
-        task_id: Optional[int],
-        description: str,
-        status: str,
-        deadline: date,
-        priority: str,
+        task_id: Optional[int] = None,
+        description: str = "",
+        status: str | TaskStatus | None = None,
+        deadline: Optional[date] = None,
+        priority: str | TaskPriority = TaskPriority.MEDIUM,
         assigned_investigator_id: Optional[int] = None,
         case_id: Optional[int] = None,
-    ):
-        """
-        Inicializa a entidade Tarefa.
-        """
-        self.task_id = task_id          # idTarefa
-        self.description = description  # descricao
-        self.status = status            # status
-        self.deadline = deadline        # dataLimite
-        self.priority = priority        # prioridade
-        self.assigned_investigator_id = assigned_investigator_id
+        *,
+        dossie_id: Optional[UUID] = None,
+        title: Optional[str] = None,
+        due_date: Optional[date] = None,
+        investigator_id: Optional[int] = None,
+    ) -> None:
+        self.task_id = task_id
+        self.dossie_id = dossie_id
+        self.title = title if title is not None else description
+        self.description = description
+        self.deadline = due_date if due_date is not None else deadline
+
+        if self.deadline is None:
+            raise ValueError("A data limite da tarefa é obrigatória.")
+
+        self.priority = priority
+        self.assigned_investigator_id = (
+            investigator_id
+            if investigator_id is not None
+            else assigned_investigator_id
+        )
         self.case_id = case_id
+
+        if status is None:
+            status = (
+                TaskStatus.PENDING
+                if self.assigned_investigator_id is not None
+                else TaskStatus.UNASSIGNED
+            )
+        self.status = status
+
+        self.created_at = datetime.now(timezone.utc)
+
+    @property
+    def id(self) -> Optional[int]:
+        """Alias usado pela API; o ID da tarefa é inteiro."""
+        return self.task_id
+
+    @id.setter
+    def id(self, value: Optional[int]) -> None:
+        self.task_id = value
+
+    @property
+    def due_date(self) -> date:
+        return self.deadline
+
+    @due_date.setter
+    def due_date(self, value: date) -> None:
+        self.deadline = value
+
+    @property
+    def investigator_id(self) -> Optional[int]:
+        return self.assigned_investigator_id
+
+    @investigator_id.setter
+    def investigator_id(self, value: Optional[int]) -> None:
+        self.assigned_investigator_id = value
 
     @classmethod
     def criar_tarefa(cls, dados_tarefa: Dict[str, Any]) -> "Task":
-        """
-        + criarTarefa(dadosTarefa)
-        Fábrica de domínio para criação de tarefa a partir de um dicionário de dados.
-        """
         return cls(
             task_id=dados_tarefa.get("task_id"),
             description=dados_tarefa["description"],
             status=dados_tarefa.get("status", "Não Atribuída"),
             deadline=dados_tarefa["deadline"],
             priority=dados_tarefa.get("priority", "Média"),
-            assigned_investigator_id=dados_tarefa.get("assigned_investigator_id"),
+            assigned_investigator_id=dados_tarefa.get(
+                "assigned_investigator_id"
+            ),
             case_id=dados_tarefa.get("case_id"),
         )
 
     @classmethod
     def criar_tarefa_com_investigador(
-        cls, dados: Dict[str, Any], id_inv: int, status: str = "Pendente"
+        cls,
+        dados: Dict[str, Any],
+        id_inv: int,
+        status: str = "Pendente",
     ) -> "Task":
-        """
-        + criarTarefa(dados, idInv, status)
-        Fábrica de domínio para criação de tarefa atribuída diretamente a um investigador.
-        """
         tarefa = cls.criar_tarefa(dados)
         tarefa.assigned_investigator_id = id_inv
         tarefa.status = status
         return tarefa
 
-    def set_status(self, novo_status: str) -> None:
-        """
-        + setStatus(status)
-        Atualiza o status da tarefa.
-        """
+    def set_status(self, novo_status: str | TaskStatus) -> None:
         self.status = novo_status
 
-    def validar_restricoes(self, data_referencia: date, limite_tarefas_ativas: int = 3, tarefas_ativas_atuais: int = 0) -> bool:
-        """
-        + validarRestricoes(data, escala)
-        Valida as restrições de negócio (UC01 / UC10):
-        - A dataLimite não pode ser anterior à data informada.
-        - Um investigador não pode exceder o limite de tarefas ativas.
-        """
+    def validar_restricoes(
+        self,
+        data_referencia: date,
+        limite_tarefas_ativas: int = MAX_ACTIVE_TASKS_PER_INVESTIGATOR,
+        tarefas_ativas_atuais: int = 0,
+    ) -> bool:
         if self.deadline < data_referencia:
             raise ValueError("A data limite não pode ser anterior à data atual.")
-        if tarefas_ativas_atuais >= limite_tarefas_ativas:
-            raise ValueError("O investigador atingiu o limite de tarefas ativas.")
+
+        if (
+            self.assigned_investigator_id is not None
+            and tarefas_ativas_atuais >= limite_tarefas_ativas
+        ):
+            raise ValueError(
+                "O investigador atingiu o limite de tarefas ativas."
+            )
+
         return True

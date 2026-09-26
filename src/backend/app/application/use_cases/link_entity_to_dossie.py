@@ -1,4 +1,4 @@
-﻿"""Caso de uso: Link Entity To Dossie (RF22 / UC22)."""
+﻿"""Caso de uso: vincular Entidade Investigada a Dossiê (RF22 / UC22)."""
 
 from __future__ import annotations
 
@@ -17,16 +17,11 @@ class LinkEntityToDossieInput:
     """Dados necessários para vincular uma entidade a um dossiê."""
 
     dossie_id: UUID
-    entity_id: UUID
+    entity_id: int
 
 
 class LinkEntityToDossieUseCase:
-    """Vincula uma entidade investigada, já cadastrada, a um dossiê.
-
-    Corresponde ao Cenário Alternativo I do UC22 (Vincular Entidade
-    Existente), e também é o passo final do cenário principal, depois
-    que a entidade acabou de ser cadastrada.
-    """
+    """Vincula uma entidade investigada já cadastrada a um dossiê."""
 
     def __init__(
         self,
@@ -48,4 +43,3 @@ class LinkEntityToDossieUseCase:
         dossie.link_entity(entity.id)
         self._dossie_repository.save(dossie)
         return dossie
-

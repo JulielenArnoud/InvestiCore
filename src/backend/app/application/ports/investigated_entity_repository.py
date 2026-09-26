@@ -1,33 +1,27 @@
-from abc import ABC, abstractmethod
-from typing import Optional
+"""Porta de persistência de Entidades Investigadas (RF22 / UC22)."""
+
+from __future__ import annotations
+
+from typing import Protocol
 
 from app.domain.investigated_entity import InvestigatedEntity
 
 
-class InvestigatedEntityRepository(ABC):
-    """Porta de persistência de Entidades Investigadas (RF22 / UC22)."""
+class InvestigatedEntityRepository(Protocol):
+    """Contrato que os repositórios de entidades investigadas devem seguir."""
 
-    @abstractmethod
-    def add(self, entity: InvestigatedEntity) -> InvestigatedEntity:
-        """Cadastra a entidade e devolve-a com o id atribuído.
+    def save(self, entity: InvestigatedEntity) -> InvestigatedEntity:
+        """Persiste a entidade e retorna seu ID inteiro atribuído."""
+        ...
 
-        Raises:
-            DuplicateEntityError: se já existir entidade com o mesmo documento.
-        """
+    def find_by_id(self, entity_id: int) -> InvestigatedEntity | None:
+        """Busca uma entidade pelo ID inteiro."""
+        ...
 
-    @abstractmethod
-    def get(self, entity_id: int) -> Optional[InvestigatedEntity]: ...
+    def find_by_document(self, document: str) -> InvestigatedEntity | None:
+        """Busca por documento para verificar duplicidade."""
+        ...
 
-    @abstractmethod
-    def find_by_document(self, document: str) -> Optional[InvestigatedEntity]:
-        """Busca por documento, ignorando pontuação (CPF/CNPJ formatado ou não)."""
-
-    @abstractmethod
-    def list_all(self) -> list[InvestigatedEntity]: ...
-
-    @abstractmethod
-    def update(self, entity: InvestigatedEntity) -> InvestigatedEntity:
-        """Raises:
-        EntityNotFoundError: se a entidade não existir.
-        DuplicateEntityError: se o novo documento pertencer a outra entidade.
-        """
+    def list_all(self) -> list[InvestigatedEntity]:
+        """Lista as entidades investigadas."""
+        ...

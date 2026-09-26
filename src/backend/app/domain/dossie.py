@@ -21,35 +21,36 @@ def _utc_now() -> datetime:
 class Dossie:
     """Um dossiê de investigação vinculado a uma solicitação de origem.
 
-    linked_entity_ids guarda apenas os ids das entidades investigadas
-    vinculadas (UC22), a entidade em si mora no seu próprio
-    repositório, então o dossiê não fica acoplado aos detalhes dela.
+    linked_entity_ids guarda os IDs inteiros das entidades investigadas
+    vinculadas. As entidades ficam em seu próprio repositório.
     """
 
     investigation_request_id: UUID
     id: UUID = field(default_factory=uuid4)
-    registration_number: str = field(default_factory=lambda: uuid4().hex[:10].upper())
+    registration_number: str = field(
+        default_factory=lambda: uuid4().hex[:10].upper()
+    )
     created_at: datetime = field(default_factory=_utc_now)
     observations: str = ""
-    linked_entity_ids: list[UUID] = field(default_factory=list)
+    linked_entity_ids: list[int] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if len(self.observations) > MAX_OBSERVATIONS_LENGTH:
             raise ValueError(
-                f"As observações devem ter no máximo {MAX_OBSERVATIONS_LENGTH} caracteres."
+                f"As observações devem ter no máximo "
+                f"{MAX_OBSERVATIONS_LENGTH} caracteres."
             )
 
     def add_observation(self, text: str) -> None:
-        """Acrescenta uma observação ao dossiê, sem apagar o que já existe."""
+        """Acrescenta uma observação sem apagar as anteriores."""
 
         text = (text or "").strip()
         if not text:
             return
         self.observations = f"{self.observations}\n{text}".strip()
 
-    def link_entity(self, entity_id: UUID) -> None:
-        """Vincula uma entidade investigada ao dossiê, evitando duplicidade."""
+    def link_entity(self, entity_id: int) -> None:
+        """Vincula uma entidade investigada, evitando duplicidade."""
 
         if entity_id not in self.linked_entity_ids:
             self.linked_entity_ids.append(entity_id)
-

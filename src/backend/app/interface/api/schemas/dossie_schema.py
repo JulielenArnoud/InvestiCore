@@ -14,15 +14,20 @@ class CreateDossieBody(BaseModel):
     """Corpo esperado no POST /dossies."""
 
     investigation_request_id: UUID = Field(
-        description="Id da solicitação de investigação que deu origem ao dossiê.",
+        description="ID da solicitação de investigação que deu origem ao dossiê."
     )
-    observations: str = Field(default="", description="Observações iniciais, opcional.")
+    observations: str = Field(
+        default="",
+        description="Observações iniciais, opcional.",
+    )
 
 
 class LinkEntityBody(BaseModel):
     """Corpo esperado no POST /dossies/{dossie_id}/entities."""
 
-    entity_id: UUID = Field(description="Id da entidade investigada já cadastrada.")
+    entity_id: int = Field(
+        description="ID inteiro da entidade investigada já cadastrada."
+    )
 
 
 class DossieResponse(BaseModel):
@@ -33,7 +38,7 @@ class DossieResponse(BaseModel):
     registration_number: str
     created_at: datetime
     observations: str
-    linked_entity_ids: list[UUID]
+    linked_entity_ids: list[int]
 
     @classmethod
     def from_entity(cls, dossie: Dossie) -> "DossieResponse":
@@ -45,4 +50,3 @@ class DossieResponse(BaseModel):
             observations=dossie.observations,
             linked_entity_ids=list(dossie.linked_entity_ids),
         )
-

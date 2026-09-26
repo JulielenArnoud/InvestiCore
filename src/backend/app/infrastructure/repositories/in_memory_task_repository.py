@@ -1,33 +1,50 @@
 """Implementação em memória do repositório de Tarefa."""
 
-from __future__ import annotations
-
-from uuid import UUID
-
 from app.domain.task import Task, TaskStatus
 
 
 class InMemoryTaskRepository:
     """Guarda as tarefas num dicionário em memória do processo."""
 
+    ACTIVE_STATUSES = {
+        "Pendente",
+        "Em andamento",
+        TaskStatus.PENDING,
+        TaskStatus.IN_PROGRESS,
+    }
+
     def __init__(self) -> None:
-        self._tasks: dict[UUID, Task] = {}
+        self._tasks: dict[int, Task] = {}
+        self._next_task_id = 1
 
-    def save(self, task: Task) -> None:
-        self._tasks[task.id] = task
+    def save(self, task: Task) -> Task:
+        if task.task_id is None:
+            while self._next_task_id in self._tasks:
+                self._next_task_id += 1
 
-    def find_by_id(self, task_id: UUID) -> Task | None:
+            task.task_id = self._next_task_id
+            self._next_task_id += 1
+
+        self._tasks[task.task_id] = task
+        return task
+
+    def find_by_id(self, task_id: int) -> Task | None:
         return self._tasks.get(task_id)
 
-    def count_active_tasks_for_investigator(self, investigator_id: UUID) -> int:
+    def count_active_tasks_for_investigator(self, investigator_id: int) -> int:
         return sum(
             1
             for task in self._tasks.values()
-            if task.investigator_id == investigator_id and task.status == TaskStatus.PENDING
+            if task.assigned_investigator_id == investigator_id
+            and task.status in self.ACTIVE_STATUSES
         )
 
-    def list_by_investigator(self, investigator_id: UUID) -> list[Task]:
-        return [task for task in self._tasks.values() if task.investigator_id == investigator_id]
+    def list_by_investigator(self, investigator_id: int) -> list[Task]:
+        return [
+            task
+            for task in self._tasks.values()
+            if task.assigned_investigator_id == investigator_id
+        ]
 
     def list_all(self) -> list[Task]:
         return list(self._tasks.values())

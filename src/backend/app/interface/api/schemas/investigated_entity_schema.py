@@ -2,23 +2,32 @@
 
 from __future__ import annotations
 
-from uuid import UUID
-
 from pydantic import BaseModel, Field
 
-from app.domain.investigated_entity import InvestigatedEntity, InvestigatedEntityType
+from app.domain.investigated_entity import (
+    InvestigatedEntity,
+    InvestigatedEntityType,
+)
 
 
 class CreateInvestigatedEntityBody(BaseModel):
     """Corpo esperado no POST /investigated-entities."""
 
-    name: str = Field(min_length=1, description="Nome da pessoa, organização, veículo etc.")
-    entity_type: InvestigatedEntityType = Field(description="Tipo da entidade investigada.")
+    name: str = Field(
+        min_length=1,
+        description="Nome da pessoa, organização, veículo etc.",
+    )
+    entity_type: InvestigatedEntityType = Field(
+        description="Tipo da entidade investigada."
+    )
     document: str | None = Field(
         default=None,
         description="Documento (CPF, CNPJ, placa etc.), usado na checagem de duplicidade.",
     )
-    address: str | None = Field(default=None, description="Endereço, opcional.")
+    address: str | None = Field(
+        default=None,
+        description="Endereço, opcional.",
+    )
 
 
 class UpdateInvestigatedEntityBody(BaseModel):
@@ -32,14 +41,17 @@ class UpdateInvestigatedEntityBody(BaseModel):
 class InvestigatedEntityResponse(BaseModel):
     """Formato de resposta com os dados da entidade investigada."""
 
-    id: UUID
+    id: int
     name: str
     entity_type: InvestigatedEntityType
     document: str | None
     address: str | None
 
     @classmethod
-    def from_entity(cls, entity: InvestigatedEntity) -> "InvestigatedEntityResponse":
+    def from_entity(
+        cls,
+        entity: InvestigatedEntity,
+    ) -> "InvestigatedEntityResponse":
         return cls(
             id=entity.id,
             name=entity.name,
@@ -54,4 +66,3 @@ class DuplicateEntityErrorResponse(BaseModel):
 
     detail: str
     existing_entity: InvestigatedEntityResponse
-
