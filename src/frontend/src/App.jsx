@@ -3,6 +3,7 @@ import { AppLayout } from "./layouts/AppLayout";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { Dashboard } from "./pages/Dashboard";
+import { HomePage } from "./pages/HomePage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PROTECTED_ROUTES } from "./data/routesConfig";
 import InvestigationRequestForm from "./components/InvestigationRequestForm";
@@ -45,18 +46,18 @@ const ROUTES_BY_PATH = Object.values(
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
       <Route
-        path="/"
         element={
           <ProtectedRoute>
             <AppLayout />
           </ProtectedRoute>
         }
       >
-        <Route index element={<Dashboard />} />
+        <Route path="painel" element={<Dashboard />} />
 
         {ROUTES_BY_PATH.map(({ path, label, roles }) => {
           const Component = PATH_COMPONENTS[path];
@@ -64,7 +65,7 @@ export default function App() {
           return (
             <Route
               key={path}
-              path={path}
+              path={path.replace(/^\//, "")}
               element={
                 <ProtectedRoute allowedRoles={roles}>
                   {Component ? <Component /> : <Placeholder title={label} />}

@@ -19,9 +19,8 @@ export function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const redirectTo = location.state?.from ?? "/";
-  const successMessage =
-    location.state?.successMessage ?? "";
+  const redirectTo = location.state?.from ?? "/painel";
+  const successMessage = location.state?.successMessage ?? "";
 
   useEffect(() => {
     if (error && errorRef.current) {
@@ -45,13 +44,10 @@ export function Login() {
 
       navigate(redirectTo, { replace: true });
     } catch (loginError) {
-      console.error(
-        "Unexpected error during login:",
-        loginError
-      );
+      console.error("Unexpected error during login:", loginError);
 
       setError(
-        "Ocorreu um erro inesperado ao tentar entrar. Tente novamente."
+        "Ocorreu um erro inesperado ao tentar entrar. Tente novamente.",
       );
     } finally {
       setLoading(false);
@@ -63,16 +59,11 @@ export function Login() {
       <section className="login-form-panel">
         <div className="login-content">
           <div className="login-brand">
-            <span
-              className="brand-mark"
-              aria-hidden="true"
-            >
+            <span className="brand-mark" aria-hidden="true">
               IC
             </span>
 
-            <span className="brand-name">
-              InvestiCore
-            </span>
+            <span className="brand-name">InvestiCore</span>
           </div>
 
           <p className="brand-full-name">
@@ -82,38 +73,23 @@ export function Login() {
 
           <div className="login-header">
             <h1>Bem-vindo</h1>
-
-            <p>
-              Acesse sua conta para entrar no sistema
-              de investigação.
-            </p>
+            <p>Acesse sua conta para entrar no sistema de investigação.</p>
           </div>
 
           {successMessage && (
-            <p
-              className="login-success"
-              role="status"
-            >
+            <p className="login-success" role="status">
               {successMessage}
             </p>
           )}
 
-          <form
-            className="login-form"
-            onSubmit={handleSubmit}
-          >
+          <form className="login-form" onSubmit={handleSubmit}>
             <div className="form-field">
-              <label htmlFor="email">
-                E-mail
-              </label>
-
+              <label htmlFor="email">E-mail</label>
               <input
                 id="email"
                 type="email"
                 value={email}
-                onChange={(event) =>
-                  setEmail(event.target.value)
-                }
+                onChange={(event) => setEmail(event.target.value)}
                 placeholder="Digite seu e-mail"
                 autoComplete="email"
                 required
@@ -121,17 +97,12 @@ export function Login() {
             </div>
 
             <div className="form-field">
-              <label htmlFor="password">
-                Senha
-              </label>
-
+              <label htmlFor="password">Senha</label>
               <input
                 id="password"
                 type="password"
                 value={password}
-                onChange={(event) =>
-                  setPassword(event.target.value)
-                }
+                onChange={(event) => setPassword(event.target.value)}
                 placeholder="Digite sua senha"
                 autoComplete="current-password"
                 required
@@ -154,9 +125,7 @@ export function Login() {
               type="submit"
               disabled={loading}
             >
-              {loading
-                ? "Entrando..."
-                : "Entrar"}
+              {loading ? "Entrando..." : "Entrar"}
             </button>
 
             <span
@@ -164,17 +133,12 @@ export function Login() {
               role="status"
               aria-live="polite"
             >
-              {loading
-                ? "Entrando, aguarde."
-                : ""}
+              {loading ? "Entrando, aguarde." : ""}
             </span>
           </form>
 
           <p className="login-footer">
-            Ainda não possui uma conta?{" "}
-            <Link to="/register">
-              Criar conta
-            </Link>
+            Ainda não possui uma conta? <Link to="/register">Criar conta</Link>
           </p>
 
           <p className="login-footer">
@@ -196,9 +160,8 @@ export function Login() {
           </h2>
 
           <p>
-            Um ambiente centralizado para apoiar o
-            trabalho da agência, organizar investigações
-            e proteger informações sensíveis.
+            Um ambiente centralizado para apoiar o trabalho da agência,
+            organizar investigações e proteger informações sensíveis.
           </p>
         </div>
       </aside>
