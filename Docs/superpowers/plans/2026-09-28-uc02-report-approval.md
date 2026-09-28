@@ -97,7 +97,7 @@
 - Implement `POST /api/v1/tasks/{task_id}/reports`, `PUT /api/v1/reports/{report_id}`, `GET /api/v1/reports/pending`, `GET /api/v1/reports/{report_id}`, approval, revision, and attachment download routes as specified.
 - Return `404` when a report is gone, `409` for stale state, `403` for forbidden role/owner, and `422` for invalid comment/upload.
 
-- [x] Write API tests, implement authenticated routes/error contracts, and run `uv run pytest`; 111 backend tests pass.
+- [x] Write API tests, implement authenticated routes/error contracts, and run `uv run pytest`; 115 backend tests pass.
 
 ### Task 5: Frontend API client and error contracts
 
@@ -137,7 +137,7 @@
 - Test: complete backend and frontend suites from Tasks 4 and 6.
 
 - [ ] Update both remote issue descriptions with the note below (the current environment has no `gh` CLI or authenticated GitHub integration).
-- [x] Run the complete backend suite: `uv run pytest` — 111 passed.
+- [x] Run the complete backend suite: `uv run pytest` — 115 passed.
 - [x] Run frontend tests, build and lint — 7 tests passed, build and lint pass.
 - [x] Inspect worktree; restore test-mutated tracked SQLite DB and exclude environment/upload/IDE artifacts.
 
