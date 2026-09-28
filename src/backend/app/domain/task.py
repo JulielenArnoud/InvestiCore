@@ -17,6 +17,7 @@ class TaskStatus(str, Enum):
     PENDING = "pending"
     UNASSIGNED = "unassigned"
     IN_PROGRESS = "in_progress"
+    AWAITING_APPROVAL = "awaiting_approval"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
 
@@ -119,6 +120,22 @@ class Task:
 
     def set_status(self, novo_status: str | TaskStatus) -> None:
         self.status = novo_status
+
+    def submit_for_approval(self) -> None:
+        if self.status != TaskStatus.IN_PROGRESS:
+            raise ValueError("Somente tarefas em andamento podem ir para aprovação.")
+        self.status = TaskStatus.AWAITING_APPROVAL
+
+    def return_for_revision(self) -> None:
+        if self.status != TaskStatus.AWAITING_APPROVAL:
+            raise ValueError("Somente tarefas aguardando aprovação podem voltar para revisão.")
+        self.status = TaskStatus.IN_PROGRESS
+
+    def complete_after_approval(self) -> None:
+        if self.status != TaskStatus.AWAITING_APPROVAL:
+            raise ValueError("Somente tarefas aguardando aprovação podem ser concluídas.")
+        self.status = TaskStatus.COMPLETED
+
 
     def validar_restricoes(
         self,
