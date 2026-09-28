@@ -27,6 +27,16 @@ class ReportExpenseContext:
 
 
 @dataclass(frozen=True)
+class DiligenceReportDetails:
+    report: DiligenceReport
+    task_title: str
+    case_id: int | None
+    case_title: str | None
+    investigator_name: str
+    expenses: list[ReportExpenseContext]
+
+
+@dataclass(frozen=True)
 class StoredAttachment:
     storage_key: str
     filename: str
@@ -67,7 +77,9 @@ class DiligenceReportRepository(Protocol):
 
     def find_report(self, report_id: int) -> DiligenceReport | None: ...
 
-    def list_pending_reports(self) -> list[DiligenceReport]: ...
+    def list_pending_reports(self) -> list[DiligenceReportDetails]: ...
+
+    def get_report_details(self, report_id: int) -> DiligenceReportDetails | None: ...
 
     def save_review(
         self, report: DiligenceReport, task_status: str

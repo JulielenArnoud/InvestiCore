@@ -31,6 +31,7 @@ from app.interface.api.routers.investigation_requests import (
 from app.interface.api.routers.tasks import router as legacy_tasks_router
 from app.investigator_router import router as investigator_router
 from app.presentation.api.v1.invoices import router as invoices_router
+from app.presentation.api.v1.reports import router as diligence_reports_router
 from app.presentation.api.v1.tasks import router as api_v1_tasks_router
 
 
@@ -64,6 +65,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(example_router)
 app.include_router(invoices_router, prefix="/api/v1")
+app.include_router(diligence_reports_router, prefix="/api/v1")
 app.include_router(api_v1_tasks_router, prefix="/api/v1")
 app.include_router(investigation_requests_router)
 app.include_router(dossies_router)

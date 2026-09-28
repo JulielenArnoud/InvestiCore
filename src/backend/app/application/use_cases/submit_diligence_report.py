@@ -4,7 +4,6 @@ from dataclasses import dataclass
 
 from app.application.ports.diligence_report_repository import (
     DiligenceReportRepository,
-    ReportAttachment,
     ReportTaskContext,
 )
 from app.application.ports.report_attachment_storage import ReportAttachmentStorage

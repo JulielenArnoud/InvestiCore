@@ -3,12 +3,13 @@ from datetime import date
 import pytest
 
 from app.application.ports.diligence_report_repository import (
+    DiligenceReportDetails,
     ReportExpenseContext,
     ReportTaskContext,
     StoredAttachment,
 )
-from app.application.use_cases.list_pending_reports import ListPendingReportsUseCase
 from app.application.use_cases.get_diligence_report import GetDiligenceReportUseCase
+from app.application.use_cases.list_pending_reports import ListPendingReportsUseCase
 from app.application.use_cases.review_diligence_report import (
     ReviewDiligenceReportUseCase,
 )
@@ -71,6 +72,19 @@ class InMemoryReportRepository:
 
     def find_report(self, report_id):
         return self.report if self.report and self.report.report_id == report_id else None
+
+    def get_report_details(self, report_id):
+        report = self.find_report(report_id)
+        if report is None:
+            return None
+        return DiligenceReportDetails(
+            report=report,
+            task_title=self.task.title,
+            case_id=self.task.case_id,
+            case_title="Caso Norte",
+            investigator_name="Diego Investigador",
+            expenses=self.expenses,
+        )
 
     def save_review(self, report, task_status):
         self.report = report

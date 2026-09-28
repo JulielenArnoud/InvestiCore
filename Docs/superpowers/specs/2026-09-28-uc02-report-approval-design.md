@@ -12,7 +12,7 @@ Criar `DiligenceReport` como entidade própria ligada a uma única tarefa. Cada 
 
 Os estados do relatório serão `awaiting_approval`, `needs_revision` e `approved`. A tarefa refletirá o fluxo: ao submeter, passa para `awaiting_approval`; ao devolver, volta para `in_progress`; ao aprovar, passa para `completed`. Atualizações do relatório e da tarefa serão feitas na mesma transação.
 
-Cada decisão de revisão será preservada como evento com responsável e data/hora, sem substituir os comentários anteriores. A ação sobre um relatório que já não exista responderá `404`; uma ação concorrente ou estado que já mudou responderá `409`.
+Cada decisão de revisão será preservada como evento com responsável e data/hora, sem substituir os comentários anteriores. Downloads de anexos também geram eventos auditáveis com usuário e data/hora. A ação sobre um relatório que já não exista responderá `404`; uma ação concorrente ou estado que já mudou responderá `409`.
 
 ## Anexos e despesas
 

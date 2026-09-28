@@ -11,7 +11,7 @@ class GetDiligenceReportUseCase:
         self.repository = repository
 
     def execute(self, report_id: int):
-        report = self.repository.find_report(report_id)
-        if report is None:
+        details = self.repository.get_report_details(report_id)
+        if details is None:
             raise ReportNotFoundError("Relatório não encontrado.")
-        return report
+        return details

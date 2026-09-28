@@ -3,12 +3,13 @@
 from sqlalchemy.orm import Session, joinedload
 
 from app.application.ports.diligence_report_repository import (
-    DiligenceReportRepository as DiligenceReportRepositoryPort,
-)
-from app.application.ports.diligence_report_repository import (
+    DiligenceReportDetails,
     ReportConflictError,
     ReportExpenseContext,
     ReportTaskContext,
+)
+from app.application.ports.diligence_report_repository import (
+    DiligenceReportRepository as DiligenceReportRepositoryPort,
 )
 from app.domain.diligence_report import (
     DiligenceReport,
@@ -17,6 +18,7 @@ from app.domain.diligence_report import (
     ReportReviewEvent,
     ReviewAction,
 )
+from app.domain.models import User
 from app.infrastructure.database.models.diligence_report_model import (
     DiligenceReportExpenseModel,
     DiligenceReportModel,
@@ -166,14 +168,23 @@ class DiligenceReportRepository(DiligenceReportRepositoryPort):
         model = self._report_query().filter(DiligenceReportModel.id == report_id).first()
         return self._to_domain(model) if model else None
 
-    def list_pending_reports(self) -> list[DiligenceReport]:
+    def list_pending_reports(self) -> list[DiligenceReportDetails]:
         reports = (
             self._report_query()
             .filter(DiligenceReportModel.status == DiligenceReportStatus.AWAITING_APPROVAL.value)
             .order_by(DiligenceReportModel.submitted_at.desc())
             .all()
         )
-        return [self._to_domain(report) for report in reports]
+        return [self._to_details(report) for report in reports]
+
+    def get_report_details(self, report_id: int) -> DiligenceReportDetails | None:
+        model = (
+            self._report_query()
+            .options(joinedload(DiligenceReportModel.task).joinedload(TaskModel.case))
+            .filter(DiligenceReportModel.id == report_id)
+            .first()
+        )
+        return self._to_details(model) if model else None
 
     def save_review(self, report: DiligenceReport, task_status: str) -> DiligenceReport:
         if not report.review_events:
@@ -255,6 +266,20 @@ class DiligenceReportRepository(DiligenceReportRepositoryPort):
             joinedload(DiligenceReportModel.expense_links).joinedload(
                 DiligenceReportExpenseModel.expense
             ),
+        )
+
+    def _to_details(self, model: DiligenceReportModel) -> DiligenceReportDetails:
+        investigator = self.db.get(User, model.investigator_id)
+        case = model.task.case if model.task else None
+        report = self._to_domain(model)
+        expenses = self.get_expense_contexts(report.expense_ids)
+        return DiligenceReportDetails(
+            report=report,
+            task_title=model.task.description if model.task else "Tarefa não disponível",
+            case_id=case.id if case else None,
+            case_title=case.title if case else None,
+            investigator_name=investigator.name if investigator else "Investigador",
+            expenses=expenses,
         )
 
     def _validate_expenses(self, case_id: int | None, expense_ids: list[int]) -> None:
