@@ -1,16 +1,16 @@
-﻿"""Ponto de entrada da API do InvestiCore."""
-
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth.router import router as auth_router
+from app.core.config import settings
 from app.db import init_db
 from app.example_protected_router import router as example_router
 from app.forensic_extraction_router import router as forensic_extraction_router
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.session import engine
+# Importar models para registro de tabelas no metadata do SQLAlchemy
 from app.infrastructure.database.models.case_model import CaseModel  # noqa: F401
 from app.infrastructure.database.models.invoice_model import InvoiceModel  # noqa: F401
 from app.infrastructure.database.models.expense_model import ExpenseModel  # noqa: F401
@@ -28,6 +28,7 @@ from app.interface.api.routers.tasks import router as legacy_tasks_router
 from app.investigator_router import router as investigator_router
 from app.presentation.api.v1.invoices import router as invoices_router
 from app.presentation.api.v1.tasks import router as api_v1_tasks_router
+from app.presentation.api.v1.expenses import router as expenses_router
 
 
 @asynccontextmanager
@@ -61,6 +62,7 @@ app.include_router(auth_router)
 app.include_router(example_router)
 app.include_router(invoices_router, prefix="/api/v1")
 app.include_router(api_v1_tasks_router, prefix="/api/v1")
+app.include_router(expenses_router, prefix="/api/v1")
 app.include_router(investigation_requests_router)
 app.include_router(dossies_router)
 app.include_router(investigated_entities_router)

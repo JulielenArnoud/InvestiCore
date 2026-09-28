@@ -23,3 +23,5 @@ class CaseModel(Base):
     invoices = relationship("InvoiceModel", back_populates="case")
     # Relacionamento 1..* com Tarefas
     tasks = relationship("TaskModel", back_populates="case")
+    # Relacionamento 1..* com Despesas
+    expenses = relationship("ExpenseModel", back_populates="case")

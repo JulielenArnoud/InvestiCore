@@ -11,9 +11,14 @@ class ExpenseModel(Base):
     description = Column(String(255), nullable=False)
     amount = Column(Float, nullable=False)
     date = Column(Date, nullable=False)
-    # tipo: String (Seria melhor enumerar os tipos na camada de dominio)
-    expense_type = Column(String(50), nullable=False)
-    # Chave estrangeira para a Fatura
-    invoice_id = Column(Integer, ForeignKey("invoices.id"), nullable=False)
-    # Relacionamento com a Fatura
+    expense_type = Column(String(50), nullable=False, default="OUTROS")
+    receipt_url = Column(String(500), nullable=True)
+
+    # Chave estrangeira para o Caso (despesa vinculada diretamente ao caso)
+    case_id = Column(Integer, ForeignKey("cases.id"), nullable=True, index=True)
+    # Chave estrangeira para a Fatura (quando consolidada na fatura)
+    invoice_id = Column(Integer, ForeignKey("invoices.id"), nullable=True, index=True)
+
+    # Relacionamentos
+    case = relationship("CaseModel", back_populates="expenses")
     invoice = relationship("InvoiceModel", back_populates="expenses")

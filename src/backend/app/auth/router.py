@@ -38,6 +38,7 @@ def register(
         )
 
     return UserOut(
+        id=user.id,
         name=user.name,
         email=user.email,
         role=user.role,
@@ -69,6 +70,7 @@ def login(
     return TokenResponse(
         access_token=token,
         user=UserOut(
+            id=user.id,
             name=user.name,
             email=user.email,
             role=user.role,

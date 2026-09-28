@@ -49,6 +49,7 @@ class RegisterRequest(BaseModel):
 
 
 class UserOut(BaseModel):
+    id: int | None = None
     name: str
     email: EmailStr
     role: Role
