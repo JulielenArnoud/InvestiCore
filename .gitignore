@@ -15,6 +15,11 @@ venv/
 env/
 ENV/
 
+# Configurações locais e segredos
+.env
+.env.*
+!.env.example
+
 # IDEs e editores
 .idea/
 .vscode/
