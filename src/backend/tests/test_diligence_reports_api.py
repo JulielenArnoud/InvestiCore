@@ -231,6 +231,68 @@ def test_head_must_supply_comment_and_can_return_report_for_revision(report_api)
     assert session.query(ReportAttachmentModel).count() == 0
 
 
+def test_investigator_resubmits_report_after_revision_with_fresh_response(report_api):
+    client, session = report_api
+    investigator_token = token_for(client, "investigador@investicore.dev")
+    head_token = token_for(client, "chefe@investicore.dev")
+    created = client.post(
+        "/api/v1/tasks/4/reports",
+        headers=auth(investigator_token),
+        data={"content": "Primeiro relato."},
+    )
+    report_id = created.json()["id"]
+    returned = client.post(
+        f"/api/v1/reports/{report_id}/request-revision",
+        headers=auth(head_token),
+        json={"comment": "Corrigir o relato"},
+    )
+    assert returned.status_code == 200
+
+    # Defend the response even if the application's sessionmaker disables commit expiration.
+    session.expire_on_commit = False
+    resubmitted = client.put(
+        f"/api/v1/reports/{report_id}",
+        headers=auth(investigator_token),
+        data={"content": "Relato corrigido e reenviado."},
+    )
+
+    assert resubmitted.status_code == 200
+    assert resubmitted.json()["status"] == "awaiting_approval"
+    assert resubmitted.json()["content"] == "Relato corrigido e reenviado."
+    assert resubmitted.json()["review_comment"] is None
+    assert session.get(TaskModel, 4).status == "awaiting_approval"
+    pending = client.get("/api/v1/reports/pending", headers=auth(head_token))
+    assert [item["id"] for item in pending.json()] == [report_id]
+
+
+@pytest.mark.parametrize(
+    ("filename", "file_content", "content_type", "expected_status"),
+    [
+        ("foto.gif", b"gif-bytes", "image/gif", 422),
+        ("vazio.jpg", b"", "image/jpeg", 422),
+        ("grande.jpg", b"x" * (25 * 1024 * 1024 + 1), "image/jpeg", 413),
+    ],
+    ids=["unsupported-type", "empty-file", "over-25mb"],
+)
+def test_invalid_report_attachments_do_not_leave_files(
+    report_api, tmp_path, filename, file_content, content_type, expected_status
+):
+    client, session = report_api
+    investigator_token = token_for(client, "investigador@investicore.dev")
+
+    response = client.post(
+        "/api/v1/tasks/4/reports",
+        headers=auth(investigator_token),
+        data={"content": "Relato válido."},
+        files={"files": (filename, file_content, content_type)},
+    )
+
+    assert response.status_code == expected_status
+    assert session.query(DiligenceReportModel).count() == 0
+    assert session.get(TaskModel, 4).status == "in_progress"
+    assert list((tmp_path / "attachments").glob("*.blob")) == []
+
+
 def test_approval_completes_task_and_removes_report_from_pending(report_api):
     client, session = report_api
     investigator_token = token_for(client, "investigador@investicore.dev")

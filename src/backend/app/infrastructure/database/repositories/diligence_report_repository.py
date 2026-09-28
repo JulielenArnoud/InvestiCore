@@ -162,6 +162,9 @@ class DiligenceReportRepository(DiligenceReportRepositoryPort):
         except Exception:
             self.db.rollback()
             raise
+        # Bulk updates bypass ORM state synchronization; force a reload before
+        # returning in case commit expiration is disabled for this session.
+        self.db.expire(model)
         return self.find_report(report.report_id)
 
     def find_report(self, report_id: int) -> DiligenceReport | None:
