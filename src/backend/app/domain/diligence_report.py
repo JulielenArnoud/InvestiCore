@@ -28,6 +28,15 @@ class ReportReviewEvent:
     created_at: datetime = field(default_factory=_utc_now)
 
 
+@dataclass(frozen=True)
+class ReportAttachment:
+    storage_key: str
+    filename: str
+    content_type: str
+    size_bytes: int
+    checksum: str
+
+
 @dataclass
 class DiligenceReport:
     task_id: int
@@ -38,6 +47,8 @@ class DiligenceReport:
     submitted_at: datetime = field(default_factory=_utc_now)
     review_comment: str | None = None
     review_events: list[ReportReviewEvent] = field(default_factory=list)
+    expense_ids: list[int] = field(default_factory=list)
+    attachments: list[ReportAttachment] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if not self.content.strip():
