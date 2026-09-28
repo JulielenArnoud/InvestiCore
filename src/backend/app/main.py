@@ -16,6 +16,10 @@ from app.infrastructure.database.models.invoice_model import InvoiceModel  # noq
 from app.infrastructure.database.models.expense_model import ExpenseModel  # noqa: F401
 from app.infrastructure.database.models.task_model import TaskModel  # noqa: F401
 from app.infrastructure.database.models.field_activity_model import FieldActivityModel  # noqa: F401
+from app.infrastructure.database.models.diligence_report_model import DiligenceReportModel  # noqa: F401
+from app.infrastructure.database.models.report_attachment_model import ReportAttachmentModel  # noqa: F401
+from app.infrastructure.database.models.report_review_model import ReportReviewModel  # noqa: F401
+from app.infrastructure.database.models.report_access_model import ReportAccessModel  # noqa: F401
 from app.interface.api.routers.dossies import router as dossies_router
 from app.interface.api.routers.evidences import router as evidences_router
 from app.interface.api.routers.investigated_entities import (

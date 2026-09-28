@@ -10,7 +10,7 @@ from app.domain.diligence_report import DiligenceReport, ReportAttachment
 @dataclass(frozen=True)
 class ReportTaskContext:
     task_id: int
-    case_id: int
+    case_id: int | None
     investigator_id: int
     status: str
     title: str
@@ -72,6 +72,10 @@ class DiligenceReportRepository(Protocol):
     def save_review(
         self, report: DiligenceReport, task_status: str
     ) -> DiligenceReport: ...
+
+    def record_attachment_download(
+        self, report_id: int, attachment_id: int, user_id: int
+    ) -> ReportAttachment: ...
 
 
 class ReportNotFoundError(LookupError):

@@ -1,7 +1,7 @@
 """Domain entity for investigator-submitted diligence reports (RF02 / UC02)."""
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 
 
@@ -17,7 +17,7 @@ class ReviewAction(str, Enum):
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 @dataclass(frozen=True)
@@ -35,6 +35,7 @@ class ReportAttachment:
     content_type: str
     size_bytes: int
     checksum: str
+    attachment_id: int | None = None
 
 
 @dataclass
