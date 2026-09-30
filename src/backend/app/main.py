@@ -1,4 +1,4 @@
-﻿"""Ponto de entrada da API do InvestiCore."""
+"""Ponto de entrada da API do InvestiCore."""
 
 from contextlib import asynccontextmanager
 
@@ -6,16 +6,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth.router import router as auth_router
-from app.db import init_db
+from app.core.config import settings
+from app.core.crypto import ensure_encryption_configured
+from app.core.http_security import configure_http_security
 from app.example_protected_router import router as example_router
 from app.forensic_extraction_router import router as forensic_extraction_router
-from app.infrastructure.database.base import Base
-from app.infrastructure.database.session import engine
-from app.infrastructure.database.models.case_model import CaseModel  # noqa: F401
-from app.infrastructure.database.models.invoice_model import InvoiceModel  # noqa: F401
-from app.infrastructure.database.models.expense_model import ExpenseModel  # noqa: F401
-from app.infrastructure.database.models.task_model import TaskModel  # noqa: F401
-from app.infrastructure.database.models.field_activity_model import FieldActivityModel  # noqa: F401
+from app.infrastructure.database.session import create_tables
 from app.interface.api.routers.dossies import router as dossies_router
 from app.interface.api.routers.evidences import router as evidences_router
 from app.interface.api.routers.investigated_entities import (
@@ -32,8 +28,8 @@ from app.presentation.api.v1.tasks import router as api_v1_tasks_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    init_db()
+    ensure_encryption_configured()
+    create_tables()
     yield
 
 
@@ -56,6 +52,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+configure_http_security(app, settings.ENFORCE_HTTPS)
 
 app.include_router(auth_router)
 app.include_router(example_router)

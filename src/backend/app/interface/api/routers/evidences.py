@@ -16,9 +16,13 @@ from app.application.use_cases.submit_evidence import (
     SubmitEvidenceUseCase,
 )
 from app.auth.dependencies import require_role
-from app.domain.evidence import CorruptedFileError, FileTooLargeError, UnsupportedFileTypeError
-from app.domain.models import User
+from app.domain.evidence import (
+    CorruptedFileError,
+    FileTooLargeError,
+    UnsupportedFileTypeError,
+)
 from app.domain.roles import Role
+from app.infrastructure.database.models.user_model import UserModel as User
 from app.infrastructure.repositories.in_memory_audit_log_repository import (
     InMemoryAuditLogRepository,
 )
@@ -26,7 +30,10 @@ from app.infrastructure.repositories.in_memory_evidence_repository import (
     InMemoryEvidenceRepository,
 )
 from app.interface.api.routers.dossies import get_dossie_repository
-from app.interface.api.schemas.evidence_schema import AuditLogEntryResponse, EvidenceResponse
+from app.interface.api.schemas.evidence_schema import (
+    AuditLogEntryResponse,
+    EvidenceResponse,
+)
 
 router = APIRouter(prefix="/evidences", tags=["Evidences"])
 

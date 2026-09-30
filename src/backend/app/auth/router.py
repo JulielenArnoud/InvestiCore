@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlmodel import Session
+from sqlalchemy.orm import Session
 
 from app.auth.schemas import (
     LoginRequest,
@@ -9,8 +9,7 @@ from app.auth.schemas import (
 )
 from app.auth.service import authenticate_user, register_client
 from app.core.security import create_access_token
-from app.db import get_session
-
+from app.infrastructure.database.session import get_db
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -22,7 +21,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 )
 def register(
     payload: RegisterRequest,
-    session: Session = Depends(get_session),
+    session: Session = Depends(get_db),
 ):
     user = register_client(
         session=session,
@@ -47,7 +46,7 @@ def register(
 @router.post("/login", response_model=TokenResponse)
 def login(
     payload: LoginRequest,
-    session: Session = Depends(get_session),
+    session: Session = Depends(get_db),
 ):
     user = authenticate_user(
         session,

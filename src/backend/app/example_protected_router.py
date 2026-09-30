@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends
+
 from app.auth.dependencies import get_current_user, require_role
-from app.domain.models import User
 from app.domain.roles import Role
+from app.infrastructure.database.models.user_model import UserModel as User
 
 router = APIRouter(tags=["exemplo"])
 

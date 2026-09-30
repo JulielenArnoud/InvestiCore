@@ -1,14 +1,16 @@
 """
-Script de desenvolvimento: cria os 5 usuários de teste (um por perfil), com
-os e-mails e senha já usados no mock do frontend
+Script de desenvolvimento: cria os 5 usuários de teste (um por perfil).
 
+Uso (a partir de src/backend):
+    uv run python -m app.seed
 """
 
-from sqlmodel import Session, select
+from sqlalchemy import select
+
 from app.core.security import hash_password
-from app.db import engine, init_db
-from app.domain.models import User
 from app.domain.roles import Role
+from app.infrastructure.database.models.user_model import UserModel
+from app.infrastructure.database.session import SessionLocal, create_tables
 
 TEST_USERS = [
     ("A Cliente", "cliente@investicore.dev", Role.CLIENT),
@@ -21,15 +23,17 @@ TEST_PASSWORD = "123456"
 
 
 def run() -> None:
-    init_db()
-    with Session(engine) as session:
+    create_tables()
+    with SessionLocal() as session:
         created = 0
         for name, email, role in TEST_USERS:
-            existing = session.exec(select(User).where(User.email == email)).first()
+            existing = session.execute(
+                select(UserModel).where(UserModel.email == email)
+            ).scalars().first()
             if existing:
                 continue
             session.add(
-                User(
+                UserModel(
                     name=name,
                     email=email,
                     hashed_password=hash_password(TEST_PASSWORD),
