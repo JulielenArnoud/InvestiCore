@@ -51,7 +51,7 @@
 
 .landing-brand img {
   display: block;
-  width: 210px;
+  width: 160px;
   max-height: 64px;
   object-fit: contain;
 }
@@ -357,7 +357,7 @@
 
 .landing-footer-logo {
   display: block;
-  width: 180px;
+  width: 130px;
   max-height: 52px;
   object-fit: contain;
 }
@@ -485,7 +485,7 @@
   }
 
   .landing-brand img {
-    width: 150px;
+    width: 115px;
     max-height: 48px;
   }
 
@@ -542,7 +542,7 @@
   }
 
   .landing-footer-logo {
-    width: 160px;
+    width: 115px;
   }
 
   .landing-contact {
