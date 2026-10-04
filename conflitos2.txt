@@ -1,0 +1,307 @@
+﻿diff --cc src/backend/app/domain/investigation_request.py
+index 64f2077,c9bc25b..0000000
+--- a/src/backend/app/domain/investigation_request.py
++++ b/src/backend/app/domain/investigation_request.py
+@@@ -30,12 -37,13 +37,20 @@@ def _utc_now() -> datetime
+  
+  @dataclass(frozen=True)
+  class InvestigationRequest:
+ -    """Uma solicita├º├úo de investiga├º├úo enviada por um cliente.
+ -
+ +    """An investigation request submitted by a client.
+ +
+++<<<<<<< HEAD
+ +    The client may choose not to identify themselves, according to the
+ +    alternative scenario of UC09, so client_name is optional. created_at is
+ +    set at creation and must never be changed afterwards, in accordance with
+ +    RNF-LEG-09.
+++=======
++     O cliente pode optar por n├úo se identificar, conforme o cen├írio
++     alternativo do UC09, ent├úo client_name ├® opcional. created_at ├®
++     definido na cria├º├úo e nunca deve ser alterado depois, conforme o
++     RNF-LEG-09. A decis├úo do gestor (aceitar/recusar) gera uma nova
++     inst├óncia, pois a entidade ├® imut├ível.
+++>>>>>>> 65ea5e2 (feat: triagem de solicita├º├Áes de investiga├º├úo, aceitar e recusar (backend))
+      """
+  
+      case_description: str
+@@@ -43,8 -51,8 +58,13 @@@
+      id: UUID = field(default_factory=uuid4)
+      created_at: datetime = field(default_factory=_utc_now)
+      status: RequestStatus = RequestStatus.PENDING
+++<<<<<<< HEAD
+ +    consent_given: bool = False
+ +    consent_at: datetime = field(default_factory=_utc_now)
+++=======
++     decided_at: datetime | None = None
++     rejection_reason: str | None = None
+++>>>>>>> 65ea5e2 (feat: triagem de solicita├º├Áes de investiga├º├úo, aceitar e recusar (backend))
+  
+      def __post_init__(self) -> None:
+          description = (self.case_description or "").strip()
+diff --cc src/backend/app/infrastructure/database/models/investigation_request_model.py
+index 43af265,6c84ddb..0000000
+--- a/src/backend/app/infrastructure/database/models/investigation_request_model.py
++++ b/src/backend/app/infrastructure/database/models/investigation_request_model.py
+@@@ -8,12 -4,14 +8,26 @@@ from app.infrastructure.database.types 
+  
+  
+  class InvestigationRequestModel(Base):
+++<<<<<<< HEAD
+ +    __tablename__ = "investigation_requests"
+ +
+ +    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+ +    case_description: Mapped[str] = mapped_column(EncryptedText, nullable=False)
+ +    client_name: Mapped[str | None] = mapped_column(EncryptedText, nullable=True)
+ +    status: Mapped[str] = mapped_column(String(30), nullable=False)
+ +    consent_given: Mapped[bool] = mapped_column(Boolean, nullable=False)
+ +    consent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+ +    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+++=======
++     """Modelo ORM das Solicita├º├Áes de Investiga├º├úo (RF09 / UC09)."""
++ 
++     __tablename__ = "investigation_requests"
++ 
++     id = Column(String(36), primary_key=True, index=True)
++     case_description = Column(Text, nullable=False)
++     client_name = Column(String(200), nullable=True)
++     created_at = Column(DateTime(timezone=True), nullable=False)
++     status = Column(String(30), nullable=False)
++     decided_at = Column(DateTime(timezone=True), nullable=True)
+ -    rejection_reason = Column(String(500), nullable=True)
+++    rejection_reason = Column(String(500), nullable=True)
+++>>>>>>> 65ea5e2 (feat: triagem de solicita├º├Áes de investiga├º├úo, aceitar e recusar (backend))
+diff --cc src/backend/app/infrastructure/repositories/sqlalchemy_investigation_request_repository.py
+index 5a1e1fe,a1b1d07..0000000
+--- a/src/backend/app/infrastructure/repositories/sqlalchemy_investigation_request_repository.py
++++ b/src/backend/app/infrastructure/repositories/sqlalchemy_investigation_request_repository.py
+@@@ -15,47 -12,46 +15,83 @@@ from app.infrastructure.database.models
+  )
+  
+  
+ -class SqlAlchemyInvestigationRequestRepository:
+ -    """Implementa InvestigationRequestRepository usando SQLAlchemy."""
+ +def _as_utc(value: datetime) -> datetime:
+ +    # O SQLite n├úo guarda fuso hor├írio: datas lidas sem tzinfo s├úo tratadas como UTC.
+ +    return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+ +
+ +
+ +def _to_domain(model: InvestigationRequestModel) -> InvestigationRequest:
+ +    return InvestigationRequest(
+ +        case_description=model.case_description,
+ +        client_name=model.client_name,
+ +        id=UUID(model.id),
+ +        created_at=_as_utc(model.created_at),
+ +        status=RequestStatus(model.status),
+ +        consent_given=model.consent_given,
+ +        consent_at=_as_utc(model.consent_at),
+ +    )
+  
+ -    def __init__(self, db: Session) -> None:
+ -        self._db = db
+ +
+ +class SqlAlchemyInvestigationRequestRepository(InvestigationRequestRepository):
+ +    def __init__(self, session: Session) -> None:
+ +        self._session = session
+  
+      def save(self, request: InvestigationRequest) -> None:
+++<<<<<<< HEAD
+ +        self._session.add(
+ +            InvestigationRequestModel(
+ +                id=str(request.id),
+ +                case_description=request.case_description,
+ +                client_name=request.client_name,
+ +                status=request.status.value,
+ +                consent_given=request.consent_given,
+ +                consent_at=request.consent_at,
+ +                created_at=request.created_at,
+ +            )
+ +        )
+ +        self._session.commit()
+++=======
++         model = self._db.get(InvestigationRequestModel, str(request.id))
++         if model is None:
++             model = InvestigationRequestModel(id=str(request.id))
++             self._db.add(model)
++ 
++         model.case_description = request.case_description
++         model.client_name = request.client_name
++         model.created_at = request.created_at
++         model.status = request.status.value
++         model.decided_at = request.decided_at
++         model.rejection_reason = request.rejection_reason
++         self._db.commit()
+++>>>>>>> 65ea5e2 (feat: triagem de solicita├º├Áes de investiga├º├úo, aceitar e recusar (backend))
+  
+      def find_by_id(self, request_id: UUID) -> InvestigationRequest | None:
+ -        model = self._db.get(InvestigationRequestModel, str(request_id))
+ -        return self._to_entity(model) if model else None
+ +        model = self._session.get(InvestigationRequestModel, str(request_id))
+ +        return _to_domain(model) if model is not None else None
+  
+      def list_all(self) -> list[InvestigationRequest]:
+++<<<<<<< HEAD
+ +        models = self._session.scalars(
+ +            select(InvestigationRequestModel).order_by(InvestigationRequestModel.created_at)
+ +        )
+ +        return [_to_domain(model) for model in models]
+++=======
++         models = (
++             self._db.query(InvestigationRequestModel)
++             .order_by(InvestigationRequestModel.created_at)
++             .all()
++         )
++         return [self._to_entity(model) for model in models]
++ 
++     @staticmethod
++     def _to_entity(model: InvestigationRequestModel) -> InvestigationRequest:
++         return InvestigationRequest(
++             id=UUID(model.id),
++             case_description=model.case_description,
++             client_name=model.client_name,
++             created_at=model.created_at,
++             status=RequestStatus(model.status),
++             decided_at=model.decided_at,
++             rejection_reason=model.rejection_reason,
+ -        )
+++        )
+++>>>>>>> 65ea5e2 (feat: triagem de solicita├º├Áes de investiga├º├úo, aceitar e recusar (backend))
+diff --cc src/backend/app/presentation/api/v1/investigation_requests.py
+index a652d72,00c5cec..0000000
+--- a/src/backend/app/presentation/api/v1/investigation_requests.py
++++ b/src/backend/app/presentation/api/v1/investigation_requests.py
+@@@ -1,4 -1,9 +1,13 @@@
+++<<<<<<< HEAD:src/backend/app/presentation/api/v1/investigation_requests.py
+ +´╗┐"""HTTP route: POST /investigation-requests (RF09 / UC09)."""
+++=======
++ ´╗┐"""Rotas HTTP de solicita├º├Áes de investiga├º├úo (RF09 / UC09).
++ 
++ POST  /investigation-requests              -> cliente registra a solicita├º├úo
++ GET   /investigation-requests              -> lista as solicita├º├Áes
++ PATCH /investigation-requests/{id}/status  -> gestor aceita ou recusa (triagem)
++ """
+++>>>>>>> 65ea5e2 (feat: triagem de solicita├º├Áes de investiga├º├úo, aceitar e recusar (backend)):src/backend/app/interface/api/routers/investigation_requests.py
+  
+  from __future__ import annotations
+  
+@@@ -12,24 -19,36 +23,38 @@@ from app.application.use_cases.create_i
+      CreateInvestigationRequestInput,
+      CreateInvestigationRequestUseCase,
+  )
+++<<<<<<< HEAD:src/backend/app/presentation/api/v1/investigation_requests.py
+++from app.auth.dependencies import require_role
+++=======
++ from app.application.use_cases.decide_investigation_request import (
++     DecideInvestigationRequestUseCase,
++     InvestigationRequestNotFoundError,
++ )
+  from app.auth.dependencies import require_role
++ from app.domain.investigation_request import RequestAlreadyDecidedError
++ from app.domain.models import User
+++>>>>>>> 65ea5e2 (feat: triagem de solicita├º├Áes de investiga├º├úo, aceitar e recusar (backend)):src/backend/app/interface/api/routers/investigation_requests.py
+  from app.domain.roles import Role
+  from app.infrastructure.database.session import get_db
+  from app.infrastructure.repositories.sqlalchemy_investigation_request_repository import (
+      SqlAlchemyInvestigationRequestRepository,
+  )
+ -from app.interface.api.schemas.investigation_request_schema import (
+ +from app.presentation.api.v1.schemas.investigation_request_schema import (
+      CreateInvestigationRequestBody,
++     DecideInvestigationRequestBody,
+      InvestigationRequestResponse,
+  )
+  
+  router = APIRouter(prefix="/investigation-requests", tags=["Investigation Requests"])
+  
++ # Perfis que podem aceitar ou recusar solicita├º├Áes.
++ _TRIAGE_ROLES = (Role.BACKOFFICE_ANALYST, Role.HEAD_OF_INVESTIGATION)
++ 
+  
+  def get_investigation_request_repository(
+ -    db: Session = Depends(get_db),
+ +    session: Session = Depends(get_db),
+  ) -> InvestigationRequestRepository:
+ -    """Fornece o reposit├│rio de solicita├º├Áes usado pela API."""
+ -
+ -    return SqlAlchemyInvestigationRequestRepository(db)
+ +    return SqlAlchemyInvestigationRequestRepository(session)
+  
+  
+  def get_create_investigation_request_use_case(
+@@@ -42,7 -61,16 +67,20 @@@
+      return CreateInvestigationRequestUseCase(repository)
+  
+  
+++<<<<<<< HEAD:src/backend/app/presentation/api/v1/investigation_requests.py
+ +# Rota p├║blica (sem require_role): qualquer pessoa pode enviar uma solicita├º├úo.
+++=======
++ def get_decide_investigation_request_use_case(
++     repository: InvestigationRequestRepository = Depends(
++         get_investigation_request_repository
++     ),
++ ) -> DecideInvestigationRequestUseCase:
++     """Monta o caso de uso de triagem injetando o reposit├│rio."""
++ 
++     return DecideInvestigationRequestUseCase(repository)
++ 
++ 
+++>>>>>>> 65ea5e2 (feat: triagem de solicita├º├Áes de investiga├º├úo, aceitar e recusar (backend)):src/backend/app/interface/api/routers/investigation_requests.py
+  @router.post(
+      "",
+      response_model=InvestigationRequestResponse,
+diff --cc src/backend/app/presentation/api/v1/schemas/investigation_request_schema.py
+index ce101e2,d6d516d..0000000
+--- a/src/backend/app/presentation/api/v1/schemas/investigation_request_schema.py
++++ b/src/backend/app/presentation/api/v1/schemas/investigation_request_schema.py
+@@@ -25,21 -26,28 +26,36 @@@ class CreateInvestigationRequestBody(Ba
+          default=None,
+          description="Opcional. o cliente pode preferir n├úo se identificar.",
+      )
+ +    consent_given: bool = Field(
+ +        description="Consentimento expl├¡cito para o tratamento dos dados informados.",
+ +    )
+  
+  
++ class DecideInvestigationRequestBody(BaseModel):
++     """Corpo esperado no PATCH /investigation-requests/{id}/status."""
++ 
++     decision: Literal["accepted", "rejected"]
++     reason: str | None = Field(
++         default=None,
++         description="Opcional. Motivo da recusa.",
++     )
++ 
++ 
+  class InvestigationRequestResponse(BaseModel):
+ -    """Formato de resposta com os dados da solicita├º├úo registrada."""
+ +    """Response format with the data of the registered request."""
+  
+      id: UUID
+      case_description: str
+      client_name: str | None
+      created_at: datetime
+      status: RequestStatus
+++<<<<<<< HEAD:src/backend/app/presentation/api/v1/schemas/investigation_request_schema.py
+ +    consent_given: bool
+ +    consent_at: datetime
+++=======
++     decided_at: datetime | None = None
++     rejection_reason: str | None = None
+++>>>>>>> 65ea5e2 (feat: triagem de solicita├º├Áes de investiga├º├úo, aceitar e recusar (backend)):src/backend/app/interface/api/schemas/investigation_request_schema.py
+  
+      @classmethod
+      def from_entity(cls, request: InvestigationRequest) -> "InvestigationRequestResponse":
+@@@ -49,6 -57,6 +65,12 @@@
+              client_name=request.client_name,
+              created_at=request.created_at,
+              status=request.status,
+++<<<<<<< HEAD:src/backend/app/presentation/api/v1/schemas/investigation_request_schema.py
+ +            consent_given=request.consent_given,
+ +            consent_at=request.consent_at,
+ +        )
+++=======
++             decided_at=request.decided_at,
++             rejection_reason=request.rejection_reason,
+ -        )
+++        )
+++>>>>>>> 65ea5e2 (feat: triagem de solicita├º├Áes de investiga├º├úo, aceitar e recusar (backend)):src/backend/app/interface/api/schemas/investigation_request_schema.py
