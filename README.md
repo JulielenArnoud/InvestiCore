@@ -101,12 +101,9 @@ InvestiCore/
 │   │   │   │   │   ├── models/
 │   │   │   │   │   └── repositories/
 │   │   │   │   └── repositories/
-│   │   │   ├── interface/
-│   │   │   │   └── api/
-│   │   │   │       ├── routers/
-│   │   │   │       └── schemas/
 │   │   │   ├── presentation/
 │   │   │   │   └── api/v1/
+│   │   │   │       └── schemas/
 │   │   │   └── main.py
 │   │   ├── tests/
 │   │   ├── .env.example

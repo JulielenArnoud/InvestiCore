@@ -7,11 +7,11 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from app.domain.dossie import Dossie
+from app.domain.dossier import Dossier
 
 
-class CreateDossieBody(BaseModel):
-    """Corpo esperado no POST /dossies."""
+class CreateDossierBody(BaseModel):
+    """Corpo esperado no POST /dossiers."""
 
     investigation_request_id: UUID = Field(
         description="ID da solicitação de investigação que deu origem ao dossiê."
@@ -23,14 +23,14 @@ class CreateDossieBody(BaseModel):
 
 
 class LinkEntityBody(BaseModel):
-    """Corpo esperado no POST /dossies/{dossie_id}/entities."""
+    """Corpo esperado no POST /dossiers/{dossier_id}/entities."""
 
     entity_id: int = Field(
         description="ID inteiro da entidade investigada já cadastrada."
     )
 
 
-class DossieResponse(BaseModel):
+class DossierResponse(BaseModel):
     """Formato de resposta com os dados do dossiê."""
 
     id: UUID
@@ -41,12 +41,12 @@ class DossieResponse(BaseModel):
     linked_entity_ids: list[int]
 
     @classmethod
-    def from_entity(cls, dossie: Dossie) -> "DossieResponse":
+    def from_entity(cls, dossier: Dossier) -> "DossierResponse":
         return cls(
-            id=dossie.id,
-            investigation_request_id=dossie.investigation_request_id,
-            registration_number=dossie.registration_number,
-            created_at=dossie.created_at,
-            observations=dossie.observations,
-            linked_entity_ids=list(dossie.linked_entity_ids),
+            id=dossier.id,
+            investigation_request_id=dossier.investigation_request_id,
+            registration_number=dossier.registration_number,
+            created_at=dossier.created_at,
+            observations=dossier.observations,
+            linked_entity_ids=list(dossier.linked_entity_ids),
         )

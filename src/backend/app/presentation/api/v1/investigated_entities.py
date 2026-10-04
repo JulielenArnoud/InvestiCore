@@ -18,7 +18,7 @@ from app.application.use_cases.manage_investigated_entity import (
 from app.infrastructure.repositories.in_memory_investigated_entity_repository import (
     InMemoryInvestigatedEntityRepository,
 )
-from app.interface.api.schemas.investigated_entity_schema import (
+from app.presentation.api.v1.schemas.investigated_entity_schema import (
     CreateInvestigatedEntityBody,
     InvestigatedEntityResponse,
     UpdateInvestigatedEntityBody,

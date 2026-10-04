@@ -7,7 +7,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.application.ports.dossie_repository import DossieRepository
+from app.application.ports.dossier_repository import DossierRepository
 from app.application.ports.task_repository import TaskRepository
 from app.application.use_cases.assign_task import (
     AssignTaskInput,
@@ -16,10 +16,10 @@ from app.application.use_cases.assign_task import (
     UnauthorizedRoleError,
 )
 from app.infrastructure.repositories.in_memory_task_repository import InMemoryTaskRepository
-from app.interface.api.routers.dossies import get_dossie_repository
-from app.interface.api.schemas.task_schema import AssignTaskBody, TaskResponse
+from app.presentation.api.v1.dossiers import get_dossier_repository
+from app.presentation.api.v1.schemas.task_schema import AssignTaskBody, TaskResponse
 
-router = APIRouter(prefix="/tasks", tags=["Tasks"])
+router = APIRouter(prefix="/task-assignments", tags=["Tasks"])
 
 
 @lru_cache
@@ -42,13 +42,13 @@ def get_task_repository() -> TaskRepository:
 def assign_task(
     body: AssignTaskBody,
     task_repository: TaskRepository = Depends(get_task_repository),
-    dossie_repository: DossieRepository = Depends(get_dossie_repository),
+    dossier_repository: DossierRepository = Depends(get_dossier_repository),
 ) -> TaskResponse:
-    use_case = AssignTaskUseCase(task_repository, dossie_repository)
+    use_case = AssignTaskUseCase(task_repository, dossier_repository)
     try:
         task = use_case.execute(
             AssignTaskInput(
-                dossie_id=body.dossie_id,
+                dossier_id=body.dossier_id,
                 title=body.title,
                 description=body.description,
                 due_date=body.due_date,

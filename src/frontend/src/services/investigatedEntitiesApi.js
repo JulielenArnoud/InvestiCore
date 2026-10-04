@@ -36,7 +36,7 @@ export async function createInvestigatedEntity({ name, entityType, document, add
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/investigated-entities`, {
+    response = await fetch(`${API_BASE_URL}/api/v1/investigated-entities`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -63,7 +63,7 @@ export async function listInvestigatedEntities() {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/investigated-entities`)
+    response = await fetch(`${API_BASE_URL}/api/v1/investigated-entities`)
   } catch {
     throw new InvestigatedEntityApiError('Não foi possível carregar as entidades.')
   }

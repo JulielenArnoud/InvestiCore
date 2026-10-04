@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { listDossies } from '../services/dossiesApi'
+import { listDossiers } from '../services/dossiersApi'
 import { TaskApiError, assignTask, listTasks } from '../services/tasksApi'
 import './AssignTaskForm.css'
 
@@ -11,7 +11,7 @@ const PRIORITY_LABELS = {
 }
 
 const EMPTY_FORM = {
-  dossieId: '',
+  dossierId: '',
   title: '',
   description: '',
   dueDate: '',
@@ -22,7 +22,7 @@ const EMPTY_FORM = {
 function AssignTaskForm() {
   const { user } = useAuth()
 
-  const [dossies, setDossies] = useState([])
+  const [dossiers, setDossiers] = useState([])
   const [tasks, setTasks] = useState([])
   const [form, setForm] = useState(EMPTY_FORM)
   const [submitting, setSubmitting] = useState(false)
@@ -34,7 +34,7 @@ function AssignTaskForm() {
   }, [])
 
   useEffect(() => {
-    listDossies().then(setDossies).catch(() => {})
+    listDossiers().then(setDossiers).catch(() => {})
     refreshTasks()
   }, [refreshTasks])
 
@@ -48,7 +48,7 @@ function AssignTaskForm() {
       const investigatorId = form.investigatorId.trim()
 
       const created = await assignTask({
-        dossieId: form.dossieId,
+        dossierId: form.dossierId,
         title: form.title.trim(),
         description: form.description.trim(),
         dueDate: form.dueDate,
@@ -69,8 +69,8 @@ function AssignTaskForm() {
     }
   }
 
-  const dossieLabel = (dossie) =>
-    `${dossie.registration_number} — ${dossie.observations?.slice(0, 40) || 'sem observações'}`
+  const dossierLabel = (dossier) =>
+    `${dossier.registration_number} — ${dossier.observations?.slice(0, 40) || 'sem observações'}`
 
   return (
     <div className="assign-task-page">
@@ -81,17 +81,17 @@ function AssignTaskForm() {
         </p>
 
         <div className="assign-task-field">
-          <label htmlFor="task-dossie">Caso (dossiê)</label>
+          <label htmlFor="task-dossier">Caso (dossiê)</label>
           <select
-            id="task-dossie"
-            value={form.dossieId}
-            onChange={(event) => setForm({ ...form, dossieId: event.target.value })}
+            id="task-dossier"
+            value={form.dossierId}
+            onChange={(event) => setForm({ ...form, dossierId: event.target.value })}
             required
           >
             <option value="">Selecione um dossiê</option>
-            {dossies.map((dossie) => (
-              <option key={dossie.id} value={dossie.id}>
-                {dossieLabel(dossie)}
+            {dossiers.map((dossier) => (
+              <option key={dossier.id} value={dossier.id}>
+                {dossierLabel(dossier)}
               </option>
             ))}
           </select>

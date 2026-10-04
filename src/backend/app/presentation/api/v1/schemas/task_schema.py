@@ -13,7 +13,7 @@ from app.domain.task import Task, TaskPriority, TaskStatus
 class AssignTaskBody(BaseModel):
     """Corpo esperado no POST /tasks."""
 
-    dossie_id: UUID = Field(description="Id do dossiê (caso) ao qual a tarefa pertence.")
+    dossier_id: UUID = Field(description="Id do dossiê (caso) ao qual a tarefa pertence.")
     title: str = Field(min_length=1)
     description: str = Field(default="")
     due_date: date = Field(description="Data limite da tarefa.")
@@ -34,7 +34,7 @@ class TaskResponse(BaseModel):
     """Formato de resposta com os dados da tarefa."""
 
     id: UUID
-    dossie_id: UUID
+    dossier_id: UUID
     title: str
     description: str
     due_date: date
@@ -47,7 +47,7 @@ class TaskResponse(BaseModel):
     def from_entity(cls, task: Task) -> "TaskResponse":
         return cls(
             id=task.id,
-            dossie_id=task.dossie_id,
+            dossier_id=task.dossier_id,
             title=task.title,
             description=task.description,
             due_date=task.due_date,

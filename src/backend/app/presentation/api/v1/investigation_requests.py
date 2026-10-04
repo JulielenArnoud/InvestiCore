@@ -16,7 +16,7 @@ from app.application.use_cases.create_investigation_request import (
 from app.infrastructure.repositories.in_memory_investigation_request_repository import (
     InMemoryInvestigationRequestRepository,
 )
-from app.interface.api.schemas.investigation_request_schema import (
+from app.presentation.api.v1.schemas.investigation_request_schema import (
     CreateInvestigationRequestBody,
     InvestigationRequestResponse,
 )

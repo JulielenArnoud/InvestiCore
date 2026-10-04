@@ -34,13 +34,13 @@ class Task:
         assigned_investigator_id: Optional[int] = None,
         case_id: Optional[int] = None,
         *,
-        dossie_id: Optional[UUID] = None,
+        dossier_id: Optional[UUID] = None,
         title: Optional[str] = None,
         due_date: Optional[date] = None,
         investigator_id: Optional[int] = None,
     ) -> None:
         self.task_id = task_id
-        self.dossie_id = dossie_id
+        self.dossier_id = dossier_id
         self.title = title if title is not None else description
         self.description = description
         self.deadline = due_date if due_date is not None else deadline

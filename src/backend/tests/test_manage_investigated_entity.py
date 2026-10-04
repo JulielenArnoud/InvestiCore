@@ -2,14 +2,14 @@
 
 import pytest
 
-from app.application.use_cases.create_dossie import CreateDossieInput, CreateDossieUseCase
+from app.application.use_cases.create_dossier import CreateDossierInput, CreateDossierUseCase
 from app.application.use_cases.create_investigation_request import (
     CreateInvestigationRequestInput,
     CreateInvestigationRequestUseCase,
 )
-from app.application.use_cases.link_entity_to_dossie import (
-    LinkEntityToDossieInput,
-    LinkEntityToDossieUseCase,
+from app.application.use_cases.link_entity_to_dossier import (
+    LinkEntityToDossierInput,
+    LinkEntityToDossierUseCase,
 )
 from app.application.use_cases.manage_investigated_entity import (
     CreateInvestigatedEntityInput,
@@ -18,8 +18,8 @@ from app.application.use_cases.manage_investigated_entity import (
     UpdateInvestigatedEntityInput,
 )
 from app.domain.investigated_entity import InvestigatedEntityType
-from app.infrastructure.repositories.in_memory_dossie_repository import (
-    InMemoryDossieRepository,
+from app.infrastructure.repositories.in_memory_dossier_repository import (
+    InMemoryDossierRepository,
 )
 from app.infrastructure.repositories.in_memory_investigated_entity_repository import (
     InMemoryInvestigatedEntityRepository,
@@ -40,17 +40,17 @@ def manage_entity_use_case(entity_repository) -> CreateOrUpdateInvestigatedEntit
 
 
 @pytest.fixture
-def dossie_with_no_entities():
+def dossier_with_no_entities():
     investigation_request_repository = InMemoryInvestigationRequestRepository()
-    dossie_repository = InMemoryDossieRepository()
+    dossier_repository = InMemoryDossierRepository()
 
     request = CreateInvestigationRequestUseCase(investigation_request_repository).execute(
         CreateInvestigationRequestInput(case_description="Caso de teste.")
     )
-    dossie = CreateDossieUseCase(dossie_repository, investigation_request_repository).execute(
-        CreateDossieInput(investigation_request_id=request.id)
+    dossier = CreateDossierUseCase(dossier_repository, investigation_request_repository).execute(
+        CreateDossierInput(investigation_request_id=request.id)
     )
-    return dossie, dossie_repository
+    return dossier, dossier_repository
 
 
 def test_main_scenario_creates_investigated_entity(manage_entity_use_case):
@@ -99,33 +99,33 @@ def test_alternative_scenario_edits_existing_entity(manage_entity_use_case):
     assert updated.address == "Rua A, 123"
 
 
-def test_link_entity_to_dossie_registers_the_vinculo(dossie_with_no_entities, entity_repository):
-    dossie, dossie_repository = dossie_with_no_entities
+def test_link_entity_to_dossier_registers_the_vinculo(dossier_with_no_entities, entity_repository):
+    dossier, dossier_repository = dossier_with_no_entities
     entity = CreateOrUpdateInvestigatedEntityUseCase(entity_repository).create(
         CreateInvestigatedEntityInput(name="João da Silva", entity_type=InvestigatedEntityType.PERSON)
     )
 
-    use_case = LinkEntityToDossieUseCase(dossie_repository, entity_repository)
-    updated_dossie = use_case.execute(
-        LinkEntityToDossieInput(dossie_id=dossie.id, entity_id=entity.id)
+    use_case = LinkEntityToDossierUseCase(dossier_repository, entity_repository)
+    updated_dossier = use_case.execute(
+        LinkEntityToDossierInput(dossier_id=dossier.id, entity_id=entity.id)
     )
 
-    assert entity.id in updated_dossie.linked_entity_ids
+    assert entity.id in updated_dossier.linked_entity_ids
 
 
 def test_linking_the_same_entity_twice_does_not_duplicate_it(
-    dossie_with_no_entities, entity_repository
+    dossier_with_no_entities, entity_repository
 ):
-    dossie, dossie_repository = dossie_with_no_entities
+    dossier, dossier_repository = dossier_with_no_entities
     entity = CreateOrUpdateInvestigatedEntityUseCase(entity_repository).create(
         CreateInvestigatedEntityInput(name="João da Silva", entity_type=InvestigatedEntityType.PERSON)
     )
-    use_case = LinkEntityToDossieUseCase(dossie_repository, entity_repository)
+    use_case = LinkEntityToDossierUseCase(dossier_repository, entity_repository)
 
-    use_case.execute(LinkEntityToDossieInput(dossie_id=dossie.id, entity_id=entity.id))
-    updated_dossie = use_case.execute(
-        LinkEntityToDossieInput(dossie_id=dossie.id, entity_id=entity.id)
+    use_case.execute(LinkEntityToDossierInput(dossier_id=dossier.id, entity_id=entity.id))
+    updated_dossier = use_case.execute(
+        LinkEntityToDossierInput(dossier_id=dossier.id, entity_id=entity.id)
     )
 
-    assert updated_dossie.linked_entity_ids.count(entity.id) == 1
+    assert updated_dossier.linked_entity_ids.count(entity.id) == 1
 

@@ -1,5 +1,5 @@
-﻿.dossie-form,
-.dossie-panel {
+﻿.dossier-form,
+.dossier-panel {
   max-width: 560px;
   margin: 48px auto;
   padding: 32px;
@@ -11,45 +11,45 @@
   background: #ffffff;
 }
 
-.dossie-form h2,
-.dossie-panel h2,
-.dossie-panel h3 {
+.dossier-form h2,
+.dossier-panel h2,
+.dossier-panel h3 {
   text-align: left;
 }
 
-.dossie-intro {
+.dossier-intro {
   color: var(--color-text);
   opacity: 0.8;
   margin-bottom: 20px;
 }
 
-.dossie-field {
+.dossier-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-bottom: 18px;
 }
 
-.dossie-field-inline {
+.dossier-field-inline {
   display: flex;
   gap: 10px;
   align-items: center;
 }
 
-.dossie-field-inline select {
+.dossier-field-inline select {
   flex: 1;
 }
 
-.dossie-field label {
+.dossier-field label {
   font-weight: 600;
   color: var(--color-text);
   font-size: 15px;
 }
 
-.dossie-field textarea,
-.dossie-field input,
-.dossie-field select,
-.dossie-field-inline select {
+.dossier-field textarea,
+.dossier-field input,
+.dossier-field select,
+.dossier-field-inline select {
   font: inherit;
   padding: 10px 12px;
   border: 1px solid #d1d5db;
@@ -58,15 +58,15 @@
   color: var(--color-text);
 }
 
-.dossie-field textarea:focus-visible,
-.dossie-field input:focus-visible,
-.dossie-field select:focus-visible {
+.dossier-field textarea:focus-visible,
+.dossier-field input:focus-visible,
+.dossier-field select:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 1px;
   border-color: var(--color-primary);
 }
 
-.dossie-banner-error {
+.dossier-banner-error {
   background: rgba(220, 38, 38, 0.1);
   border: 1px solid rgba(220, 38, 38, 0.4);
   color: var(--color-accent);
@@ -80,7 +80,7 @@
   align-items: flex-start;
 }
 
-.dossie-submit {
+.dossier-submit {
   font-size: 16px;
   padding: 10px 20px;
   border-radius: 8px;
@@ -91,16 +91,16 @@
   transition: opacity 0.2s;
 }
 
-.dossie-submit:hover:not(:disabled) {
+.dossier-submit:hover:not(:disabled) {
   opacity: 0.9;
 }
 
-.dossie-submit:disabled {
+.dossier-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.dossie-secondary-button {
+.dossier-secondary-button {
   font-size: 14px;
   padding: 6px 14px;
   border-radius: 8px;
@@ -110,17 +110,17 @@
   cursor: pointer;
 }
 
-.dossie-secondary-button:hover:not(:disabled) {
+.dossier-secondary-button:hover:not(:disabled) {
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
 
-.dossie-secondary-button:disabled {
+.dossier-secondary-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.dossie-entity-list {
+.dossier-entity-list {
   list-style: none;
   padding: 0;
   margin: 0 0 20px;
@@ -129,19 +129,19 @@
   gap: 8px;
 }
 
-.dossie-entity-list li {
+.dossier-entity-list li {
   padding: 10px 12px;
   border: 1px solid #d1d5db;
   border-radius: 8px;
   font-size: 15px;
 }
 
-.dossie-panel hr {
+.dossier-panel hr {
   border: none;
   border-top: 1px solid #d1d5db;
   margin: 24px 0;
 }
 
-.dossie-link-existing-form {
+.dossier-link-existing-form {
   margin-top: 24px;
 }

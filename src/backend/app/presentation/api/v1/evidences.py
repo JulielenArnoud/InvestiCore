@@ -29,8 +29,8 @@ from app.infrastructure.repositories.in_memory_audit_log_repository import (
 from app.infrastructure.repositories.in_memory_evidence_repository import (
     InMemoryEvidenceRepository,
 )
-from app.interface.api.routers.dossies import get_dossie_repository
-from app.interface.api.schemas.evidence_schema import (
+from app.presentation.api.v1.dossiers import get_dossier_repository
+from app.presentation.api.v1.schemas.evidence_schema import (
     AuditLogEntryResponse,
     EvidenceResponse,
 )
@@ -59,19 +59,19 @@ def get_audit_log_repository() -> AuditLogRepository:
     summary="Enviar uma evidência para um dossiê",
 )
 async def submit_evidence(
-    dossie_id: UUID = Form(...),
+    dossier_id: UUID = Form(...),
     file: UploadFile = File(...),
     current_user: User = Depends(require_role(Role.FORENSIC_EXPERT)),
     evidence_repository: EvidenceRepository = Depends(get_evidence_repository),
-    dossie_repository=Depends(get_dossie_repository),
+    dossier_repository=Depends(get_dossier_repository),
 ) -> EvidenceResponse:
     content = await file.read()
 
-    use_case = SubmitEvidenceUseCase(evidence_repository, dossie_repository)
+    use_case = SubmitEvidenceUseCase(evidence_repository, dossier_repository)
     try:
         evidence = use_case.execute(
             SubmitEvidenceInput(
-                dossie_id=dossie_id,
+                dossier_id=dossier_id,
                 filename=file.filename or "",
                 content_type=file.content_type or "",
                 content=content,
@@ -96,13 +96,13 @@ async def submit_evidence(
     summary="Listar evidências de um dossiê (gera log de auditoria por evidência)",
 )
 def list_evidences(
-    dossie_id: UUID,
+    dossier_id: UUID,
     current_user: User = Depends(require_role(*_EVIDENCE_READERS)),
     evidence_repository: EvidenceRepository = Depends(get_evidence_repository),
     audit_log_repository: AuditLogRepository = Depends(get_audit_log_repository),
 ) -> list[EvidenceResponse]:
     use_case = QueryEvidenceUseCase(evidence_repository, audit_log_repository)
-    evidences = use_case.list_evidences(dossie_id, current_user.email)
+    evidences = use_case.list_evidences(dossier_id, current_user.email)
     return [EvidenceResponse.from_entity(evidence) for evidence in evidences]
 
 

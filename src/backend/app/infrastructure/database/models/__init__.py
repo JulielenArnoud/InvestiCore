@@ -7,6 +7,9 @@ from app.infrastructure.database.models.access_denied_log_model import (
 from app.infrastructure.database.models.case_model import CaseModel
 from app.infrastructure.database.models.expense_model import ExpenseModel
 from app.infrastructure.database.models.field_activity_model import FieldActivityModel
+from app.infrastructure.database.models.investigated_entity_model import (
+    InvestigatedEntityModel,
+)
 from app.infrastructure.database.models.invoice_model import InvoiceModel
 from app.infrastructure.database.models.task_model import TaskModel
 from app.infrastructure.database.models.user_model import UserModel
@@ -17,6 +20,7 @@ __all__ = [
     "CaseModel",
     "ExpenseModel",
     "FieldActivityModel",
+    "InvestigatedEntityModel",
     "InvoiceModel",
     "TaskModel",
     "UserModel",

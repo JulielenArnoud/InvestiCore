@@ -47,19 +47,16 @@ app/
 │   │   ├── models/         Modelos SQLAlchemy que mapeiam as tabelas do banco.
 │   │   └── repositories/   Implementações de repositório com persistência real (SQL).
 │   └── repositories/       Implementações adicionais (em memória e SQL) que seguem as portas.
-├── interface/
-│   └── api/
-│       ├── routers/         Rotas HTTP.
-│       └── schemas/         Schemas Pydantic de entrada e saída da API.
 ├── presentation/
-│   └── api/v1/               Rotas HTTP mais recentes, seguindo padrão de versionamento.
+│   └── api/v1/               Rotas HTTP versionadas (prefixo /api/v1).
+│       └── schemas/           Schemas Pydantic de entrada e saída da API.
 ├── auth/                     Login, registro, geração e validação de token JWT, controle de acesso por perfil.
 ├── core/                     Configurações centrais e segurança (hash de senha).
 ├── seed.py                   Script que popula usuários de teste, um por perfil.
 └── main.py                   Ponto de entrada da aplicação FastAPI.
 ```
 
-A regra geral: os endpoints de `interface/api/routers` e `presentation/api/v1` recebem a requisição, validam com um schema, chamam um caso de uso de `application/use_cases`, e esse caso de uso trabalha só com as entidades de `domain` e com as portas de `application/ports`. Quem implementa essas portas de verdade fica em `infrastructure`, então trocar de repositório em memória para SQL não exige mudar nada na regra de negócio.
+A regra geral: os endpoints de `presentation/api/v1` recebem a requisição, validam com um schema, chamam um caso de uso de `application/use_cases`, e esse caso de uso trabalha só com as entidades de `domain` e com as portas de `application/ports`. Quem implementa essas portas de verdade fica em `infrastructure`, então trocar de repositório em memória para SQL não exige mudar nada na regra de negócio.
 
 ## Como executar
 

@@ -12,7 +12,6 @@ from app.domain.investigated_entity import (
 from app.domain.field_activity import FieldActivity
 from app.domain.expense import Expense
 from app.domain.evidence import Evidence
-from app.domain.dossier import Dossier
 from app.domain.case import Case
 
 from app.domain.profiles.investigator import Investigator
@@ -66,16 +65,6 @@ class TestClassCreation(unittest.TestCase):
         self.assertEqual(case.status, "Em Andamento")
         self.assertEqual(case.opening_date, date(2023, 10, 1))
 
-    def test_create_dossier(self):
-        dossier = Dossier(
-            dossier_id=10,
-            registration_number=12345.67,
-            creation_date=date(2023, 10, 5),
-            observations="Dossiê inicial do caso 500",
-        )
-        self.assertEqual(dossier.registration_number, 12345.67)
-        self.assertEqual(dossier.dossier_id, 10)
-
     def test_create_task(self):
         task = Task(
             task_id=99,
@@ -89,7 +78,7 @@ class TestClassCreation(unittest.TestCase):
 
     def test_create_evidence(self):
         evidence = Evidence(
-            dossie_id=uuid4(),
+            dossier_id=uuid4(),
             filename="extrato.pdf",
             content_type="application/pdf",
             content=b"%PDF-1.4 conteudo de teste",

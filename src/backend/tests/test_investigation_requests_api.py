@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from app.infrastructure.repositories.in_memory_investigation_request_repository import (
     InMemoryInvestigationRequestRepository,
 )
-from app.interface.api.routers.investigation_requests import (
+from app.presentation.api.v1.investigation_requests import (
     get_investigation_request_repository,
 )
 from app.main import app
@@ -24,7 +24,7 @@ def client() -> TestClient:
 
 def test_post_registers_request_and_returns_201(client: TestClient):
     response = client.post(
-        "/investigation-requests",
+        "/api/v1/investigation-requests",
         json={"case_description": "Suspeita de infidelidade conjugal.", "client_name": "Maria Silva"},
     )
 
@@ -39,7 +39,7 @@ def test_post_registers_request_and_returns_201(client: TestClient):
 
 def test_post_allows_anonymous_request(client: TestClient):
     response = client.post(
-        "/investigation-requests",
+        "/api/v1/investigation-requests",
         json={"case_description": "Investigar possível fraude."},
     )
 
@@ -48,15 +48,15 @@ def test_post_allows_anonymous_request(client: TestClient):
 
 
 def test_post_rejects_missing_case_description(client: TestClient):
-    response = client.post("/investigation-requests", json={"case_description": "   "})
+    response = client.post("/api/v1/investigation-requests", json={"case_description": "   "})
 
     assert response.status_code == 400
 
 
 def test_registered_request_is_available_for_back_office_analyst(client: TestClient):
-    client.post("/investigation-requests", json={"case_description": "Caso de teste."})
+    client.post("/api/v1/investigation-requests", json={"case_description": "Caso de teste."})
 
-    response = client.get("/investigation-requests")
+    response = client.get("/api/v1/investigation-requests")
 
     assert response.status_code == 200
     descriptions = [item["case_description"] for item in response.json()]

@@ -24,7 +24,7 @@ class EvidenceRepository(Protocol):
         """Busca uma evidência pelo id, retorna None se não existir."""
         ...
 
-    def list_by_dossie(self, dossie_id: UUID) -> list[Evidence]:
+    def list_by_dossier(self, dossier_id: UUID) -> list[Evidence]:
         """Lista as evidências vinculadas a um dossiê."""
         ...
 

@@ -12,15 +12,15 @@ from app.core.http_security import configure_http_security
 from app.example_protected_router import router as example_router
 from app.forensic_extraction_router import router as forensic_extraction_router
 from app.infrastructure.database.session import create_tables
-from app.interface.api.routers.dossies import router as dossies_router
-from app.interface.api.routers.evidences import router as evidences_router
-from app.interface.api.routers.investigated_entities import (
+from app.presentation.api.v1.dossiers import router as dossiers_router
+from app.presentation.api.v1.evidences import router as evidences_router
+from app.presentation.api.v1.investigated_entities import (
     router as investigated_entities_router,
 )
-from app.interface.api.routers.investigation_requests import (
+from app.presentation.api.v1.investigation_requests import (
     router as investigation_requests_router,
 )
-from app.interface.api.routers.tasks import router as legacy_tasks_router
+from app.presentation.api.v1.task_assignments import router as task_assignments_router
 from app.investigator_router import router as investigator_router
 from app.presentation.api.v1.invoices import router as invoices_router
 from app.presentation.api.v1.tasks import router as api_v1_tasks_router
@@ -59,11 +59,11 @@ app.include_router(auth_router)
 app.include_router(example_router)
 app.include_router(invoices_router, prefix="/api/v1")
 app.include_router(api_v1_tasks_router, prefix="/api/v1")
-app.include_router(investigation_requests_router)
-app.include_router(dossies_router)
-app.include_router(investigated_entities_router)
-app.include_router(evidences_router)
-app.include_router(legacy_tasks_router)
+app.include_router(investigation_requests_router, prefix="/api/v1")
+app.include_router(dossiers_router, prefix="/api/v1")
+app.include_router(investigated_entities_router, prefix="/api/v1")
+app.include_router(evidences_router, prefix="/api/v1")
+app.include_router(task_assignments_router, prefix="/api/v1")
 app.include_router(forensic_extraction_router)
 app.include_router(investigator_router)
 

@@ -22,7 +22,7 @@ async function parseError(response) {
 // (ver AuthContext), é a checagem provisória até a Issue 17 cobrir
 // autorização de verdade no backend.
 export async function assignTask({
-  dossieId,
+  dossierId,
   title,
   description,
   dueDate,
@@ -33,11 +33,11 @@ export async function assignTask({
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/tasks`, {
+    response = await fetch(`${API_BASE_URL}/api/v1/task-assignments`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        dossie_id: dossieId,
+        dossier_id: dossierId,
         title,
         description: description || '',
         due_date: dueDate,
@@ -62,7 +62,7 @@ export async function listTasks() {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/tasks`)
+    response = await fetch(`${API_BASE_URL}/api/v1/task-assignments`)
   } catch {
     throw new TaskApiError('Não foi possível carregar as tarefas.')
   }

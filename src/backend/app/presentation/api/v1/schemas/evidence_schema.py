@@ -19,7 +19,7 @@ class EvidenceResponse(BaseModel):
     """
 
     id: UUID
-    dossie_id: UUID
+    dossier_id: UUID
     filename: str
     content_type: str
     size: int
@@ -31,7 +31,7 @@ class EvidenceResponse(BaseModel):
     def from_entity(cls, evidence: Evidence) -> "EvidenceResponse":
         return cls(
             id=evidence.id,
-            dossie_id=evidence.dossie_id,
+            dossier_id=evidence.dossier_id,
             filename=evidence.filename,
             content_type=evidence.content_type,
             size=len(evidence.content),

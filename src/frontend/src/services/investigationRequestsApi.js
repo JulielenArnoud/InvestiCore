@@ -19,7 +19,7 @@ export async function createInvestigationRequest({ caseDescription, clientName }
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/investigation-requests`, {
+    response = await fetch(`${API_BASE_URL}/api/v1/investigation-requests`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -54,7 +54,7 @@ export async function listInvestigationRequests() {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/investigation-requests`)
+    response = await fetch(`${API_BASE_URL}/api/v1/investigation-requests`)
   } catch {
     throw new InvestigationRequestApiError('Não foi possível carregar as solicitações.')
   }

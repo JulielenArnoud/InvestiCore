@@ -1,17 +1,17 @@
 ﻿import { useEffect, useState } from 'react'
 import { listInvestigationRequests } from '../services/investigationRequestsApi'
 import {
-  DossieApiError,
-  createDossie,
-  getDossie,
-  linkEntityToDossie,
-} from '../services/dossiesApi'
+  DossierApiError,
+  createDossier,
+  getDossier,
+  linkEntityToDossier,
+} from '../services/dossiersApi'
 import {
   InvestigatedEntityApiError,
   createInvestigatedEntity,
   listInvestigatedEntities,
 } from '../services/investigatedEntitiesApi'
-import './DossieWorkspace.css'
+import './DossierWorkspace.css'
 
 const ENTITY_TYPE_LABELS = {
   person: 'Pessoa',
@@ -27,13 +27,13 @@ const EMPTY_ENTITY_FORM = {
   address: '',
 }
 
-function DossieWorkspace() {
+function DossierWorkspace() {
   const [investigationRequests, setInvestigationRequests] = useState([])
   const [selectedRequestId, setSelectedRequestId] = useState('')
   const [observations, setObservations] = useState('')
-  const [dossie, setDossie] = useState(null)
-  const [creatingDossie, setCreatingDossie] = useState(false)
-  const [dossieError, setDossieError] = useState('')
+  const [dossier, setDossier] = useState(null)
+  const [creatingDossier, setCreatingDossier] = useState(false)
+  const [dossierError, setDossierError] = useState('')
 
   const [entities, setEntities] = useState([])
   const [entityForm, setEntityForm] = useState(EMPTY_ENTITY_FORM)
@@ -53,38 +53,38 @@ function DossieWorkspace() {
     listInvestigatedEntities().then(setEntities).catch(() => {})
   }
 
-  const handleCreateDossie = async (event) => {
+  const handleCreateDossier = async (event) => {
     event.preventDefault()
     if (!selectedRequestId) {
-      setDossieError('Escolha a solicitação de origem do dossiê.')
+      setDossierError('Escolha a solicitação de origem do dossiê.')
       return
     }
 
-    setCreatingDossie(true)
-    setDossieError('')
+    setCreatingDossier(true)
+    setDossierError('')
 
     try {
-      const created = await createDossie({
+      const created = await createDossier({
         investigationRequestId: selectedRequestId,
         observations,
       })
-      setDossie(created)
+      setDossier(created)
     } catch (error) {
-      setDossieError(
-        error instanceof DossieApiError
+      setDossierError(
+        error instanceof DossierApiError
           ? error.message
           : 'Não foi possível criar o dossiê.',
       )
     } finally {
-      setCreatingDossie(false)
+      setCreatingDossier(false)
     }
   }
 
-  const refreshDossie = async () => {
-    if (!dossie) return
+  const refreshDossier = async () => {
+    if (!dossier) return
     try {
-      const updated = await getDossie(dossie.id)
-      setDossie(updated)
+      const updated = await getDossier(dossier.id)
+      setDossier(updated)
     } catch {
       // Se a atualização falhar, mantém o dossiê como estava.
     }
@@ -104,10 +104,10 @@ function DossieWorkspace() {
         address: entityForm.address.trim(),
       })
 
-      await linkEntityToDossie(dossie.id, created.id)
+      await linkEntityToDossier(dossier.id, created.id)
       setEntityForm(EMPTY_ENTITY_FORM)
       refreshEntities()
-      await refreshDossie()
+      await refreshDossier()
     } catch (error) {
       if (error instanceof InvestigatedEntityApiError && error.existingEntity) {
         setDuplicateEntity(error.existingEntity)
@@ -128,14 +128,14 @@ function DossieWorkspace() {
     if (!duplicateEntity) return
     setEntitySubmitting(true)
     try {
-      await linkEntityToDossie(dossie.id, duplicateEntity.id)
+      await linkEntityToDossier(dossier.id, duplicateEntity.id)
       setEntityForm(EMPTY_ENTITY_FORM)
       setDuplicateEntity(null)
       setEntityError('')
-      await refreshDossie()
+      await refreshDossier()
     } catch (error) {
       setEntityError(
-        error instanceof DossieApiError
+        error instanceof DossierApiError
           ? error.message
           : 'Não foi possível vincular a entidade.',
       )
@@ -150,12 +150,12 @@ function DossieWorkspace() {
 
     setLinkingExisting(true)
     try {
-      await linkEntityToDossie(dossie.id, selectedExistingEntityId)
+      await linkEntityToDossier(dossier.id, selectedExistingEntityId)
       setSelectedExistingEntityId('')
-      await refreshDossie()
+      await refreshDossier()
     } catch (error) {
       setEntityError(
-        error instanceof DossieApiError
+        error instanceof DossierApiError
           ? error.message
           : 'Não foi possível vincular a entidade.',
       )
@@ -164,23 +164,23 @@ function DossieWorkspace() {
     }
   }
 
-  const linkedEntities = dossie
-    ? entities.filter((entity) => dossie.linked_entity_ids.includes(entity.id))
+  const linkedEntities = dossier
+    ? entities.filter((entity) => dossier.linked_entity_ids.includes(entity.id))
     : []
 
-  const unlinkedEntities = dossie
-    ? entities.filter((entity) => !dossie.linked_entity_ids.includes(entity.id))
+  const unlinkedEntities = dossier
+    ? entities.filter((entity) => !dossier.linked_entity_ids.includes(entity.id))
     : []
 
-  if (!dossie) {
+  if (!dossier) {
     return (
-      <form className="dossie-form" onSubmit={handleCreateDossie} noValidate>
+      <form className="dossier-form" onSubmit={handleCreateDossier} noValidate>
         <h2>Criar dossiê</h2>
-        <p className="dossie-intro">
+        <p className="dossier-intro">
           Escolha a solicitação de investigação que deu origem ao caso para abrir o dossiê.
         </p>
 
-        <div className="dossie-field">
+        <div className="dossier-field">
           <label htmlFor="investigation-request">Solicitação de origem</label>
           <select
             id="investigation-request"
@@ -197,7 +197,7 @@ function DossieWorkspace() {
           </select>
         </div>
 
-        <div className="dossie-field">
+        <div className="dossier-field">
           <label htmlFor="observations">Observações iniciais (opcional)</label>
           <textarea
             id="observations"
@@ -207,30 +207,30 @@ function DossieWorkspace() {
           />
         </div>
 
-        {dossieError && (
-          <div className="dossie-banner-error" role="alert">
-            {dossieError}
+        {dossierError && (
+          <div className="dossier-banner-error" role="alert">
+            {dossierError}
           </div>
         )}
 
-        <button type="submit" className="dossie-submit" disabled={creatingDossie}>
-          {creatingDossie ? 'Criando...' : 'Criar dossiê'}
+        <button type="submit" className="dossier-submit" disabled={creatingDossier}>
+          {creatingDossier ? 'Criando...' : 'Criar dossiê'}
         </button>
       </form>
     )
   }
 
   return (
-    <div className="dossie-panel">
-      <h2>Dossiê {dossie.registration_number}</h2>
-      <p className="dossie-intro">
+    <div className="dossier-panel">
+      <h2>Dossiê {dossier.registration_number}</h2>
+      <p className="dossier-intro">
         {linkedEntities.length === 0
           ? 'Nenhuma entidade vinculada ainda.'
           : `${linkedEntities.length} entidade(s) vinculada(s) a este dossiê.`}
       </p>
 
       {linkedEntities.length > 0 && (
-        <ul className="dossie-entity-list">
+        <ul className="dossier-entity-list">
           {linkedEntities.map((entity) => (
             <li key={entity.id}>
               <strong>{entity.name}</strong> — {ENTITY_TYPE_LABELS[entity.entity_type]}
@@ -242,10 +242,10 @@ function DossieWorkspace() {
 
       <hr />
 
-      <form className="dossie-entity-form" onSubmit={handleCreateEntity} noValidate>
+      <form className="dossier-entity-form" onSubmit={handleCreateEntity} noValidate>
         <h3>Cadastrar e vincular entidade</h3>
 
-        <div className="dossie-field">
+        <div className="dossier-field">
           <label htmlFor="entity-name">Nome</label>
           <input
             id="entity-name"
@@ -257,7 +257,7 @@ function DossieWorkspace() {
           />
         </div>
 
-        <div className="dossie-field">
+        <div className="dossier-field">
           <label htmlFor="entity-type">Tipo</label>
           <select
             id="entity-type"
@@ -274,7 +274,7 @@ function DossieWorkspace() {
           </select>
         </div>
 
-        <div className="dossie-field">
+        <div className="dossier-field">
           <label htmlFor="entity-document">Documento (opcional)</label>
           <input
             id="entity-document"
@@ -286,7 +286,7 @@ function DossieWorkspace() {
           />
         </div>
 
-        <div className="dossie-field">
+        <div className="dossier-field">
           <label htmlFor="entity-address">Endereço (opcional)</label>
           <input
             id="entity-address"
@@ -299,12 +299,12 @@ function DossieWorkspace() {
         </div>
 
         {entityError && (
-          <div className="dossie-banner-error" role="alert">
+          <div className="dossier-banner-error" role="alert">
             {entityError}
             {duplicateEntity && (
               <button
                 type="button"
-                className="dossie-secondary-button"
+                className="dossier-secondary-button"
                 onClick={handleLinkDuplicate}
                 disabled={entitySubmitting}
               >
@@ -314,15 +314,15 @@ function DossieWorkspace() {
           </div>
         )}
 
-        <button type="submit" className="dossie-submit" disabled={entitySubmitting}>
+        <button type="submit" className="dossier-submit" disabled={entitySubmitting}>
           {entitySubmitting ? 'Salvando...' : 'Cadastrar e vincular'}
         </button>
       </form>
 
       {unlinkedEntities.length > 0 && (
-        <form className="dossie-link-existing-form" onSubmit={handleLinkExisting}>
+        <form className="dossier-link-existing-form" onSubmit={handleLinkExisting}>
           <h3>Ou vincular uma entidade já cadastrada</h3>
-          <div className="dossie-field-inline">
+          <div className="dossier-field-inline">
             <select
               value={selectedExistingEntityId}
               onChange={(event) => {
@@ -339,7 +339,7 @@ function DossieWorkspace() {
             </select>
             <button
               type="submit"
-              className="dossie-secondary-button"
+              className="dossier-secondary-button"
               disabled={linkingExisting || !selectedExistingEntityId}
             >
               Vincular
@@ -351,4 +351,4 @@ function DossieWorkspace() {
   )
 }
 
-export default DossieWorkspace
+export default DossierWorkspace
