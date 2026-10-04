@@ -127,7 +127,7 @@ export function HomePage() {
       <header className="landing-header">
         <div className="landing-header-content">
           <a className="landing-brand" href="#inicio" aria-label="InvestiCore — Início">
-            <img src="/investicore-logo.png" alt="InvestiCore" />
+            <img src="/investicore-logo-transparent.png" alt="InvestiCore" />
           </a>
 
           <nav className="landing-nav" aria-label="Navegação principal">
@@ -242,7 +242,7 @@ export function HomePage() {
           <a className="landing-footer-home" href="#inicio" aria-label="Voltar ao início">
             <img
               className="landing-footer-logo"
-              src="/investicore-logo.png"
+              src="/investicore-logo-transparent.png"
               alt="InvestiCore"
             />
           </a>

@@ -75,7 +75,7 @@ class Evidence:
     momento (verify_integrity).
     """
 
-    dossie_id: UUID
+    dossier_id: UUID
     filename: str
     content_type: str
     content: bytes

@@ -5,13 +5,14 @@ description = "Backend for InvestiCore system"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "cryptography>=43.0.0",
     "fastapi>=0.141.1",
     "passlib[argon2]>=1.7.4",
     "pydantic[email]>=2.13.5",
+    "python-dotenv>=1.0.1",
     "python-jose[cryptography]>=3.5.0",
     "python-multipart>=0.0.32",
     "sqlalchemy>=2.0.54",
-    "sqlmodel>=0.0.42",
     "uvicorn>=0.52.4",
 ]
 

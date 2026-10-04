@@ -56,6 +56,34 @@
   font-size: 14px;
 }
 
+.investigation-request-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.investigation-request-consent input {
+  margin-top: 4px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+}
+
+.investigation-request-consent label {
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.investigation-request-consent input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.investigation-request-consent-error {
+  display: block;
+  margin-bottom: 20px;
+}
+
 .investigation-request-banner-error {
   background: rgba(220, 38, 38, 0.1);
   border: 1px solid rgba(220, 38, 38, 0.4);

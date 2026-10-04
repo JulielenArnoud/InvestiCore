@@ -38,7 +38,7 @@ def create_session_factory(db_engine: Engine) -> sessionmaker[Session]:
 
 
 def init_db(db_engine: Engine) -> None:
-    from app.infrastructure.models import Base
+    from app.infrastructure.database.models import Base
 
     if db_engine.dialect.name == "sqlite" and db_engine.url.database:
         Path(db_engine.url.database).parent.mkdir(

@@ -83,7 +83,8 @@ InvestiCore/
 │   │   ├── MVP.md
 │   │   ├── FunctionalRequirements.md
 │   │   ├── NonfunctionalRequirements.md
-│   │   └── RequirementsPrioritization.md
+│   │   ├── RequirementsPrioritization.md
+│   │   └── LGPD-Finalidade-Tratamento.md
 │   └── UseCases/
 ├── src/
 │   ├── backend/
@@ -101,12 +102,9 @@ InvestiCore/
 │   │   │   │   │   ├── models/
 │   │   │   │   │   └── repositories/
 │   │   │   │   └── repositories/
-│   │   │   ├── interface/
-│   │   │   │   └── api/
-│   │   │   │       ├── routers/
-│   │   │   │       └── schemas/
 │   │   │   ├── presentation/
 │   │   │   │   └── api/v1/
+│   │   │   │       └── schemas/
 │   │   │   └── main.py
 │   │   ├── tests/
 │   │   ├── .env.example
@@ -189,6 +187,7 @@ npm run build
 - [Requisitos funcionais](Docs/Requirements/FunctionalRequirements.md)
 - [Requisitos não funcionais](Docs/Requirements/NonfunctionalRequirements.md)
 - [Priorização MoSCoW](Docs/Requirements/RequirementsPrioritization.md)
+- [Finalidade do tratamento de dados (LGPD)](Docs/Requirements/LGPD-Finalidade-Tratamento.md)
 - [Casos de uso](Docs/UseCases/)
 - [Diagramas](Docs/Diagrams/)
 

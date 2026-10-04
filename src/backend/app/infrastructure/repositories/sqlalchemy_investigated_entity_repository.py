@@ -9,7 +9,10 @@ from app.application.ports.investigated_entity_repository import (
     InvestigatedEntityRepository,
 )
 from app.domain.investigated_entity import InvestigatedEntity
-from app.infrastructure.models import InvestigatedEntityModel, normalize_document
+from app.infrastructure.database.models.investigated_entity_model import (
+    InvestigatedEntityModel,
+    normalize_document,
+)
 
 
 class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):

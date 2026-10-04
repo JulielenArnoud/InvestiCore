@@ -32,8 +32,8 @@ class InMemoryEvidenceRepository:
     def find_by_id(self, evidence_id: UUID) -> Evidence | None:
         return self._evidences.get(evidence_id)
 
-    def list_by_dossie(self, dossie_id: UUID) -> list[Evidence]:
-        return [e for e in self._evidences.values() if e.dossie_id == dossie_id]
+    def list_by_dossier(self, dossier_id: UUID) -> list[Evidence]:
+        return [e for e in self._evidences.values() if e.dossier_id == dossier_id]
 
     def list_all(self) -> list[Evidence]:
         return list(self._evidences.values())

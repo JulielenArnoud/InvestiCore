@@ -1,0 +1,9 @@
+title = "InvestiCore - configuração do Gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Senhas fictícias usadas como dados de teste (não são segredos reais)"
+targetRules = ["generic-api-key"]
+paths = ['''src/backend/tests/.*''']

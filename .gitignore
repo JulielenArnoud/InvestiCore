@@ -26,3 +26,8 @@ ENV/
 
 # Dependências do Node
 node_modules/
+# Build do frontend
+dist/
+
+# Vari?veis de ambiente (segredos locais)
+.env

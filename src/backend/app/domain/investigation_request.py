@@ -43,6 +43,8 @@ class InvestigationRequest:
     id: UUID = field(default_factory=uuid4)
     created_at: datetime = field(default_factory=_utc_now)
     status: RequestStatus = RequestStatus.PENDING
+    consent_given: bool = False
+    consent_at: datetime = field(default_factory=_utc_now)
 
     def __post_init__(self) -> None:
         description = (self.case_description or "").strip()
@@ -59,6 +61,11 @@ class InvestigationRequest:
             raise ValueError(
                 "O nome do cliente deve ter no máximo "
                 f"{MAX_CLIENT_NAME_LENGTH} caracteres."
+            )
+
+        if self.consent_given is not True:
+            raise ValueError(
+                "É necessário consentir com o tratamento dos dados para enviar a solicitação."
             )
 
         # A entidade é congelada (frozen), então a normalização dos
