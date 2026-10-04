@@ -25,7 +25,7 @@ def client() -> TestClient:
 def test_post_registers_request_and_returns_201(client: TestClient):
     response = client.post(
         "/api/v1/investigation-requests",
-        json={"case_description": "Suspeita de infidelidade conjugal.", "client_name": "Maria Silva"},
+        json={"case_description": "Suspeita de infidelidade conjugal.", "client_name": "Maria Silva", "consent_given": True},
     )
 
     assert response.status_code == 201
@@ -35,12 +35,14 @@ def test_post_registers_request_and_returns_201(client: TestClient):
     assert body["status"] == "pending"
     assert body["id"]
     assert body["created_at"]
+    assert body["consent_given"] is True
+    assert body["consent_at"]
 
 
 def test_post_allows_anonymous_request(client: TestClient):
     response = client.post(
         "/api/v1/investigation-requests",
-        json={"case_description": "Investigar possível fraude."},
+        json={"case_description": "Investigar possível fraude.", "consent_given": True},
     )
 
     assert response.status_code == 201
@@ -48,16 +50,36 @@ def test_post_allows_anonymous_request(client: TestClient):
 
 
 def test_post_rejects_missing_case_description(client: TestClient):
-    response = client.post("/api/v1/investigation-requests", json={"case_description": "   "})
+    response = client.post("/api/v1/investigation-requests", json={"case_description": "   ", "consent_given": True})
 
     assert response.status_code == 400
 
 
 def test_registered_request_is_available_for_back_office_analyst(client: TestClient):
-    client.post("/api/v1/investigation-requests", json={"case_description": "Caso de teste."})
+    client.post("/api/v1/investigation-requests", json={"case_description": "Caso de teste.", "consent_given": True})
 
     response = client.get("/api/v1/investigation-requests")
 
     assert response.status_code == 200
     descriptions = [item["case_description"] for item in response.json()]
     assert "Caso de teste." in descriptions
+
+
+def test_post_rejects_request_without_consent(client: TestClient):
+    response = client.post(
+        "/api/v1/investigation-requests",
+        json={"case_description": "Caso de teste.", "consent_given": False},
+    )
+
+    assert response.status_code == 400
+    assert client.get("/api/v1/investigation-requests").json() == []
+
+
+def test_post_rejects_request_with_missing_consent_field(client: TestClient):
+    response = client.post(
+        "/api/v1/investigation-requests",
+        json={"case_description": "Caso de teste."},
+    )
+
+    assert response.status_code == 422
+    assert client.get("/api/v1/investigation-requests").json() == []

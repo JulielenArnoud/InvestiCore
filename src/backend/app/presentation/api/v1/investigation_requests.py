@@ -63,6 +63,7 @@ def create_investigation_request(
         input_data = CreateInvestigationRequestInput(
             case_description=body.case_description,
             client_name=body.client_name,
+            consent_given=body.consent_given,
         )
         request = use_case.execute(input_data)
     except ValueError as error:

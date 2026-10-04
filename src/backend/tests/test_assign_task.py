@@ -48,7 +48,7 @@ def existing_dossier():
     request = CreateInvestigationRequestUseCase(
         investigation_request_repository
     ).execute(
-        CreateInvestigationRequestInput(case_description="Caso de teste.")
+        CreateInvestigationRequestInput(case_description="Caso de teste.", consent_given=True)
     )
     dossier = CreateDossierUseCase(
         dossier_repository, investigation_request_repository

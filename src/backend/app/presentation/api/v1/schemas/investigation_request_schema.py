@@ -25,6 +25,9 @@ class CreateInvestigationRequestBody(BaseModel):
         default=None,
         description="Opcional. o cliente pode preferir não se identificar.",
     )
+    consent_given: bool = Field(
+        description="Consentimento explícito para o tratamento dos dados informados.",
+    )
 
 
 class InvestigationRequestResponse(BaseModel):
@@ -35,6 +38,8 @@ class InvestigationRequestResponse(BaseModel):
     client_name: str | None
     created_at: datetime
     status: RequestStatus
+    consent_given: bool
+    consent_at: datetime
 
     @classmethod
     def from_entity(cls, request: InvestigationRequest) -> "InvestigationRequestResponse":
@@ -44,4 +49,6 @@ class InvestigationRequestResponse(BaseModel):
             client_name=request.client_name,
             created_at=request.created_at,
             status=request.status,
+            consent_given=request.consent_given,
+            consent_at=request.consent_at,
         )

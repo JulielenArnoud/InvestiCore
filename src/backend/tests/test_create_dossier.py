@@ -36,7 +36,7 @@ def use_case(dossier_repository, investigation_request_repository) -> CreateDoss
 def existing_investigation_request(investigation_request_repository):
     create_request_use_case = CreateInvestigationRequestUseCase(investigation_request_repository)
     return create_request_use_case.execute(
-        CreateInvestigationRequestInput(case_description="Caso de teste.")
+        CreateInvestigationRequestInput(case_description="Caso de teste.", consent_given=True)
     )
 
 
@@ -75,3 +75,16 @@ def test_error_scenario_unknown_investigation_request_raises_exception(use_case)
     with pytest.raises(ValueError):
         use_case.execute(input_data)
 
+
+def test_error_scenario_request_without_consent_does_not_create_dossier(
+    use_case, dossier_repository, existing_investigation_request
+):
+    object.__setattr__(existing_investigation_request, "consent_given", False)
+    input_data = CreateDossierInput(
+        investigation_request_id=existing_investigation_request.id,
+    )
+
+    with pytest.raises(ValueError):
+        use_case.execute(input_data)
+
+    assert dossier_repository.list_all() == []

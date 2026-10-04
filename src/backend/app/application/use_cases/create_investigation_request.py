@@ -16,6 +16,7 @@ class CreateInvestigationRequestInput:
 
     case_description: str
     client_name: str | None = None
+    consent_given: bool = False
 
 
 class CreateInvestigationRequestUseCase:
@@ -36,6 +37,7 @@ class CreateInvestigationRequestUseCase:
         request = InvestigationRequest(
             case_description=input_data.case_description,
             client_name=input_data.client_name,
+            consent_given=input_data.consent_given,
         )
         self._repository.save(request)
         return request

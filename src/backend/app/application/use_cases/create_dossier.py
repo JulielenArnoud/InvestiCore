@@ -44,6 +44,8 @@ class CreateDossierUseCase:
         )
         if investigation_request is None:
             raise ValueError("Solicitação de investigação não encontrada.")
+        if not investigation_request.consent_given:
+            raise ValueError("A solicitação de investigação não possui consentimento registrado.")
 
         dossier = Dossier(
             investigation_request_id=investigation_request.id,

@@ -44,7 +44,6 @@ class TestClassCreation(unittest.TestCase):
             name="Agente Smith",
             email="smith@investigacao.com",
             password="senha_segura123",
-            phone=11999998888,
             access_level="Administrador",
         )
         self.assertEqual(user.name, "Agente Smith")
@@ -137,13 +136,21 @@ class TestClassCreation(unittest.TestCase):
         self.assertEqual(client.phone, 11988887777)
         self.assertEqual(client.address, "Rua das Palmeiras, 45")
 
+    def test_create_client_without_optional_contact_data(self):
+        client = Client(
+            client_id=51,
+            name="Ana Souza",
+            email="ana.souza@email.com",
+        )
+        self.assertIsNone(client.phone)
+        self.assertIsNone(client.address)
+
     def test_create_back_office_analyst(self):
         analyst = BackOfficeAnalyst(
             user_id=201,
             name="Mariana Costa",
             email="mariana.costa@investigacao.com",
             password="senha_forte",
-            phone=11977776666,
             access_level="Analista",
             sector="Financeiro",
             responsibility_level="Alto",
@@ -160,7 +167,6 @@ class TestClassCreation(unittest.TestCase):
             name="Roberto Almeida",
             email="roberto.almeida@investigacao.com",
             password="senha_maxima",
-            phone=11966665555,
             access_level="Chefe",
             department="Departamento de Fraudes",
             secrecy_level="Ultra Secreto",
@@ -176,7 +182,6 @@ class TestClassCreation(unittest.TestCase):
             name="Fernanda Lima",
             email="fernanda.lima@investigacao.com",
             password="senha_segura",
-            phone=11955554444,
             access_level="Investigador",
             registration_id=98765,
             area_of_expertise="Crimes Cibernéticos",
@@ -195,7 +200,6 @@ class TestClassCreation(unittest.TestCase):
             name="Dr. Paulo Mendes",
             email="paulo.mendes@investigacao.com",
             password="senha_pericial",
-            phone=11944443333,
             access_level="Perito",
             specialty="Balística",
             professional_license="CRM-12345",

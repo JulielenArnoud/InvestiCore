@@ -15,7 +15,7 @@ export class InvestigationRequestApiError extends Error {
 // caseDescription é obrigatório, clientName é opcional (cliente
 // pode preferir não se identificar, conforme o cenário alternativo
 // do UC09).
-export async function createInvestigationRequest({ caseDescription, clientName }) {
+export async function createInvestigationRequest({ caseDescription, clientName, consentGiven }) {
   let response
 
   try {
@@ -27,6 +27,7 @@ export async function createInvestigationRequest({ caseDescription, clientName }
       body: JSON.stringify({
         case_description: caseDescription,
         client_name: clientName || null,
+        consent_given: consentGiven,
       }),
     })
   } catch {

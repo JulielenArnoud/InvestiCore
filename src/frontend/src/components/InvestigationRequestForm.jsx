@@ -10,7 +10,7 @@ const MAX_CLIENT_NAME_LENGTH = 200
 
 // Valida os campos no front antes de chamar a API, espelhando as
 // regras da entidade InvestigationRequest do backend (RF09 / UC09).
-function validate({ caseDescription, clientName }) {
+function validate({ caseDescription, clientName, consent }) {
   const errors = {}
 
   const trimmedDescription = caseDescription.trim()
@@ -24,12 +24,17 @@ function validate({ caseDescription, clientName }) {
     errors.clientName = `O nome deve ter no máximo ${MAX_CLIENT_NAME_LENGTH} caracteres.`
   }
 
+  if (!consent) {
+    errors.consent = 'É necessário autorizar o tratamento dos dados para enviar a solicitação.'
+  }
+
   return errors
 }
 
 function InvestigationRequestForm() {
   const [caseDescription, setCaseDescription] = useState('')
   const [clientName, setClientName] = useState('')
+  const [consent, setConsent] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | submitting | success | error
   const [submitError, setSubmitError] = useState('')
@@ -38,7 +43,7 @@ function InvestigationRequestForm() {
   const handleSubmit = async (event) => {
     event.preventDefault()
 
-    const errors = validate({ caseDescription, clientName })
+    const errors = validate({ caseDescription, clientName, consent })
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
       return
@@ -51,11 +56,13 @@ function InvestigationRequestForm() {
       const created = await createInvestigationRequest({
         caseDescription: caseDescription.trim(),
         clientName: clientName.trim(),
+        consentGiven: consent,
       })
       setConfirmedRequest(created)
       setStatus('success')
       setCaseDescription('')
       setClientName('')
+      setConsent(false)
     } catch (error) {
       const message =
         error instanceof InvestigationRequestApiError
@@ -135,6 +142,28 @@ function InvestigationRequestForm() {
           </span>
         )}
       </div>
+
+      <div className="investigation-request-consent">
+        <input
+          id="consent"
+          name="consent"
+          type="checkbox"
+          checked={consent}
+          onChange={(event) => setConsent(event.target.checked)}
+          aria-invalid={Boolean(fieldErrors.consent)}
+          aria-describedby={fieldErrors.consent ? 'consent-error' : undefined}
+        />
+        <label htmlFor="consent">
+          Autorizo o tratamento dos dados informados nesta solicitação pela
+          agência, exclusivamente para analisá-la e dar andamento à
+          investigação, conforme a LGPD.
+        </label>
+      </div>
+      {fieldErrors.consent && (
+        <span id="consent-error" className="investigation-request-field-error investigation-request-consent-error">
+          {fieldErrors.consent}
+        </span>
+      )}
 
       {status === 'error' && (
         <div className="investigation-request-banner-error" role="alert">
