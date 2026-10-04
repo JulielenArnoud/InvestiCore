@@ -1,0 +1,54 @@
+﻿diff --cc src/frontend/src/App.jsx
+index 1664e26,b62ab75..0000000
+--- a/src/frontend/src/App.jsx
++++ b/src/frontend/src/App.jsx
+@@@ -12,11 -12,7 +12,15 @@@ import AssignTaskForm from "./component
+  import EvidenceWorkspace from "./pages/EvidenceWorkspace";
+  import { ForensicExtraction } from "./pages/ForensicExtraction";
+  import { InvestigatorTasks } from "./pages/InvestigatorTasks";
+++<<<<<<< HEAD
+ +import { ReportsApproval } from "./pages/ReportsApproval";
+ +import RegisterExpenseWorkspace from "./components/RegisterExpenseWorkspace";
+ +import GenerateInvoiceWorkspace from "./components/GenerateInvoiceWorkspace";
+ +import ClientInvoicesWorkspace from "./components/ClientInvoicesWorkspace";
+ +import RegisterFieldActivityWorkspace from "./components/RegisterFieldActivityWorkspace";
+++=======
++ import { TriagemSolicitacoes } from "./pages/TriagemSolicitacoes";
+++>>>>>>> 5e3e1f3 (feat: tela de triagem de solicita├º├Áes de investiga├º├úo (frontend))
+  import "./App.css";
+  
+  function Placeholder({ title }) {
+@@@ -35,12 -27,9 +39,16 @@@ const PATH_COMPONENTS = 
+    "/consultar-evidencias": EvidenceWorkspace,
+    "/extracao-forense": ForensicExtraction,
+    "/visualizar-tarefas": InvestigatorTasks,
+++<<<<<<< HEAD
+ +  "/aprovar-relatorios": ReportsApproval,
+++=======
++   "/triagem-solicitacoes": TriagemSolicitacoes,
+++>>>>>>> 5e3e1f3 (feat: tela de triagem de solicita├º├Áes de investiga├º├úo (frontend))
+  };
+  
+ +// Um mesmo caminho pode aparecer no menu de mais de um perfil
+ +// (ex.: /consultar-evidencias); os perfis s├úo agrupados para gerar
+ +// uma ├║nica <Route> por caminho.
+  const ROUTES_BY_PATH = Object.values(
+    PROTECTED_ROUTES.reduce((routes, route) => {
+      if (!routes[route.path]) {
+diff --cc src/frontend/src/services/investigationRequestsApi.js
+index 98f7f13,8312a92..0000000
+--- a/src/frontend/src/services/investigationRequestsApi.js
++++ b/src/frontend/src/services/investigationRequestsApi.js
+@@@ -1,7 -1,7 +1,12 @@@
+  ´╗┐// Servi├ºo respons├ível por conversar com o endpoint de Investigation
+  // Requests da API (RF09 / UC09, ver Issue 20 no backend).
+++<<<<<<< HEAD
+ +
+ +import { API_BASE_URL, authFetch } from '../lib/api'
+++=======
++ import { authFetch } from '../lib/api'
++ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
+++>>>>>>> 5e3e1f3 (feat: tela de triagem de solicita├º├Áes de investiga├º├úo (frontend))
+  
+  export class InvestigationRequestApiError extends Error {
+    constructor(message, status) {

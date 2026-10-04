@@ -13,6 +13,7 @@ import EvidenceWorkspace from "./pages/EvidenceWorkspace";
 import { ForensicExtraction } from "./pages/ForensicExtraction";
 import { InvestigatorTasks } from "./pages/InvestigatorTasks";
 import { ReportsApproval } from "./pages/ReportsApproval";
+import { TriagemSolicitacoes } from "./pages/TriagemSolicitacoes";
 import RegisterExpenseWorkspace from "./components/RegisterExpenseWorkspace";
 import GenerateInvoiceWorkspace from "./components/GenerateInvoiceWorkspace";
 import ClientInvoicesWorkspace from "./components/ClientInvoicesWorkspace";
@@ -36,6 +37,7 @@ const PATH_COMPONENTS = {
   "/extracao-forense": ForensicExtraction,
   "/visualizar-tarefas": InvestigatorTasks,
   "/aprovar-relatorios": ReportsApproval,
+  "/triagem-solicitacoes": TriagemSolicitacoes,
 };
 
 // Um mesmo caminho pode aparecer no menu de mais de um perfil
