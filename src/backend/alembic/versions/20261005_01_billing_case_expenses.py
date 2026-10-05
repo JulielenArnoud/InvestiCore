@@ -64,6 +64,11 @@ def upgrade():
                 batch.create_unique_constraint(
                     "uq_expenses_receipt_storage_key", ["receipt_storage_key"]
                 )
+            if not any(
+                "case_id" in index.get("column_names", [])
+                for index in inspector.get_indexes("expenses")
+            ):
+                batch.create_index("ix_expenses_case_id", ["case_id"], unique=False)
 
     if "informational_hours" not in invoice_columns:
         op.add_column(

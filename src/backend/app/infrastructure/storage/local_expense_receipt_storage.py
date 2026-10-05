@@ -47,6 +47,7 @@ class LocalExpenseReceiptStorage(ExpenseReceiptStorage):
 
     def save(self, filename: str, content_type: str, content: bytes) -> ExpenseReceipt:
         display_name = ntpath.basename((filename or "").replace("/", "\\")).strip()
+        display_name = re.sub(r'[\x00-\x1f\x7f"/:\\]+', "_", display_name)[:255]
         if not display_name:
             raise ValueError("O nome do comprovante é obrigatório.")
         signature_check = _ALLOWED_TYPES.get(content_type)
