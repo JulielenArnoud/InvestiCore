@@ -13,6 +13,8 @@ from app.application.use_cases.create_investigation_request import (
     CreateInvestigationRequestInput,
     CreateInvestigationRequestUseCase,
 )
+from app.auth.dependencies import require_role
+from app.domain.roles import Role
 from app.infrastructure.repositories.in_memory_investigation_request_repository import (
     InMemoryInvestigationRequestRepository,
 )
@@ -75,6 +77,7 @@ def create_investigation_request(
 
 @router.get(
     "",
+    dependencies=[Depends(require_role(Role.BACKOFFICE_ANALYST))],
     response_model=list[InvestigationRequestResponse],
     summary="Listar solicitações registradas (uso do Back-Office Analyst)",
 )

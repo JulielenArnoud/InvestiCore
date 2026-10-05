@@ -3,8 +3,12 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+from types import SimpleNamespace
+
 from fastapi.testclient import TestClient
 
+from app.auth.dependencies import get_current_user
+from app.domain.roles import Role
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.session import get_db
 from app.infrastructure.database.models.case_model import CaseModel
@@ -91,6 +95,9 @@ def client(db_session):
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
+        role=Role.INVESTIGATOR
+    )
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

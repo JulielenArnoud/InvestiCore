@@ -7,6 +7,8 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.auth.dependencies import require_role
+from app.domain.roles import Role
 from app.application.ports.dossier_repository import DossierRepository
 from app.application.use_cases.create_dossier import CreateDossierInput, CreateDossierUseCase
 from app.application.use_cases.link_entity_to_dossier import (
@@ -30,6 +32,13 @@ from app.presentation.api.v1.schemas.dossier_schema import (
 
 router = APIRouter(prefix="/dossiers", tags=["Dossiers"])
 
+_STAFF_ROLES = (
+    Role.BACKOFFICE_ANALYST,
+    Role.HEAD_OF_INVESTIGATION,
+    Role.INVESTIGATOR,
+    Role.FORENSIC_EXPERT,
+)
+
 
 @lru_cache
 def get_dossier_repository() -> DossierRepository:
@@ -44,6 +53,7 @@ def get_dossier_repository() -> DossierRepository:
 
 @router.post(
     "",
+    dependencies=[Depends(require_role(Role.BACKOFFICE_ANALYST))],
     response_model=DossierResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Criar um dossiê a partir de uma solicitação",
@@ -69,6 +79,7 @@ def create_dossier(
 
 @router.post(
     "/{dossier_id}/entities",
+    dependencies=[Depends(require_role(Role.BACKOFFICE_ANALYST))],
     response_model=DossierResponse,
     summary="Vincular uma entidade investigada ao dossiê",
 )
@@ -91,6 +102,7 @@ def link_entity_to_dossier(
 
 @router.get(
     "/{dossier_id}",
+    dependencies=[Depends(require_role(*_STAFF_ROLES))],
     response_model=DossierResponse,
     summary="Consultar um dossiê e suas entidades vinculadas",
 )
@@ -106,6 +118,7 @@ def get_dossier(
 
 @router.get(
     "",
+    dependencies=[Depends(require_role(*_STAFF_ROLES))],
     response_model=list[DossierResponse],
     summary="Listar dossiês registrados",
 )

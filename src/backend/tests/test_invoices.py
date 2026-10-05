@@ -178,8 +178,11 @@ def test_api_list_invoices_endpoints(db_session):
     """
     Testa a rota HTTP GET /api/v1/invoices e /api/v1/invoices/{invoice_id}
     """
+    from types import SimpleNamespace
     from fastapi.testclient import TestClient
     from app.main import app
+    from app.auth.dependencies import get_current_user
+    from app.domain.roles import Role
     from app.infrastructure.database.session import get_db
 
     # Sobrescreve a dependência do banco para usar a sessão do teste
@@ -190,6 +193,7 @@ def test_api_list_invoices_endpoints(db_session):
             pass
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(role=Role.CLIENT)
     client = TestClient(app)
 
     # 1. Listar faturas do cliente 1

@@ -1,7 +1,7 @@
 ﻿// Serviço responsável por conversar com o endpoint de Entidade
 // Investigada da API (RF22 / UC22, ver Issue 21 no backend).
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
+import { authFetch } from '../lib/api'
 
 export class InvestigatedEntityApiError extends Error {
   constructor(message, status, existingEntity = null) {
@@ -32,11 +32,11 @@ async function parseError(response) {
 }
 
 // Cadastra uma nova entidade investigada.
-export async function createInvestigatedEntity({ name, entityType, document, address }) {
+export async function createInvestigatedEntity(token, { name, entityType, document, address }) {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/api/v1/investigated-entities`, {
+    response = await authFetch(`/api/v1/investigated-entities`, token, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -59,11 +59,11 @@ export async function createInvestigatedEntity({ name, entityType, document, add
 
 // Lista as entidades já cadastradas, usado para vincular uma
 // entidade existente a um dossiê (UC22, Cenário Alternativo I).
-export async function listInvestigatedEntities() {
+export async function listInvestigatedEntities(token) {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/api/v1/investigated-entities`)
+    response = await authFetch(`/api/v1/investigated-entities`, token)
   } catch {
     throw new InvestigatedEntityApiError('Não foi possível carregar as entidades.')
   }

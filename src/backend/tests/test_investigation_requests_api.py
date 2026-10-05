@@ -1,7 +1,12 @@
 """Testes de integração da API de Investigation Requests (RF09 / UC09)."""
 
+from types import SimpleNamespace
+
 import pytest
 from fastapi.testclient import TestClient
+
+from app.auth.dependencies import get_current_user
+from app.domain.roles import Role
 
 from app.infrastructure.repositories.in_memory_investigation_request_repository import (
     InMemoryInvestigationRequestRepository,
@@ -18,6 +23,9 @@ def client() -> TestClient:
 
     repository = InMemoryInvestigationRequestRepository()
     app.dependency_overrides[get_investigation_request_repository] = lambda: repository
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
+        role=Role.BACKOFFICE_ANALYST
+    )
     yield TestClient(app)
     app.dependency_overrides.clear()
 

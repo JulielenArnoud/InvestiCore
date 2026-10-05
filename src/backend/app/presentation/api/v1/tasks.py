@@ -2,6 +2,8 @@ from typing import Annotated, List
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
+from app.auth.dependencies import require_role
+from app.domain.roles import Role
 from app.infrastructure.database.session import get_db
 from app.infrastructure.database.repositories.task_repository import TaskRepository
 from app.application.use_cases.register_field_activity_use_case import (
@@ -57,6 +59,7 @@ def get_list_tasks_use_case(
 
 @router.post(
     "/",
+    dependencies=[Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
     response_model=TaskResponseDTO,
     status_code=status.HTTP_201_CREATED,
     summary="Criar tarefa (UC01)",
@@ -74,6 +77,7 @@ def create_task(
 
 @router.get(
     "/",
+    dependencies=[Depends(require_role(Role.INVESTIGATOR, Role.HEAD_OF_INVESTIGATION))],
     response_model=List[TaskResponseDTO],
     summary="Listar tarefas do investigador (UC20)",
     description="Retorna as tarefas atribuídas ao investigador.",
@@ -87,6 +91,7 @@ def list_tasks(
 
 @router.post(
     "/{task_id}/activities",
+    dependencies=[Depends(require_role(Role.INVESTIGATOR))],
     response_model=FieldActivityResponseDTO,
     status_code=status.HTTP_201_CREATED,
     summary="Registrar atividade de campo (UC10 / Issue #24)",

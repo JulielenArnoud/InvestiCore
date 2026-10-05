@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.domain.investigated_entity import InvestigatedEntity
 from app.infrastructure.database.base import Base
+from app.infrastructure.database.types import EncryptedText
 
 
 def normalize_document(document: str) -> str:
@@ -23,12 +24,12 @@ class InvestigatedEntityModel(Base):
     __tablename__ = "investigated_entity"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    name: Mapped[str] = mapped_column(EncryptedText, nullable=False)
     type: Mapped[str] = mapped_column(String(100), nullable=False)
-    document: Mapped[str] = mapped_column(String(50), nullable=False)
+    document: Mapped[str] = mapped_column(EncryptedText, nullable=False)
     # Chave única usada na checagem de duplicidade (UC22).
-    document_key: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
-    address: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    document_key: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    address: Mapped[Optional[str]] = mapped_column(EncryptedText, nullable=True)
 
     def to_domain(self) -> InvestigatedEntity:
         return InvestigatedEntity(self.id, self.name, self.type, self.document, self.address)

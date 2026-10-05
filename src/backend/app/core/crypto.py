@@ -1,5 +1,7 @@
 """Criptografia simétrica (Fernet: AES-128-CBC + HMAC-SHA256) de campos em repouso."""
 
+import hashlib
+import hmac
 from functools import lru_cache
 
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
@@ -36,6 +38,12 @@ def _build_cipher(raw_keys: str) -> MultiFernet:
 def ensure_encryption_configured() -> None:
     """Falha cedo (na inicialização) se a chave não estiver configurada."""
     _build_cipher(settings.FIELD_ENCRYPTION_KEY)
+
+
+def blind_index(value: str) -> str:
+    _build_cipher(settings.FIELD_ENCRYPTION_KEY)
+    key = settings.FIELD_ENCRYPTION_KEY.split(",")[0].strip().encode("ascii")
+    return hmac.new(key, value.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 def encrypt_text(plain_text: str) -> str:

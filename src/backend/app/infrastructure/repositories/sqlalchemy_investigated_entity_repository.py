@@ -8,6 +8,7 @@ from app.application.exceptions import DuplicateEntityError, EntityNotFoundError
 from app.application.ports.investigated_entity_repository import (
     InvestigatedEntityRepository,
 )
+from app.core.crypto import blind_index
 from app.domain.investigated_entity import InvestigatedEntity
 from app.infrastructure.database.models.investigated_entity_model import (
     InvestigatedEntityModel,
@@ -25,7 +26,7 @@ class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
         self,
         document: str,
     ) -> Optional[InvestigatedEntityModel]:
-        key = normalize_document(document)
+        key = blind_index(normalize_document(document))
         return self._session.scalars(
             select(InvestigatedEntityModel).where(
                 InvestigatedEntityModel.document_key == key
@@ -55,7 +56,7 @@ class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
             name=entity.name,
             type=entity.type,
             document=entity.document,
-            document_key=normalize_document(entity.document),
+            document_key=blind_index(normalize_document(entity.document)),
             address=entity.address,
         )
 
@@ -111,7 +112,7 @@ class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
         model.name = entity.name
         model.type = entity.type
         model.document = entity.document
-        model.document_key = normalize_document(entity.document)
+        model.document_key = blind_index(normalize_document(entity.document))
         model.address = entity.address
 
         self._session.flush()
