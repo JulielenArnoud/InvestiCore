@@ -1,6 +1,5 @@
-from typing import List, Optional
-from app.infrastructure.database.models.invoice_model import InvoiceModel
-from app.infrastructure.database.repositories.invoice_repository import InvoiceRepository
+from app.application.ports.billing_repository import BillingRepository
+from app.domain.invoice import Invoice, PaymentStatus
 
 
 class GetClientInvoicesUseCase:
@@ -9,14 +8,14 @@ class GetClientInvoicesUseCase:
     Permite ao cliente visualizar a lista de faturas relacionadas aos seus serviços prestados.
     """
 
-    def __init__(self, invoice_repository: InvoiceRepository):
+    def __init__(self, invoice_repository: BillingRepository):
         self.invoice_repository = invoice_repository
 
     def execute(
-        self, client_id: int, status_filter: Optional[str] = None
-    ) -> List[InvoiceModel]:
-        return self.invoice_repository.get_by_client_id(
-            client_id=client_id, status=status_filter
+        self, client_id: int, status_filter: PaymentStatus | None = None
+    ) -> list[Invoice]:
+        return self.invoice_repository.list_client_invoices(
+            client_id=client_id, status_filter=status_filter
         )
 
 
@@ -27,10 +26,10 @@ class GetInvoiceDetailUseCase:
     incluindo suas despesas consolidadas, garantindo validação de acesso.
     """
 
-    def __init__(self, invoice_repository: InvoiceRepository):
+    def __init__(self, invoice_repository: BillingRepository):
         self.invoice_repository = invoice_repository
 
-    def execute(self, invoice_id: int, client_id: int) -> Optional[InvoiceModel]:
-        return self.invoice_repository.get_by_id_and_client(
+    def execute(self, invoice_id: int, client_id: int) -> Invoice | None:
+        return self.invoice_repository.get_client_invoice(
             invoice_id=invoice_id, client_id=client_id
         )
