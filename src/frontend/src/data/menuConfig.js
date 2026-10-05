@@ -1,4 +1,4 @@
-import { ROLES } from "./mockUsers";
+import { ROLES } from "./roles";
 
 // Cada item vira um link no menu e uma rota protegida em App.jsx.
 export const MENU_BY_ROLE = {

@@ -1,11 +1,9 @@
-from datetime import datetime
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 
 from app.auth.dependencies import require_role
-from app.domain.models import User
 from app.domain.roles import Role
+from app.infrastructure.database.models.user_model import UserModel as User
 
 router = APIRouter(prefix="/investigator", tags=["investigator"])
 

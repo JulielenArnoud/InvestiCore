@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
   downloadEvidence,
-  listDossies,
+  listDossiers,
   listEvidences,
   uploadEvidence,
 } from "../services/evidencesApi";
@@ -43,12 +43,12 @@ export default function EvidenceWorkspace() {
   const canUpload = user?.role === FORENSIC_EXPERT;
   const uploadMode = location.pathname === "/enviar-evidencias" && canUpload;
 
-  const [dossies, setDossies] = useState([]);
-  const [selectedDossieId, setSelectedDossieId] = useState("");
+  const [dossiers, setDossiers] = useState([]);
+  const [selectedDossierId, setSelectedDossierId] = useState("");
   const [evidences, setEvidences] = useState([]);
   const [selectedFile, setSelectedFile] = useState(null);
   const [progress, setProgress] = useState(0);
-  const [loadingDossies, setLoadingDossies] = useState(true);
+  const [loadingDossiers, setLoadingDossiers] = useState(true);
   const [loadingEvidences, setLoadingEvidences] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -57,14 +57,14 @@ export default function EvidenceWorkspace() {
   useEffect(() => {
     let active = true;
 
-    listDossies(token)
+    listDossiers(token)
       .then((items) => {
         if (!active) return;
 
-        setDossies(items);
+        setDossiers(items);
 
         if (items.length > 0) {
-          setSelectedDossieId(items[0].id);
+          setSelectedDossierId(items[0].id);
         } else {
           setLoadingEvidences(false);
         }
@@ -75,7 +75,7 @@ export default function EvidenceWorkspace() {
         setLoadingEvidences(false);
       })
       .finally(() => {
-        if (active) setLoadingDossies(false);
+        if (active) setLoadingDossiers(false);
       });
 
     return () => {
@@ -84,7 +84,7 @@ export default function EvidenceWorkspace() {
   }, [token]);
 
   const refreshEvidences = useCallback(async () => {
-    if (!selectedDossieId) {
+    if (!selectedDossierId) {
       setEvidences([]);
       setLoadingEvidences(false);
       return;
@@ -94,21 +94,21 @@ export default function EvidenceWorkspace() {
     setError("");
 
     try {
-      const items = await listEvidences(token, selectedDossieId);
+      const items = await listEvidences(token, selectedDossierId);
       setEvidences(items);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
       setLoadingEvidences(false);
     }
-  }, [selectedDossieId, token]);
+  }, [selectedDossierId, token]);
 
   useEffect(() => {
-    if (!selectedDossieId) return undefined;
+    if (!selectedDossierId) return undefined;
 
     let active = true;
 
-    listEvidences(token, selectedDossieId)
+    listEvidences(token, selectedDossierId)
       .then((items) => {
         if (active) setEvidences(items);
       })
@@ -122,7 +122,7 @@ export default function EvidenceWorkspace() {
     return () => {
       active = false;
     };
-  }, [selectedDossieId, token]);
+  }, [selectedDossierId, token]);
 
   function handleFileChange(event) {
     const file = event.target.files?.[0] ?? null;
@@ -144,7 +144,7 @@ export default function EvidenceWorkspace() {
     setError("");
     setNotice("");
 
-    if (!selectedDossieId || !selectedFile) {
+    if (!selectedDossierId || !selectedFile) {
       setError("Selecione um dossiê e um arquivo.");
       return;
     }
@@ -154,7 +154,7 @@ export default function EvidenceWorkspace() {
 
     try {
       await uploadEvidence(token, {
-        dossieId: selectedDossieId,
+        dossierId: selectedDossierId,
         file: selectedFile,
         onProgress: setProgress,
       });
@@ -196,7 +196,7 @@ export default function EvidenceWorkspace() {
           className="evidence-button evidence-button--secondary"
           type="button"
           onClick={refreshEvidences}
-          disabled={!selectedDossieId || loadingEvidences}
+          disabled={!selectedDossierId || loadingEvidences}
         >
           {loadingEvidences ? "Atualizando..." : "Atualizar lista"}
         </button>
@@ -215,27 +215,27 @@ export default function EvidenceWorkspace() {
       )}
 
       <div className="evidence-card">
-        <label className="evidence-field" htmlFor="evidence-dossie">
+        <label className="evidence-field" htmlFor="evidence-dossier">
           <span>Dossiê</span>
           <select
-            id="evidence-dossie"
-            value={selectedDossieId}
+            id="evidence-dossier"
+            value={selectedDossierId}
             onChange={(event) => {
-              setSelectedDossieId(event.target.value);
+              setSelectedDossierId(event.target.value);
               setEvidences([]);
               setLoadingEvidences(true);
               setNotice("");
             }}
-            disabled={loadingDossies || dossies.length === 0}
+            disabled={loadingDossiers || dossiers.length === 0}
           >
-            {loadingDossies ? (
+            {loadingDossiers ? (
               <option value="">Carregando dossiês...</option>
-            ) : dossies.length === 0 ? (
+            ) : dossiers.length === 0 ? (
               <option value="">Nenhum dossiê disponível</option>
             ) : (
-              dossies.map((dossie) => (
-                <option key={dossie.id} value={dossie.id}>
-                  {dossie.registration_number}
+              dossiers.map((dossier) => (
+                <option key={dossier.id} value={dossier.id}>
+                  {dossier.registration_number}
                 </option>
               ))
             )}
@@ -257,7 +257,7 @@ export default function EvidenceWorkspace() {
               type="file"
               accept={ACCEPTED_FILES}
               onChange={handleFileChange}
-              disabled={uploading || !selectedDossieId}
+              disabled={uploading || !selectedDossierId}
             />
           </label>
 
@@ -289,7 +289,7 @@ export default function EvidenceWorkspace() {
           <button
             className="evidence-button"
             type="submit"
-            disabled={uploading || !selectedDossieId || !selectedFile}
+            disabled={uploading || !selectedDossierId || !selectedFile}
           >
             {uploading ? "Enviando..." : "Enviar evidência"}
           </button>

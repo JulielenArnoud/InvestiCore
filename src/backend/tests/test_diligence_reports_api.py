@@ -4,15 +4,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
-from sqlmodel import Session as SQLModelSession
-from sqlmodel import SQLModel
 from sqlmodel.pool import StaticPool
 
 from app.core.config import settings
 from app.core.security import hash_password
-from app.db import get_session
 from app.domain.invoice import PaymentStatus
-from app.domain.models import User
 from app.domain.roles import Role
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.models.case_model import CaseModel
@@ -25,6 +21,7 @@ from app.infrastructure.database.models.report_attachment_model import (
     ReportAttachmentModel,
 )
 from app.infrastructure.database.models.task_model import TaskModel
+from app.infrastructure.database.models.user_model import UserModel
 from app.infrastructure.database.session import get_db
 from app.main import app
 
@@ -36,29 +33,27 @@ def report_api(tmp_path, monkeypatch):
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
-    SQLModel.metadata.create_all(engine)
     Base.metadata.create_all(engine)
     session = Session(engine)
-    auth_session = SQLModelSession(engine)
     monkeypatch.setattr(settings, "REPORT_ATTACHMENT_DIR", str(tmp_path / "attachments"))
 
-    auth_session.add_all(
+    session.add_all(
         [
-            User(
+            UserModel(
                 id=2,
                 name="Carla Chefe",
                 email="chefe@investicore.dev",
                 hashed_password=hash_password("123456"),
                 role=Role.HEAD_OF_INVESTIGATION,
             ),
-            User(
+            UserModel(
                 id=7,
                 name="Diego Investigador",
                 email="investigador@investicore.dev",
                 hashed_password=hash_password("123456"),
                 role=Role.INVESTIGATOR,
             ),
-            User(
+            UserModel(
                 id=8,
                 name="Eva Investigadora",
                 email="outra@investicore.dev",
@@ -110,21 +105,15 @@ def report_api(tmp_path, monkeypatch):
         )
     )
     session.commit()
-    auth_session.commit()
-
-    def get_auth_session_override():
-        yield auth_session
 
     def get_db_session_override():
         yield session
 
-    app.dependency_overrides[get_session] = get_auth_session_override
     app.dependency_overrides[get_db] = get_db_session_override
     client = TestClient(app)
     yield client, session
     app.dependency_overrides.clear()
     session.close()
-    auth_session.close()
     engine.dispose()
 
 

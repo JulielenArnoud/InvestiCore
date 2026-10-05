@@ -1,2 +1,6 @@
 # Arquivos enviados pelos relatórios de diligência são dados locais, não código.
 var/report-attachments/
+
+# Banco de dados e segredos locais
+*.db
+.env

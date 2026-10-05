@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { MENU_BY_ROLE } from "../data/menuConfig";
-import { ROLES } from "../data/mockUsers";
+import { ROLES } from "../data/roles";
 
 const ACTION_DETAILS = {
   "/atribuir-tarefas": {

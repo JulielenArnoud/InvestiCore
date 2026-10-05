@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.application.use_cases.create_dossie import CreateDossieInput, CreateDossieUseCase
+from app.application.use_cases.create_dossier import CreateDossierInput, CreateDossierUseCase
 from app.application.use_cases.create_investigation_request import (
     CreateInvestigationRequestInput,
     CreateInvestigationRequestUseCase,
@@ -14,8 +14,8 @@ from app.application.use_cases.submit_evidence import SubmitEvidenceInput, Submi
 from app.infrastructure.repositories.in_memory_audit_log_repository import (
     InMemoryAuditLogRepository,
 )
-from app.infrastructure.repositories.in_memory_dossie_repository import (
-    InMemoryDossieRepository,
+from app.infrastructure.repositories.in_memory_dossier_repository import (
+    InMemoryDossierRepository,
 )
 from app.infrastructure.repositories.in_memory_evidence_repository import (
     InMemoryEvidenceRepository,
@@ -38,24 +38,24 @@ def evidence_repository() -> InMemoryEvidenceRepository:
 @pytest.fixture
 def existing_evidence(evidence_repository):
     investigation_request_repository = InMemoryInvestigationRequestRepository()
-    dossie_repository = InMemoryDossieRepository()
+    dossier_repository = InMemoryDossierRepository()
 
     request = CreateInvestigationRequestUseCase(investigation_request_repository).execute(
-        CreateInvestigationRequestInput(case_description="Caso de teste.")
+        CreateInvestigationRequestInput(case_description="Caso de teste.", consent_given=True)
     )
-    dossie = CreateDossieUseCase(dossie_repository, investigation_request_repository).execute(
-        CreateDossieInput(investigation_request_id=request.id)
+    dossier = CreateDossierUseCase(dossier_repository, investigation_request_repository).execute(
+        CreateDossierInput(investigation_request_id=request.id)
     )
-    evidence = SubmitEvidenceUseCase(evidence_repository, dossie_repository).execute(
+    evidence = SubmitEvidenceUseCase(evidence_repository, dossier_repository).execute(
         SubmitEvidenceInput(
-            dossie_id=dossie.id,
+            dossier_id=dossier.id,
             filename="foto.jpg",
             content_type="image/jpeg",
             content=b"conteudo binario de teste",
             uploaded_by="perito@investicore.dev",
         )
     )
-    return evidence, dossie
+    return evidence, dossier
 
 
 @pytest.fixture
@@ -89,9 +89,9 @@ def test_every_get_call_generates_a_new_log_entry(use_case, audit_log_repository
 def test_list_evidences_logs_one_entry_per_evidence_returned(
     use_case, audit_log_repository, existing_evidence
 ):
-    evidence, dossie = existing_evidence
+    evidence, dossier = existing_evidence
 
-    result = use_case.list_evidences(dossie.id, accessed_by="investigador@investicore.dev")
+    result = use_case.list_evidences(dossier.id, accessed_by="investigador@investicore.dev")
 
     assert evidence in result
     logs = audit_log_repository.list_by_evidence(evidence.id)

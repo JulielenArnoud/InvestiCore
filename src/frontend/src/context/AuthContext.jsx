@@ -18,6 +18,22 @@ export function AuthProvider({ children }) {
     }
   }, [session]);
 
+    useEffect(() => {
+    if (session) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  }, [session]);
+
+  // NOVO: encerra a sessão quando a API responde 401 (token inválido/expirado)
+  useEffect(() => {
+    const handleUnauthorized = () => setSession(null);
+    window.addEventListener("auth:unauthorized", handleUnauthorized);
+    return () =>
+      window.removeEventListener("auth:unauthorized", handleUnauthorized);
+  }, []);
+
   async function login(email, password) {
     const result = await loginRequest(email, password);
     if (!result.success) {

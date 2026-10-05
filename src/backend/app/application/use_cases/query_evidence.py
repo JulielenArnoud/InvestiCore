@@ -36,8 +36,8 @@ class QueryEvidenceUseCase:
         )
         return evidence
 
-    def list_evidences(self, dossie_id: UUID, accessed_by: str) -> list[Evidence]:
-        evidences = self._evidence_repository.list_by_dossie(dossie_id)
+    def list_evidences(self, dossier_id: UUID, accessed_by: str) -> list[Evidence]:
+        evidences = self._evidence_repository.list_by_dossier(dossier_id)
         for evidence in evidences:
             self._audit_log_repository.append(
                 AuditLogEntry(evidence_id=evidence.id, accessed_by=accessed_by, action="listed")

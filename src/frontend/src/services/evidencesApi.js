@@ -18,8 +18,8 @@ async function readError(response) {
     : "Não foi possível concluir a operação.";
 }
 
-export async function listDossies(token) {
-  const response = await authFetch("/dossies", token);
+export async function listDossiers(token) {
+  const response = await authFetch("/api/v1/dossiers", token);
 
   if (!response.ok) {
     throw new Error(await readError(response));
@@ -28,9 +28,9 @@ export async function listDossies(token) {
   return response.json();
 }
 
-export async function listEvidences(token, dossieId) {
-  const query = new URLSearchParams({ dossie_id: dossieId });
-  const response = await authFetch(`/evidences?${query}`, token);
+export async function listEvidences(token, dossierId) {
+  const query = new URLSearchParams({ dossier_id: dossierId });
+  const response = await authFetch(`/api/v1/evidences?${query}`, token);
 
   if (!response.ok) {
     throw new Error(await readError(response));
@@ -41,15 +41,15 @@ export async function listEvidences(token, dossieId) {
 
 export function uploadEvidence(
   token,
-  { dossieId, file, onProgress },
+  { dossierId, file, onProgress },
 ) {
   return new Promise((resolve, reject) => {
     const formData = new FormData();
-    formData.append("dossie_id", dossieId);
+    formData.append("dossier_id", dossierId);
     formData.append("file", file);
 
     const request = new XMLHttpRequest();
-    request.open("POST", `${API_BASE_URL}/evidences`);
+    request.open("POST", `${API_BASE_URL}/api/v1/evidences`);
     request.setRequestHeader("Authorization", `Bearer ${token}`);
 
     request.upload.addEventListener("progress", (event) => {
@@ -97,7 +97,7 @@ export function uploadEvidence(
 
 export async function downloadEvidence(token, evidence) {
   const response = await authFetch(
-    `/evidences/${evidence.id}/download`,
+    `/api/v1/evidences/${evidence.id}/download`,
     token,
   );
 

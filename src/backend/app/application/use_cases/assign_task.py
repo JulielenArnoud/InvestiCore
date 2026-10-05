@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
 
-from app.application.ports.dossie_repository import DossieRepository
+from app.application.ports.dossier_repository import DossierRepository
 from app.application.ports.task_repository import TaskRepository
 from app.domain.task import MAX_ACTIVE_TASKS_PER_INVESTIGATOR, Task, TaskPriority
 
@@ -35,7 +35,7 @@ class InvestigatorAtCapacityError(Exception):
 class AssignTaskInput:
     """Dados necessários para criar (e opcionalmente atribuir) uma tarefa."""
 
-    dossie_id: UUID
+    dossier_id: UUID
     title: str
     description: str
     due_date: date
@@ -52,10 +52,10 @@ class AssignTaskUseCase:
     def __init__(
         self,
         task_repository: TaskRepository,
-        dossie_repository: DossieRepository,
+        dossier_repository: DossierRepository,
     ) -> None:
         self._task_repository = task_repository
-        self._dossie_repository = dossie_repository
+        self._dossier_repository = dossier_repository
 
     def execute(self, input_data: AssignTaskInput) -> Task:
         if input_data.requested_by_role != HEAD_OF_INVESTIGATION_ROLE:
@@ -63,8 +63,8 @@ class AssignTaskUseCase:
                 "Somente o Chefe de Investigação pode atribuir tarefas."
             )
 
-        dossie = self._dossie_repository.find_by_id(input_data.dossie_id)
-        if dossie is None:
+        dossier = self._dossier_repository.find_by_id(input_data.dossier_id)
+        if dossier is None:
             raise ValueError("Caso (dossiê) não encontrado.")
 
         active_count = 0
@@ -81,7 +81,7 @@ class AssignTaskUseCase:
                 )
 
         task = Task(
-            dossie_id=dossie.id,
+            dossier_id=dossier.id,
             title=input_data.title,
             description=input_data.description,
             due_date=input_data.due_date,

@@ -18,7 +18,6 @@ from app.domain.diligence_report import (
     ReportReviewEvent,
     ReviewAction,
 )
-from app.domain.models import User
 from app.infrastructure.database.models.diligence_report_model import (
     DiligenceReportExpenseModel,
     DiligenceReportModel,
@@ -35,6 +34,7 @@ from app.infrastructure.database.models.report_review_model import (
     ReportReviewModel,
 )
 from app.infrastructure.database.models.task_model import TaskModel
+from app.infrastructure.database.models.user_model import UserModel
 
 
 class DiligenceReportRepository(DiligenceReportRepositoryPort):
@@ -272,7 +272,7 @@ class DiligenceReportRepository(DiligenceReportRepositoryPort):
         )
 
     def _to_details(self, model: DiligenceReportModel) -> DiligenceReportDetails:
-        investigator = self.db.get(User, model.investigator_id)
+        investigator = self.db.get(UserModel, model.investigator_id)
         case = model.task.case if model.task else None
         report = self._to_domain(model)
         expenses = self.get_expense_contexts(report.expense_ids)

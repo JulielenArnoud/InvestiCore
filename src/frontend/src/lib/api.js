@@ -121,13 +121,20 @@ export async function registerRequest(name, email, password) {
 
 export async function authFetch(path, token, options = {}) {
   try {
-    return await fetch(`${API_BASE_URL}${path}`, {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers: {
         ...(options.headers ?? {}),
         Authorization: `Bearer ${token}`,
       },
     });
+
+    // token inválido ou expirado: avisa o AuthContext para encerrar a sessão
+    if (response.status === 401) {
+      window.dispatchEvent(new Event("auth:unauthorized"));
+    }
+
+    return response;
   } catch (requestError) {
     console.error("Authenticated request failed:", requestError);
     throw requestError;

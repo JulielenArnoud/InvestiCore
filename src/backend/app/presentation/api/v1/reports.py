@@ -34,8 +34,8 @@ from app.auth.dependencies import get_current_user, require_role
 from app.core.config import settings
 from app.domain.diligence_report import DiligenceReportStatus
 from app.domain.evidence import MAX_FILE_SIZE_BYTES
-from app.domain.models import User
 from app.domain.roles import Role
+from app.infrastructure.database.models.user_model import UserModel
 from app.infrastructure.database.repositories.diligence_report_repository import (
     DiligenceReportRepository,
 )
@@ -116,7 +116,7 @@ async def _read_uploads(files: list[UploadFile] | None) -> list[ReportUpload]:
 async def submit_report(
     task_id: int,
     content: Annotated[str, Form(min_length=1)],
-    current_user: Annotated[User, Depends(require_role(Role.INVESTIGATOR))],
+    current_user: Annotated[UserModel, Depends(require_role(Role.INVESTIGATOR))],
     repository: Annotated[DiligenceReportRepositoryPort, Depends(get_report_repository)],
     storage: Annotated[ReportAttachmentStorage, Depends(get_attachment_storage)],
     expense_ids: Annotated[list[int] | None, Form()] = None,
@@ -144,7 +144,7 @@ async def submit_report(
 async def update_report(
     report_id: int,
     content: Annotated[str, Form(min_length=1)],
-    current_user: Annotated[User, Depends(require_role(Role.INVESTIGATOR))],
+    current_user: Annotated[UserModel, Depends(require_role(Role.INVESTIGATOR))],
     repository: Annotated[DiligenceReportRepositoryPort, Depends(get_report_repository)],
     storage: Annotated[ReportAttachmentStorage, Depends(get_attachment_storage)],
     expense_ids: Annotated[list[int] | None, Form()] = None,
@@ -170,7 +170,7 @@ async def update_report(
     summary="Listar relatórios aguardando aprovação",
 )
 def list_pending_reports(
-    _current_user: Annotated[User, Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
+    _current_user: Annotated[UserModel, Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
     repository: Annotated[DiligenceReportRepositoryPort, Depends(get_report_repository)],
 ):
     details = ListPendingReportsUseCase(repository).execute()
@@ -184,7 +184,7 @@ def list_pending_reports(
 )
 def get_report(
     report_id: int,
-    current_user: Annotated[User, Depends(get_current_user)],
+    current_user: Annotated[UserModel, Depends(get_current_user)],
     repository: Annotated[DiligenceReportRepositoryPort, Depends(get_report_repository)],
 ):
     try:
@@ -210,7 +210,7 @@ def get_report(
 )
 def approve_report(
     report_id: int,
-    current_user: Annotated[User, Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
+    current_user: Annotated[UserModel, Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
     repository: Annotated[DiligenceReportRepositoryPort, Depends(get_report_repository)],
 ):
     try:
@@ -232,7 +232,7 @@ def approve_report(
 def request_report_revision(
     report_id: int,
     payload: RevisionCommentRequest,
-    current_user: Annotated[User, Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
+    current_user: Annotated[UserModel, Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
     repository: Annotated[DiligenceReportRepositoryPort, Depends(get_report_repository)],
 ):
     try:
@@ -255,7 +255,7 @@ def request_report_revision(
 def download_report_attachment(
     report_id: int,
     attachment_id: int,
-    current_user: Annotated[User, Depends(get_current_user)],
+    current_user: Annotated[UserModel, Depends(get_current_user)],
     repository: Annotated[DiligenceReportRepositoryPort, Depends(get_report_repository)],
     storage: Annotated[ReportAttachmentStorage, Depends(get_attachment_storage)],
 ):

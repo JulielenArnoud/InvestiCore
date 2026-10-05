@@ -1,23 +1,25 @@
-from sqlmodel import Session, select
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.core.security import hash_password, verify_password
-from app.domain.models import User
 from app.domain.roles import Role
+from app.infrastructure.database.models.user_model import UserModel
 
 
-def get_user_by_email(session: Session, email: str) -> User | None:
+def get_user_by_email(session: Session, email: str) -> UserModel | None:
     normalized_email = email.strip().lower()
 
-    return session.exec(
-        select(User).where(User.email == normalized_email)
-    ).first()
+    return session.execute(
+        select(UserModel).where(UserModel.email == normalized_email)
+    ).scalars().first()
 
 
 def authenticate_user(
     session: Session,
     email: str,
     password: str,
-) -> User | None:
+) -> UserModel | None:
     user = get_user_by_email(session, email)
 
     if not user or not verify_password(password, user.hashed_password):
@@ -31,15 +33,13 @@ def register_client(
     name: str,
     email: str,
     password: str,
-) -> User | None:
+) -> UserModel | None:
     normalized_email = email.strip().lower()
 
-    existing_user = get_user_by_email(session, normalized_email)
-
-    if existing_user:
+    if get_user_by_email(session, normalized_email):
         return None
 
-    user = User(
+    user = UserModel(
         name=name.strip(),
         email=normalized_email,
         hashed_password=hash_password(password),
@@ -47,7 +47,12 @@ def register_client(
     )
 
     session.add(user)
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError:
+        # duas requisições simultâneas com o mesmo e-mail
+        session.rollback()
+        return None
     session.refresh(user)
 
     return user

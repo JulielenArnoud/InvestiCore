@@ -7,7 +7,7 @@ import { HomePage } from "./pages/HomePage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PROTECTED_ROUTES } from "./data/routesConfig";
 import InvestigationRequestForm from "./components/InvestigationRequestForm";
-import DossieWorkspace from "./components/DossieWorkspace";
+import DossierWorkspace from "./components/DossierWorkspace";
 import AssignTaskForm from "./components/AssignTaskForm";
 import EvidenceWorkspace from "./pages/EvidenceWorkspace";
 import { ForensicExtraction } from "./pages/ForensicExtraction";
@@ -21,7 +21,7 @@ function Placeholder({ title }) {
 
 const PATH_COMPONENTS = {
   "/solicitar-investigacao": InvestigationRequestForm,
-  "/criar-dossie": DossieWorkspace,
+  "/criar-dossie": DossierWorkspace,
   "/atribuir-tarefas": AssignTaskForm,
   "/enviar-evidencias": EvidenceWorkspace,
   "/consultar-evidencias": EvidenceWorkspace,
