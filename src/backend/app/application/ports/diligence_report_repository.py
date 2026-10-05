@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from typing import Protocol
 
 from app.domain.diligence_report import DiligenceReport, ReportAttachment
@@ -21,7 +22,7 @@ class ReportExpenseContext:
     expense_id: int
     case_id: int
     description: str
-    amount: float
+    amount: Decimal
     expense_date: date
     expense_type: str
 

@@ -5,7 +5,7 @@ from datetime import date
 from decimal import Decimal
 
 from app.application.ports.billing_repository import BillingRepository
-from app.domain.expense import Expense
+from app.domain.expense import Expense, ExpenseReceipt
 
 
 @dataclass(frozen=True)
@@ -15,6 +15,7 @@ class BillingExpenseInput:
     amount: Decimal
     expense_date: date
     expense_type: str
+    receipt: ExpenseReceipt | None = None
 
 
 class RegisterExpenseUseCase:
@@ -52,5 +53,6 @@ class RegisterExpenseUseCase:
                 date=data.expense_date,
                 expense_type=expense_type,
                 case_id=data.case_id,
+                receipt=data.receipt,
             )
         )

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date
+from sqlalchemy import Column, Date, Integer, String
 from sqlalchemy.orm import relationship
 
 from app.infrastructure.database.models import Base
@@ -21,5 +21,6 @@ class CaseModel(Base):
 
     # Relacionamento 1..* com Faturas
     invoices = relationship("InvoiceModel", back_populates="case")
+    expenses = relationship("ExpenseModel", back_populates="case")
     # Relacionamento 1..* com Tarefas
     tasks = relationship("TaskModel", back_populates="case")

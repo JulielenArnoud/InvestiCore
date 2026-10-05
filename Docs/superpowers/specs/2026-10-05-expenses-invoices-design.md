@@ -75,7 +75,8 @@ Todas as rotas ficam sob `/api/v1` e exigem JWT:
   elegíveis.
 - `GET /invoices` e `GET /invoices/{invoice_id}`: lista e detalhe para o
   cliente autenticado, com status e despesas.
-- Rota autenticada para obter o comprovante de uma despesa.
+- `GET /expenses/{expense_id}/receipt`: obtém o comprovante após validar o
+  perfil Back-office e o caso associado.
 
 Somente `BACKOFFICE_ANALYST` pode listar casos para faturamento, registrar
 despesas, ver seus lançamentos e emitir faturas. Somente `CLIENT` pode
@@ -87,8 +88,8 @@ retornam não encontrado, sem revelar sua existência.
 Erros esperados incluem 401 sem sessão válida, 403 para perfil incorreto, 404
 para caso/fatura/comprovante inexistente ou fora do escopo, 409 para conflito
 de emissão concorrente e 422/400 para campos inválidos ou caso sem despesas
-pendentes. Comprovantes terão validação de tipo, tamanho e nome; seu download
-será autorizado pelo mesmo escopo do caso.
+pendentes. Comprovantes aceitam PDF, JPEG e PNG até 25 MB; nome é sanitizado e
+download é autorizado pelo mesmo escopo do caso.
 
 ## Telas e fluxo de usuário
 

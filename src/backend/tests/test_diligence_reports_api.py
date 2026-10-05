@@ -86,6 +86,7 @@ def report_api(tmp_path, monkeypatch):
     session.add(
         ExpenseModel(
             id=12,
+            case_id=9,
             description="Deslocamento",
             amount=18.5,
             date=date(2026, 9, 1),

@@ -17,7 +17,7 @@ class Invoice:  # Fatura
     def __init__(
         self,
         invoice_id: int | None,
-        total_amount: float,
+        total_amount: Decimal,
         issue_date: date,
         payment_status: PaymentStatus = PaymentStatus.PENDING,
         *,
