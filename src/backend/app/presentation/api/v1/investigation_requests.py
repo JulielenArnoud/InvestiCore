@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
-
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
 from app.application.ports.investigation_request_repository import (
     InvestigationRequestRepository,
@@ -15,8 +14,9 @@ from app.application.use_cases.create_investigation_request import (
 )
 from app.auth.dependencies import require_role
 from app.domain.roles import Role
-from app.infrastructure.repositories.in_memory_investigation_request_repository import (
-    InMemoryInvestigationRequestRepository,
+from app.infrastructure.database.session import get_db
+from app.infrastructure.repositories.sqlalchemy_investigation_request_repository import (
+    SqlAlchemyInvestigationRequestRepository,
 )
 from app.presentation.api.v1.schemas.investigation_request_schema import (
     CreateInvestigationRequestBody,
@@ -26,17 +26,10 @@ from app.presentation.api.v1.schemas.investigation_request_schema import (
 router = APIRouter(prefix="/investigation-requests", tags=["Investigation Requests"])
 
 
-@lru_cache
-def get_investigation_request_repository() -> InvestigationRequestRepository:
-    """Fornece o repositório de solicitações usado pela API.
-
-    O cache garante uma única instância por processo enquanto não
-    existe um banco de dados de verdade (ver Issue 03). Trocar para
-    uma implementação persistente exige apenas substituir o retorno
-    desta função, sem alterar o caso de uso nem a rota.
-    """
-
-    return InMemoryInvestigationRequestRepository()
+def get_investigation_request_repository(
+    session: Session = Depends(get_db),
+) -> InvestigationRequestRepository:
+    return SqlAlchemyInvestigationRequestRepository(session)
 
 
 def get_create_investigation_request_use_case(

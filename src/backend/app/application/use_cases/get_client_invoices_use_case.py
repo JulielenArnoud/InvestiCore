@@ -1,6 +1,6 @@
 from typing import List, Optional
 from app.infrastructure.database.models.invoice_model import InvoiceModel
-from app.infrastructure.database.repositories.invoice_repository import InvoiceRepository
+from app.infrastructure.repositories.sqlalchemy_invoice_repository import InvoiceRepository
 
 
 class GetClientInvoicesUseCase:

@@ -10,6 +10,9 @@ from app.infrastructure.database.models.field_activity_model import FieldActivit
 from app.infrastructure.database.models.investigated_entity_model import (
     InvestigatedEntityModel,
 )
+from app.infrastructure.database.models.investigation_request_model import (
+    InvestigationRequestModel,
+)
 from app.infrastructure.database.models.invoice_model import InvoiceModel
 from app.infrastructure.database.models.task_model import TaskModel
 from app.infrastructure.database.models.user_model import UserModel
@@ -21,6 +24,7 @@ __all__ = [
     "ExpenseModel",
     "FieldActivityModel",
     "InvestigatedEntityModel",
+    "InvestigationRequestModel",
     "InvoiceModel",
     "TaskModel",
     "UserModel",

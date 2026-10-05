@@ -1,6 +1,4 @@
-import { authFetch } from "../lib/api";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+import { API_BASE_URL, authFetch } from "../lib/api";
 
 async function readError(response) {
   const data = await response.json().catch(() => null);

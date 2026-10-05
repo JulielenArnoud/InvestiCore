@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.auth.dependencies import require_role
 from app.domain.roles import Role
 from app.infrastructure.database.session import get_db
-from app.infrastructure.database.repositories.invoice_repository import InvoiceRepository
+from app.infrastructure.repositories.sqlalchemy_invoice_repository import InvoiceRepository
 from app.application.use_cases.get_client_invoices_use_case import (
     GetClientInvoicesUseCase,
     GetInvoiceDetailUseCase,

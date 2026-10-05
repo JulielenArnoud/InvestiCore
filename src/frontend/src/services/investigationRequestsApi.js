@@ -1,9 +1,7 @@
 ﻿// Serviço responsável por conversar com o endpoint de Investigation
 // Requests da API (RF09 / UC09, ver Issue 20 no backend).
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
-
-import { authFetch } from '../lib/api'
+import { API_BASE_URL, authFetch } from '../lib/api'
 
 export class InvestigationRequestApiError extends Error {
   constructor(message, status) {

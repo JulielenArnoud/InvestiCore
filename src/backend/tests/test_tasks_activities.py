@@ -14,7 +14,7 @@ from app.infrastructure.database.session import get_db
 from app.infrastructure.database.models.case_model import CaseModel
 from app.infrastructure.database.models.task_model import TaskModel
 from app.infrastructure.database.models.field_activity_model import FieldActivityModel
-from app.infrastructure.database.repositories.task_repository import TaskRepository
+from app.infrastructure.repositories.sqlalchemy_task_repository import TaskRepository
 from app.application.use_cases.register_field_activity_use_case import (
     RegisterFieldActivityUseCase,
 )

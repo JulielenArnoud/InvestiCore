@@ -7,8 +7,10 @@ from app.auth.schemas import (
     TokenResponse,
     UserOut,
 )
+from app.auth.dependencies import get_current_user
 from app.auth.service import authenticate_user, register_client
 from app.core.security import create_access_token
+from app.infrastructure.database.models.user_model import UserModel
 from app.infrastructure.database.session import get_db
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -37,6 +39,7 @@ def register(
         )
 
     return UserOut(
+        id=user.id,
         name=user.name,
         email=user.email,
         role=user.role,
@@ -68,8 +71,19 @@ def login(
     return TokenResponse(
         access_token=token,
         user=UserOut(
+            id=user.id,
             name=user.name,
             email=user.email,
             role=user.role,
         ),
+    )
+
+
+@router.get("/me", response_model=UserOut)
+def read_current_user(user: UserModel = Depends(get_current_user)):
+    return UserOut(
+        id=user.id,
+        name=user.name,
+        email=user.email,
+        role=user.role,
     )

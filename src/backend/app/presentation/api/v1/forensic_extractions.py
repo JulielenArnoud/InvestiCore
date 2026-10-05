@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 
-from app.application.forensic_extraction import ForensicExtractionUseCase
+from app.application.use_cases.forensic_extraction import ForensicExtractionUseCase
 from app.auth.dependencies import require_role
 from app.domain.roles import Role
 from app.infrastructure.database.models.user_model import UserModel as User
-from app.infrastructure.simulated_forensic_extraction_adapter import (
+from app.infrastructure.adapters.simulated_forensic_extraction_adapter import (
     SimulatedForensicExtractionAdapter,
 )
 

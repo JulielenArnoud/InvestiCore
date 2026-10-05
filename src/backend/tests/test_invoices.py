@@ -8,7 +8,7 @@ from app.infrastructure.database.base import Base
 from app.infrastructure.database.models.case_model import CaseModel
 from app.infrastructure.database.models.invoice_model import InvoiceModel
 from app.infrastructure.database.models.expense_model import ExpenseModel
-from app.infrastructure.database.repositories.invoice_repository import InvoiceRepository
+from app.infrastructure.repositories.sqlalchemy_invoice_repository import InvoiceRepository
 from app.application.use_cases.get_client_invoices_use_case import (
     GetClientInvoicesUseCase,
     GetInvoiceDetailUseCase,

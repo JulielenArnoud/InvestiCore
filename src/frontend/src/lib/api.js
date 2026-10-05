@@ -1,4 +1,4 @@
-const API_BASE_URL =
+export const API_BASE_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 function getErrorMessage(data) {
@@ -158,7 +158,7 @@ async function extractionRequest(path, token, options = {}) {
 }
 
 export function startForensicExtraction(caseId, deviceId, token) {
-  return extractionRequest("/forensic-extractions", token, {
+  return extractionRequest("/api/v1/forensic-extractions", token, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -172,7 +172,7 @@ export function startForensicExtraction(caseId, deviceId, token) {
 
 export function getForensicExtraction(extractionId, token) {
   return extractionRequest(
-    `/forensic-extractions/${extractionId}`,
+    `/api/v1/forensic-extractions/${extractionId}`,
     token,
   );
 }

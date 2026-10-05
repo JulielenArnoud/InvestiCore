@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.security import decode_access_token
 from app.domain.roles import Role
 from app.infrastructure.database.models.user_model import UserModel
-from app.infrastructure.database.repositories.access_denied_log_repository import (
+from app.infrastructure.repositories.sqlalchemy_access_denied_log_repository import (
     AccessDeniedLogRepository,
 )
 from app.infrastructure.database.session import get_db

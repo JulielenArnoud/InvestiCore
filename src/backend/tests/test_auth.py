@@ -11,7 +11,7 @@ from app.infrastructure.database.models import AccessDeniedLogModel, UserModel
 from app.infrastructure.database.session import get_db
 from app.main import app
 
-PASSWORD = "123456"
+PASSWORD = "senha-segura-123"
 
 USERS = {
     Role.CLIENT: "cliente@investicore.dev",
@@ -23,8 +23,9 @@ USERS = {
 
 # rota -> único perfil autorizado
 PROTECTED_ROUTES = {
-    "/atribuir-tarefas": Role.HEAD_OF_INVESTIGATION,
-    "/investigator/tasks": Role.INVESTIGATOR,
+    "/api/v1/task-assignments": Role.HEAD_OF_INVESTIGATION,
+    "/api/v1/investigated-entities": Role.BACKOFFICE_ANALYST,
+    "/api/v1/investigation-requests": Role.BACKOFFICE_ANALYST,
 }
 
 
@@ -115,6 +116,30 @@ def test_register_duplicate_email_returns_409(client: TestClient, users):
     assert response.status_code == 409
 
 
+def test_register_rejects_password_shorter_than_eight_characters(client: TestClient, db: Session):
+    response = client.post(
+        "/auth/register",
+        json={"name": "Maria Silva", "email": "maria@exemplo.com", "password": "1234567"},
+    )
+    assert response.status_code == 422
+    assert db.execute(select(UserModel)).scalars().all() == []
+
+
+def test_login_response_includes_user_id(client: TestClient, users):
+    response = client.post(
+        "/auth/login",
+        json={"email": USERS[Role.INVESTIGATOR], "password": PASSWORD},
+    )
+    assert isinstance(response.json()["user"]["id"], int)
+
+
+def test_me_returns_the_authenticated_user(client: TestClient, users):
+    response = client.get("/auth/me", headers=_auth(_token(client, Role.CLIENT)))
+    assert response.status_code == 200
+    assert response.json()["email"] == USERS[Role.CLIENT]
+    assert client.get("/auth/me").status_code == 401
+
+
 def test_no_token_is_blocked(client: TestClient):
     for path in PROTECTED_ROUTES:
         assert client.get(path).status_code == 401
@@ -130,7 +155,7 @@ def test_only_the_authorized_role_passes(client: TestClient, users, path, allowe
 
 def test_denied_access_is_logged(client: TestClient, users, db: Session):
     token = _token(client, Role.INVESTIGATOR)
-    response = client.get("/atribuir-tarefas", headers=_auth(token))
+    response = client.get("/api/v1/task-assignments", headers=_auth(token))
     assert response.status_code == 403
 
     entries = db.execute(select(AccessDeniedLogModel)).scalars().all()
@@ -139,19 +164,19 @@ def test_denied_access_is_logged(client: TestClient, users, db: Session):
     assert entry.user_email == USERS[Role.INVESTIGATOR]
     assert entry.user_role == "Investigator"
     assert entry.method == "GET"
-    assert entry.path == "/atribuir-tarefas"
+    assert entry.path == "/api/v1/task-assignments"
     assert entry.required_roles == "Head of Investigation"
 
 
 def test_allowed_access_is_not_logged(client: TestClient, users, db: Session):
     token = _token(client, Role.HEAD_OF_INVESTIGATION)
-    assert client.get("/atribuir-tarefas", headers=_auth(token)).status_code == 200
+    assert client.get("/api/v1/task-assignments", headers=_auth(token)).status_code == 200
     assert db.execute(select(AccessDeniedLogModel)).scalars().all() == []
 
 
 def test_access_denied_log_is_immutable(client: TestClient, users, db: Session):
     token = _token(client, Role.CLIENT)
-    client.get("/atribuir-tarefas", headers=_auth(token))
+    client.get("/api/v1/task-assignments", headers=_auth(token))
     entry = db.execute(select(AccessDeniedLogModel)).scalars().one()
 
     entry.path = "/outra-rota"

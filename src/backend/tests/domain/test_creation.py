@@ -43,11 +43,11 @@ class TestClassCreation(unittest.TestCase):
             user_id=101,
             name="Agente Smith",
             email="smith@investigacao.com",
-            password="senha_segura123",
             access_level="Administrador",
         )
         self.assertEqual(user.name, "Agente Smith")
         self.assertEqual(user.access_level, "Administrador")
+        self.assertFalse(hasattr(user, "password"))
 
     def test_create_case(self):
         case = Case(
@@ -127,30 +127,18 @@ class TestClassCreation(unittest.TestCase):
             client_id=50,
             name="Carlos Silva",
             email="carlos.silva@email.com",
-            phone=11988887777,
-            address="Rua das Palmeiras, 45",
         )
         self.assertEqual(client.client_id, 50)
         self.assertEqual(client.name, "Carlos Silva")
         self.assertEqual(client.email, "carlos.silva@email.com")
-        self.assertEqual(client.phone, 11988887777)
-        self.assertEqual(client.address, "Rua das Palmeiras, 45")
-
-    def test_create_client_without_optional_contact_data(self):
-        client = Client(
-            client_id=51,
-            name="Ana Souza",
-            email="ana.souza@email.com",
-        )
-        self.assertIsNone(client.phone)
-        self.assertIsNone(client.address)
+        self.assertFalse(hasattr(client, "phone"))
+        self.assertFalse(hasattr(client, "address"))
 
     def test_create_back_office_analyst(self):
         analyst = BackOfficeAnalyst(
             user_id=201,
             name="Mariana Costa",
             email="mariana.costa@investigacao.com",
-            password="senha_forte",
             access_level="Analista",
             sector="Financeiro",
             responsibility_level="Alto",
@@ -166,7 +154,6 @@ class TestClassCreation(unittest.TestCase):
             user_id=301,
             name="Roberto Almeida",
             email="roberto.almeida@investigacao.com",
-            password="senha_maxima",
             access_level="Chefe",
             department="Departamento de Fraudes",
             secrecy_level="Ultra Secreto",
@@ -181,7 +168,6 @@ class TestClassCreation(unittest.TestCase):
             user_id=401,
             name="Fernanda Lima",
             email="fernanda.lima@investigacao.com",
-            password="senha_segura",
             access_level="Investigador",
             registration_id=98765,
             area_of_expertise="Crimes Cibernéticos",
@@ -199,7 +185,6 @@ class TestClassCreation(unittest.TestCase):
             user_id=501,
             name="Dr. Paulo Mendes",
             email="paulo.mendes@investigacao.com",
-            password="senha_pericial",
             access_level="Perito",
             specialty="Balística",
             professional_license="CRM-12345",

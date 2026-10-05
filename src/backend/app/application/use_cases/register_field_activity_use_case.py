@@ -1,5 +1,5 @@
 from app.infrastructure.database.models.field_activity_model import FieldActivityModel
-from app.infrastructure.database.repositories.task_repository import TaskRepository
+from app.infrastructure.repositories.sqlalchemy_task_repository import TaskRepository
 from app.domain.field_activity import FieldActivity
 from app.application.dtos.task_dto import RegisterFieldActivityDTO
 

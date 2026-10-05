@@ -59,7 +59,7 @@ src/frontend/
 
 ## Serviços de API
 
-Cada arquivo em `src/services` concentra as chamadas HTTP de um recurso específico: `dossiesApi.js`, `evidencesApi.js`, `investigatedEntitiesApi.js`, `investigationRequestsApi.js` e `tasksApi.js`. A URL base da API é configurada para apontar para o backend em `http://localhost:8000` durante o desenvolvimento.
+Cada arquivo em `src/services` concentra as chamadas HTTP de um recurso específico: `dossiersApi.js`, `evidencesApi.js`, `investigatedEntitiesApi.js`, `investigationRequestsApi.js` e `tasksApi.js`. A URL base da API vem da variável `VITE_API_URL` (veja `.env.example`) e, se ela não existir, aponta para `http://localhost:8000`. Todos os serviços usam a constante `API_BASE_URL` de `src/lib/api.js`.
 
 ## Como executar
 
