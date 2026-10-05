@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
-from sqlmodel.pool import StaticPool
+from sqlalchemy.pool import StaticPool
 
 from app.core.config import settings
 from app.core.security import hash_password
