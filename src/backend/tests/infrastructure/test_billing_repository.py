@@ -202,6 +202,27 @@ def test_issue_invoice_rolls_back_when_association_fails(billing_db):
     assert repository.get_unbilled_expenses(1)[0].invoice_id is None
 
 
+def test_repeated_invoice_issue_cannot_associate_expense_twice(billing_db):
+    repository = SqlAlchemyBillingRepository(billing_db)
+    expense = ExpenseModel(
+        case_id=1,
+        description="Despesa única",
+        amount=Decimal("9.99"),
+        date=date(2026, 10, 3),
+        expense_type="OUTROS",
+    )
+    billing_db.add(expense)
+    billing_db.commit()
+
+    first_invoice = repository.issue_invoice(1, date(2026, 10, 5))
+    with pytest.raises(ValueError, match="despesas pendentes"):
+        repository.issue_invoice(1, date(2026, 10, 6))
+
+    billing_db.refresh(expense)
+    assert expense.invoice_id == first_invoice.invoice_id
+    assert billing_db.query(InvoiceModel).filter_by(case_id=1).count() == 1
+
+
 def test_report_repository_reads_expense_case_without_invoice_join(billing_db):
     expense = ExpenseModel(
         case_id=1,

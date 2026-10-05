@@ -35,6 +35,14 @@ def test_receipts_use_distinct_generated_keys(storage):
     assert storage.read(second.storage_key) == second_content
 
 
+def test_receipt_filename_is_safe_for_download_headers(storage):
+    receipt = storage.save('..\\receipt"\r\n.pdf', "application/pdf", b"%PDF-safe")
+
+    assert "\r" not in receipt.filename
+    assert "\n" not in receipt.filename
+    assert '"' not in receipt.filename
+
+
 def test_receipt_rejects_tampered_ciphertext(storage):
     receipt = storage.save("receipt.pdf", "application/pdf", b"%PDF-original")
     blob_path = storage.base_directory / receipt.storage_key

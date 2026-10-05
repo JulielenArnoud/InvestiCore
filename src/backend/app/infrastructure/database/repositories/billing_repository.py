@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import func, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, joinedload
 
 from app.application.ports.billing_repository import BillingCase, BillingRepository
@@ -133,6 +134,11 @@ class SqlAlchemyBillingRepository(BillingRepository):
                 .all()
             )
             return self._to_invoice(invoice_model, expense_models)
+        except OperationalError as error:
+            self.db.rollback()
+            raise RuntimeError(
+                "A emissão concorrente da fatura entrou em conflito. Tente novamente."
+            ) from error
         except Exception:
             self.db.rollback()
             raise

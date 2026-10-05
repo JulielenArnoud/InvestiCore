@@ -12,6 +12,8 @@ from app.core.http_security import configure_http_security
 from app.example_protected_router import router as example_router
 from app.forensic_extraction_router import router as forensic_extraction_router
 from app.infrastructure.database.session import create_tables
+from app.investigator_router import router as investigator_router
+from app.presentation.api.v1.billing import router as billing_router
 from app.presentation.api.v1.dossiers import router as dossiers_router
 from app.presentation.api.v1.evidences import router as evidences_router
 from app.presentation.api.v1.investigated_entities import (
@@ -20,10 +22,8 @@ from app.presentation.api.v1.investigated_entities import (
 from app.presentation.api.v1.investigation_requests import (
     router as investigation_requests_router,
 )
-from app.presentation.api.v1.task_assignments import router as task_assignments_router
-from app.investigator_router import router as investigator_router
-from app.presentation.api.v1.invoices import router as invoices_router
 from app.presentation.api.v1.reports import router as diligence_reports_router
+from app.presentation.api.v1.task_assignments import router as task_assignments_router
 from app.presentation.api.v1.tasks import router as api_v1_tasks_router
 
 
@@ -58,7 +58,7 @@ configure_http_security(app, settings.ENFORCE_HTTPS)
 
 app.include_router(auth_router)
 app.include_router(example_router)
-app.include_router(invoices_router, prefix="/api/v1")
+app.include_router(billing_router, prefix="/api/v1")
 app.include_router(diligence_reports_router, prefix="/api/v1")
 app.include_router(api_v1_tasks_router, prefix="/api/v1")
 app.include_router(investigation_requests_router, prefix="/api/v1")

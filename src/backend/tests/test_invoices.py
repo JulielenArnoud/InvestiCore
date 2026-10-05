@@ -1,19 +1,22 @@
 from datetime import date
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.infrastructure.database.base import Base
-from app.infrastructure.database.models.case_model import CaseModel
-from app.infrastructure.database.models.invoice_model import InvoiceModel
-from app.infrastructure.database.models.expense_model import ExpenseModel
-from app.infrastructure.database.repositories.invoice_repository import InvoiceRepository
 from app.application.use_cases.get_client_invoices_use_case import (
     GetClientInvoicesUseCase,
     GetInvoiceDetailUseCase,
 )
 from app.domain.invoice import PaymentStatus
+from app.infrastructure.database.base import Base
+from app.infrastructure.database.models.case_model import CaseModel
+from app.infrastructure.database.models.expense_model import ExpenseModel
+from app.infrastructure.database.models.invoice_model import InvoiceModel
+from app.infrastructure.database.repositories.billing_repository import (
+    SqlAlchemyBillingRepository,
+)
 
 
 @pytest.fixture
@@ -87,6 +90,7 @@ def db_session():
     # Despesas associadas à fatura 101
     exp1 = ExpenseModel(
         id=1,
+        case_id=1,
         description="Deslocamento em campo",
         amount=500.0,
         date=date(2026, 2, 12),
@@ -95,6 +99,7 @@ def db_session():
     )
     exp2 = ExpenseModel(
         id=2,
+        case_id=1,
         description="Taxa de certidão",
         amount=1000.0,
         date=date(2026, 2, 14),
@@ -115,13 +120,13 @@ def test_get_client_invoices_main_scenario(db_session):
     Cliente 1 deve listar todas as suas faturas (3 faturas dos seus casos)
     e não deve ver faturas do Cliente 2.
     """
-    repo = InvoiceRepository(db_session)
+    repo = SqlAlchemyBillingRepository(db_session)
     use_case = GetClientInvoicesUseCase(repo)
 
     invoices = use_case.execute(client_id=1)
 
     assert len(invoices) == 3
-    invoice_ids = [inv.id for inv in invoices]
+    invoice_ids = [inv.invoice_id for inv in invoices]
     assert 101 in invoice_ids
     assert 102 in invoice_ids
     assert 103 in invoice_ids
@@ -133,7 +138,7 @@ def test_get_client_invoices_with_filter(db_session):
     UC14 - Cenário Alternativo:
     Filtrar faturas por status (ex: PAID).
     """
-    repo = InvoiceRepository(db_session)
+    repo = SqlAlchemyBillingRepository(db_session)
     use_case = GetClientInvoicesUseCase(repo)
 
     paid_invoices = use_case.execute(client_id=1, status_filter=PaymentStatus.PAID.value)
@@ -148,14 +153,14 @@ def test_get_invoice_detail_with_expenses(db_session):
     UC14 - Passo 5:
     Exibe os detalhes da fatura com as despesas associadas.
     """
-    repo = InvoiceRepository(db_session)
+    repo = SqlAlchemyBillingRepository(db_session)
     use_case = GetInvoiceDetailUseCase(repo)
 
     invoice = use_case.execute(invoice_id=101, client_id=1)
 
     assert invoice is not None
-    assert invoice.id == 101
-    assert invoice.total_value == 1500.0
+    assert invoice.invoice_id == 101
+    assert invoice.total_amount == 1500.0
     assert len(invoice.expenses) == 2
     assert invoice.expenses[0].description == "Deslocamento em campo"
 
@@ -166,7 +171,7 @@ def test_get_invoice_detail_unauthorized_access(db_session):
     Cliente 1 tenta acessar a fatura 201 (que pertence ao Cliente 2).
     O sistema deve bloquear e retornar None.
     """
-    repo = InvoiceRepository(db_session)
+    repo = SqlAlchemyBillingRepository(db_session)
     use_case = GetInvoiceDetailUseCase(repo)
 
     invoice = use_case.execute(invoice_id=201, client_id=1)
@@ -179,8 +184,9 @@ def test_api_list_invoices_endpoints(db_session):
     Testa a rota HTTP GET /api/v1/invoices e /api/v1/invoices/{invoice_id}
     """
     from fastapi.testclient import TestClient
-    from app.main import app
+
     from app.infrastructure.database.session import get_db
+    from app.main import app
 
     # Sobrescreve a dependência do banco para usar a sessão do teste
     def override_get_db():
@@ -192,27 +198,35 @@ def test_api_list_invoices_endpoints(db_session):
     app.dependency_overrides[get_db] = override_get_db
     client = TestClient(app)
 
-    # 1. Listar faturas do cliente 1
-    response = client.get("/api/v1/invoices/?client_id=1")
+    from app.core.security import create_access_token
+    from app.domain.roles import Role
+    from app.infrastructure.database.models.user_model import UserModel
+
+    db_session.add(UserModel(id=1, name="Cliente 1", email="client1@test.local", hashed_password="x", role=Role.CLIENT))
+    db_session.commit()
+    headers = {"Authorization": f"Bearer {create_access_token('client1@test.local', Role.CLIENT.value)}"}
+
+    # 1. Listar faturas do usuário autenticado; client_id enviado pelo browser é ignorado.
+    response = client.get("/api/v1/invoices/?client_id=2", headers=headers)
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 3
 
     # 2. Filtrar faturas pelo status PAID
-    response = client.get("/api/v1/invoices/?client_id=1&payment_status=PAID")
+    response = client.get("/api/v1/invoices/?payment_status=PAID", headers=headers)
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 2
 
     # 3. Detalhe da fatura 101 com despesas
-    response = client.get("/api/v1/invoices/101?client_id=1")
+    response = client.get("/api/v1/invoices/101?client_id=2", headers=headers)
     assert response.status_code == 200
     data = response.json()
     assert data["id"] == 101
     assert len(data["expenses"]) == 2
 
     # 4. Tentativa de acessar fatura de outro cliente -> 404
-    response = client.get("/api/v1/invoices/201?client_id=1")
+    response = client.get("/api/v1/invoices/201?client_id=2", headers=headers)
     assert response.status_code == 404
 
     app.dependency_overrides.clear()
