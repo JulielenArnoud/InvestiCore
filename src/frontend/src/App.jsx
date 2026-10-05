@@ -13,6 +13,9 @@ import EvidenceWorkspace from "./pages/EvidenceWorkspace";
 import { ForensicExtraction } from "./pages/ForensicExtraction";
 import { InvestigatorTasks } from "./pages/InvestigatorTasks";
 import { ReportsApproval } from "./pages/ReportsApproval";
+import { ExpenseRegistration } from "./pages/ExpenseRegistration";
+import { InvoiceGeneration } from "./pages/InvoiceGeneration";
+import { ClientInvoices } from "./pages/ClientInvoices";
 import "./App.css";
 
 function Placeholder({ title }) {
@@ -28,6 +31,9 @@ const PATH_COMPONENTS = {
   "/extracao-forense": ForensicExtraction,
   "/visualizar-tarefas": InvestigatorTasks,
   "/aprovar-relatorios": ReportsApproval,
+  "/registrar-despesas": ExpenseRegistration,
+  "/gerar-faturas": InvoiceGeneration,
+  "/consultar-faturas": ClientInvoices,
 };
 
 const ROUTES_BY_PATH = Object.values(
