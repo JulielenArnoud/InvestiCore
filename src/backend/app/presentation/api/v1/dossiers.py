@@ -1,4 +1,4 @@
-﻿"""Rotas HTTP de Dossiê (RF03 / RF22 · UC03 / UC22)."""
+﻿"""HTTP routes for Dossier (RF03 / RF22 · UC03 / UC22)."""
 
 from __future__ import annotations
 
@@ -42,10 +42,10 @@ _STAFF_ROLES = (
 
 @lru_cache
 def get_dossier_repository() -> DossierRepository:
-    """Fornece o repositório de dossiês usado pela API.
+    """Provides the dossier repository used by the API.
 
-    Mesmo padrão dos outros repositórios em memória, uma única
-    instância por processo até existir um banco de dados de verdade.
+    Same pattern as the other in-memory repositories, a single
+    instance per process until a real database exists.
     """
 
     return InMemoryDossierRepository()

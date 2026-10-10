@@ -16,6 +16,7 @@ from app.infrastructure.database.models.investigation_request_model import (
 
 
 def _as_utc(value: datetime) -> datetime:
+    # O SQLite não guarda fuso horário: datas lidas sem tzinfo são tratadas como UTC.
     return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
 
 

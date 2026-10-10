@@ -1,4 +1,4 @@
-﻿"""Rotas HTTP de Entidade Investigada (RF22 / UC22)."""
+﻿"""HTTP routes for Investigated Entity (RF22 / UC22)."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ router = APIRouter(
 
 @lru_cache
 def get_investigated_entity_repository() -> InvestigatedEntityRepository:
-    """Fornece o repositório de entidades em memória para a API."""
+    """Provides the in-memory entity repository for the API."""
 
     return InMemoryInvestigatedEntityRepository()
 

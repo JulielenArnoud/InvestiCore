@@ -1,7 +1,7 @@
-﻿"""Implementação em memória do repositório de Investigation Request.
+﻿"""In-memory implementation of the Investigation Request repository.
 
-Serve tanto para os testes quanto para rodar o backend antes de
-existir um banco de dados de verdade.
+It serves both for the tests and for running the backend before
+a real database exists.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from app.domain.investigation_request import InvestigationRequest
 
 
 class InMemoryInvestigationRequestRepository:
-    """Guarda as solicitações num dicionário em memória do processo."""
+    """Stores the requests in an in-memory dictionary of the process."""
 
     def __init__(self) -> None:
         self._requests: dict[UUID, InvestigationRequest] = {}

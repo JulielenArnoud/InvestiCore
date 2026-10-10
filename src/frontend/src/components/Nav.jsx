@@ -9,6 +9,8 @@ function NavIcon({ path, label }) {
     focusable: false,
   };
 
+  // Remove acentos para que rótulos como "Relatórios" casem com "relatorio".
+  // A ordem dos ifs importa: caminhos específicos vêm antes das buscas por palavra.
   const normalized = `${path} ${label ?? ""}`
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")

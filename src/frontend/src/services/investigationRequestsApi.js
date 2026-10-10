@@ -19,6 +19,7 @@ export async function createInvestigationRequest({ caseDescription, clientName, 
   let response
 
   try {
+    // Rota pública no backend: usa fetch direto, sem token.
     response = await fetch(`${API_BASE_URL}/api/v1/investigation-requests`, {
       method: 'POST',
       headers: {

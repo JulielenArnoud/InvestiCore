@@ -1,4 +1,4 @@
-"""Testes do caso de uso Assign Task (RF01 / UC01)."""
+"""Tests for the Assign Task use case (RF01 / UC01)."""
 
 from datetime import date, timedelta
 from uuid import uuid4

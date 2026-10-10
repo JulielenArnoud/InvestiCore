@@ -25,7 +25,7 @@ router = APIRouter(prefix="/tasks", tags=["Tasks"])
 
 def get_task_repo(db: Annotated[Session, Depends(get_db)]) -> TaskRepository:
     """
-    Injeção de dependência do repositório de tarefas.
+    Dependency injection for the task repository.
     """
     return TaskRepository(db)
 
@@ -34,7 +34,7 @@ def get_register_activity_use_case(
     repo: Annotated[TaskRepository, Depends(get_task_repo)],
 ) -> RegisterFieldActivityUseCase:
     """
-    Injeção de dependência do caso de uso de registro de atividades de campo.
+    Dependency injection for the field activity registration use case.
     """
     return RegisterFieldActivityUseCase(repo)
 
@@ -43,7 +43,7 @@ def get_create_task_use_case(
     repo: Annotated[TaskRepository, Depends(get_task_repo)],
 ) -> CreateTaskUseCase:
     """
-    Injeção de dependência do caso de uso de criação de tarefas.
+    Dependency injection for the task creation use case.
     """
     return CreateTaskUseCase(repo)
 
@@ -52,7 +52,7 @@ def get_list_tasks_use_case(
     repo: Annotated[TaskRepository, Depends(get_task_repo)],
 ) -> ListInvestigatorTasksUseCase:
     """
-    Injeção de dependência do caso de uso de listagem de tarefas do investigador.
+    Dependency injection for the investigator task listing use case.
     """
     return ListInvestigatorTasksUseCase(repo)
 
@@ -111,6 +111,8 @@ def register_activity(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
     except ValueError as e:
         detail_msg = str(e)
+        # O status HTTP é escolhido pelo texto da mensagem do caso de uso; alterar
+        # essas mensagens muda a resposta da API.
         if "não encontrada" in detail_msg.lower():
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail_msg)
         if "conflito de horário" in detail_msg.lower():

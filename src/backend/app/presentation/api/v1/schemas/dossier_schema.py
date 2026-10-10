@@ -1,4 +1,4 @@
-﻿"""Schemas Pydantic usados pelas rotas de dossiê."""
+﻿"""Pydantic schemas used by the dossier routes."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from app.domain.dossier import Dossier
 
 
 class CreateDossierBody(BaseModel):
-    """Corpo esperado no POST /dossiers."""
+    """Body expected in POST /dossiers."""
 
     investigation_request_id: UUID = Field(
         description="ID da solicitação de investigação que deu origem ao dossiê."
@@ -23,7 +23,7 @@ class CreateDossierBody(BaseModel):
 
 
 class LinkEntityBody(BaseModel):
-    """Corpo esperado no POST /dossiers/{dossier_id}/entities."""
+    """Body expected in POST /dossiers/{dossier_id}/entities."""
 
     entity_id: int = Field(
         description="ID inteiro da entidade investigada já cadastrada."
@@ -31,7 +31,7 @@ class LinkEntityBody(BaseModel):
 
 
 class DossierResponse(BaseModel):
-    """Formato de resposta com os dados do dossiê."""
+    """Response format with the dossier data."""
 
     id: UUID
     investigation_request_id: UUID

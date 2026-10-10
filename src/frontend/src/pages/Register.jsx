@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { registerRequest } from "../lib/api";
 import "./Register.css";
 
+// Espelha a validação de nome do backend (RegisterRequest.validate_name,
+// em src/backend/app/auth/schemas.py).
 const NAME_PATTERN = /^[\p{L}\s'-]+$/u;
 const MIN_PASSWORD_LENGTH = 8;
 

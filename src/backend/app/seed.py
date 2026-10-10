@@ -1,7 +1,7 @@
 """
-Script de desenvolvimento: cria os 5 usuários de teste (um por perfil).
+Development script: creates the 5 test users (one per role).
 
-Uso (a partir de src/backend):
+Usage (from src/backend):
     uv run python -m app.seed
 """
 
@@ -19,6 +19,8 @@ TEST_USERS = [
     ("D Investigador", "investigador@investicore.dev", Role.INVESTIGATOR),
     ("E Perito", "perito@investicore.dev", Role.FORENSIC_EXPERT),
 ]
+# Senha só para desenvolvimento: é gravada direto no banco, sem passar pela
+# validação de tamanho mínimo (8) da rota de cadastro.
 TEST_PASSWORD = "123456"
 
 

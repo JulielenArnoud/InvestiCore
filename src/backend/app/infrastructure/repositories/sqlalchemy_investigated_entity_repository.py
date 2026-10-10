@@ -17,7 +17,7 @@ from app.infrastructure.database.models.investigated_entity_model import (
 
 
 class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
-    """Adaptador SQLAlchemy para persistir entidades investigadas."""
+    """SQLAlchemy adapter for persisting investigated entities."""
 
     def __init__(self, session: Session) -> None:
         self._session = session
@@ -26,6 +26,8 @@ class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
         self,
         document: str,
     ) -> Optional[InvestigatedEntityModel]:
+        # O documento é cifrado de forma não determinística (EncryptedText), então a
+        # busca usa o índice cego (HMAC) do documento normalizado.
         key = blind_index(normalize_document(document))
         return self._session.scalars(
             select(InvestigatedEntityModel).where(
@@ -60,6 +62,9 @@ class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
             address=entity.address,
         )
 
+        # Savepoint: se outra transação gravar o mesmo documento entre a checagem
+        # acima e o flush, o IntegrityError desfaz só este trecho e é convertido em
+        # DuplicateEntityError, sem invalidar a transação de quem chamou.
         try:
             with self._session.begin_nested():
                 self._session.add(model)
@@ -94,6 +99,7 @@ class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
 
     def update(self, entity: InvestigatedEntity) -> InvestigatedEntity:
         if entity.id is None:
+            # -1 indica uma entidade ainda sem ID (nunca persistida).
             raise EntityNotFoundError(-1)
 
         if not entity.document:

@@ -1,4 +1,4 @@
-﻿"""Rota HTTP: POST /investigation-requests (RF09 / UC09)."""
+﻿"""HTTP route: POST /investigation-requests (RF09 / UC09)."""
 
 from __future__ import annotations
 
@@ -37,11 +37,12 @@ def get_create_investigation_request_use_case(
         get_investigation_request_repository
     ),
 ) -> CreateInvestigationRequestUseCase:
-    """Monta o caso de uso de criação injetando o repositório."""
+    """Builds the creation use case by injecting the repository."""
 
     return CreateInvestigationRequestUseCase(repository)
 
 
+# Rota pública (sem require_role): qualquer pessoa pode enviar uma solicitação.
 @router.post(
     "",
     response_model=InvestigationRequestResponse,

@@ -1,4 +1,4 @@
-﻿"""Caso de uso: Create Investigation Request (RF09 / UC09)."""
+﻿"""Use case: Create Investigation Request (RF09 / UC09)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from app.domain.investigation_request import InvestigationRequest
 
 @dataclass
 class CreateInvestigationRequestInput:
-    """Dados que chegam do cliente para abrir uma solicitação."""
+    """Data coming from the client to open a request."""
 
     case_description: str
     client_name: str | None = None
@@ -20,11 +20,11 @@ class CreateInvestigationRequestInput:
 
 
 class CreateInvestigationRequestUseCase:
-    """Registra uma nova solicitação de investigação.
+    """Registers a new investigation request.
 
-    Corresponde ao cenário principal do UC09. o sistema valida os
-    dados e registra a solicitação, deixando-a disponível para o
-    Back-Office Analyst analisar depois.
+    Corresponds to the main scenario of UC09. The system validates the
+    data and registers the request, making it available for the
+    Back-Office Analyst to review later.
     """
 
     def __init__(self, repository: InvestigationRequestRepository) -> None:

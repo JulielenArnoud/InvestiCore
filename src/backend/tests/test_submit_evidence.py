@@ -1,4 +1,4 @@
-"""Testes do caso de uso Submit Evidence (RF18 / UC16)."""
+"""Tests for the Submit Evidence use case (RF18 / UC16)."""
 
 from uuid import uuid4
 

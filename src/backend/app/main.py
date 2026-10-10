@@ -1,4 +1,4 @@
-"""Ponto de entrada da API do InvestiCore."""
+"""Entry point of the InvestiCore API."""
 
 from contextlib import asynccontextmanager
 
@@ -43,6 +43,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
+    # Origens do servidor de desenvolvimento do Vite (portas 5173 e 5174).
     allow_origins=[
         "http://localhost:5173",
         "http://localhost:5174",

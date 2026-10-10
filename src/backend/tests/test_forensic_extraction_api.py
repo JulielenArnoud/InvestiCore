@@ -6,6 +6,8 @@ from app.presentation.api.v1.forensic_extractions import (
 
 
 def test_start_endpoint_returns_an_extraction_that_can_be_tracked():
+    # Chama as funções da rota diretamente, sem passar pelo FastAPI; por isso
+    # user=None não aciona a checagem de perfil.
     started = start_extraction(
         ForensicExtractionRequest(case_id=42, device_id="DEVICE-001"),
         user=None,

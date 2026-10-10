@@ -54,6 +54,8 @@ function AssignTaskForm() {
         dueDate: form.dueDate,
         priority: form.priority,
         investigatorId: investigatorId ? Number(investigatorId) : null,
+        // Converte o perfil do usuário ('Head of Investigation') para o formato
+        // esperado pela checagem provisória do backend ('head_of_investigation').
         requestedByRole: (user?.role ?? '').trim().toLowerCase().replace(/\s+/g, '_'),
       })
 

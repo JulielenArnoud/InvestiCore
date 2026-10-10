@@ -1,4 +1,4 @@
-"""RNF-SEG-03: nenhuma senha ou dado pessoal em texto plano no banco."""
+"""RNF-SEG-03: no password or personal data in plain text in the database."""
 
 import pytest
 from fastapi.testclient import TestClient

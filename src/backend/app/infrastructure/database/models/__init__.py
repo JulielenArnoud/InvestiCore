@@ -1,4 +1,4 @@
-"""Importar este pacote registra todos os modelos na Base do SQLAlchemy."""
+"""Importing this package registers all models in the SQLAlchemy Base."""
 
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.models.access_denied_log_model import (

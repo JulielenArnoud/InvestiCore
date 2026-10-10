@@ -31,6 +31,8 @@ export function InvestigatorTasks() {
       .finally(() => setLoading(false));
   }, [token, userId]);
 
+  // Sem user.id na sessão salva não há como buscar as tarefas; o usuário
+  // precisa sair e entrar de novo para renovar a sessão.
   const error = userId === undefined ? SESSION_ERROR : loadError;
 
   const visible = useMemo(

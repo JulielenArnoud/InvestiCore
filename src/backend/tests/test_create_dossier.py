@@ -1,4 +1,4 @@
-﻿"""Testes do caso de uso Create Dossier (RF03 / UC03)."""
+﻿"""Tests for the Create Dossier use case (RF03 / UC03)."""
 
 from uuid import uuid4
 
@@ -79,6 +79,8 @@ def test_error_scenario_unknown_investigation_request_raises_exception(use_case)
 def test_error_scenario_request_without_consent_does_not_create_dossier(
     use_case, dossier_repository, existing_investigation_request
 ):
+    # Contorna o frozen para simular um registro sem consentimento, que a
+    # entidade não permite criar diretamente.
     object.__setattr__(existing_investigation_request, "consent_given", False)
     input_data = CreateDossierInput(
         investigation_request_id=existing_investigation_request.id,

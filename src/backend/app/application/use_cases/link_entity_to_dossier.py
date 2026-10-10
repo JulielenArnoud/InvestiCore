@@ -1,4 +1,4 @@
-﻿"""Caso de uso: vincular Entidade Investigada a Dossiê (RF22 / UC22)."""
+﻿"""Use case: link an Investigated Entity to a Dossier (RF22 / UC22)."""
 
 from __future__ import annotations
 
@@ -14,14 +14,14 @@ from app.domain.dossier import Dossier
 
 @dataclass
 class LinkEntityToDossierInput:
-    """Dados necessários para vincular uma entidade a um dossiê."""
+    """Data required to link an entity to a dossier."""
 
     dossier_id: UUID
     entity_id: int
 
 
 class LinkEntityToDossierUseCase:
-    """Vincula uma entidade investigada já cadastrada a um dossiê."""
+    """Links an already registered investigated entity to a dossier."""
 
     def __init__(
         self,

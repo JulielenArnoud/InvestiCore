@@ -8,7 +8,7 @@ from app.infrastructure.database.models.user_model import UserModel
 
 
 class AccessDeniedLogRepository:
-    """Só expõe append e leituras. Não existe update nem delete de propósito."""
+    """Only exposes append and reads. There is no update or delete on purpose."""
 
     def __init__(self, db: Session) -> None:
         self._db = db
@@ -31,6 +31,8 @@ class AccessDeniedLogRepository:
                 required_roles=", ".join(required_roles),
             )
         )
+        # Commit imediato: o registro precisa ficar gravado mesmo com a requisição
+        # terminando em 403 logo em seguida.
         self._db.commit()
 
     def list_all(self) -> list[AccessDeniedLogModel]:

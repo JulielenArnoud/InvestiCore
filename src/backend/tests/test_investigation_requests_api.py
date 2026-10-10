@@ -1,4 +1,4 @@
-"""Testes de integração da API de Investigation Requests (RF09 / UC09)."""
+"""Integration tests for the Investigation Requests API (RF09 / UC09)."""
 
 from types import SimpleNamespace
 
@@ -19,7 +19,7 @@ from app.main import app
 
 @pytest.fixture
 def client() -> TestClient:
-    """Cliente de teste com um repositório em memória isolado por teste."""
+    """Test client with an in-memory repository isolated per test."""
 
     repository = InMemoryInvestigationRequestRepository()
     app.dependency_overrides[get_investigation_request_repository] = lambda: repository

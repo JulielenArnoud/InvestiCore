@@ -46,6 +46,8 @@ export function uploadEvidence(
     formData.append("dossier_id", dossierId);
     formData.append("file", file);
 
+    // XMLHttpRequest em vez de fetch/authFetch porque só ele expõe o progresso
+    // do upload. Por isso um 401 aqui não dispara o evento auth:unauthorized.
     const request = new XMLHttpRequest();
     request.open("POST", `${API_BASE_URL}/api/v1/evidences`);
     request.setRequestHeader("Authorization", `Bearer ${token}`);

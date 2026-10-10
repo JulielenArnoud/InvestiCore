@@ -1,7 +1,7 @@
-﻿"""Porta (interface) do repositório de Investigation Request.
+﻿"""Port (interface) of the Investigation Request repository.
 
-O caso de uso depende só disso, nunca de uma implementação concreta
-de banco de dados.
+The use case depends only on this, never on a concrete database
+implementation.
 """
 
 from __future__ import annotations
@@ -13,16 +13,16 @@ from app.domain.investigation_request import InvestigationRequest
 
 
 class InvestigationRequestRepository(Protocol):
-    """Contrato que qualquer repositório de solicitação deve seguir."""
+    """Contract that any request repository must follow."""
 
     def save(self, request: InvestigationRequest) -> None:
-        """Persiste uma nova solicitação."""
+        """Persists a new request."""
         ...
 
     def find_by_id(self, request_id: UUID) -> InvestigationRequest | None:
-        """Busca uma solicitação pelo id, retorna None se não existir."""
+        """Finds a request by id, returns None if it does not exist."""
         ...
 
     def list_all(self) -> list[InvestigationRequest]:
-        """Lista todas as solicitações registradas."""
+        """Lists all registered requests."""
         ...

@@ -31,6 +31,8 @@ PROTECTED_ROUTES = {
 
 @pytest.fixture(name="db")
 def db_fixture():
+    # 'sqlite://' + StaticPool: um único banco em memória compartilhado por todas
+    # as conexões do teste (inclusive as abertas pelo TestClient).
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )

@@ -10,6 +10,8 @@ from app.infrastructure.adapters.simulated_forensic_extraction_adapter import (
 )
 
 router = APIRouter(prefix="/forensic-extractions", tags=["forensic extractions"])
+# Instância única no nível do módulo: o progresso das extrações fica na memória
+# deste processo e se perde ao reiniciar o servidor.
 use_case = ForensicExtractionUseCase(SimulatedForensicExtractionAdapter())
 
 

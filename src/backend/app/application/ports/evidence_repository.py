@@ -1,4 +1,4 @@
-"""Porta (interface) do repositório de Evidência."""
+"""Port (interface) of the Evidence repository."""
 
 from __future__ import annotations
 
@@ -9,25 +9,25 @@ from app.domain.evidence import Evidence
 
 
 class EvidenceRepository(Protocol):
-    """Contrato que qualquer repositório de evidência deve seguir.
+    """Contract that any evidence repository must follow.
 
-    Repare que não existe método de atualização, só save (para criar)
-    e leituras. Isso é proposital: uma evidência, depois de salva,
-    nunca deve ser sobrescrita.
+    Note that there is no update method, only save (to create)
+    and reads. This is intentional: an evidence item, once saved,
+    must never be overwritten.
     """
 
     def save(self, evidence: Evidence) -> None:
-        """Persiste uma evidência nova. Nunca sobrescreve uma existente."""
+        """Persists a new evidence item. Never overwrites an existing one."""
         ...
 
     def find_by_id(self, evidence_id: UUID) -> Evidence | None:
-        """Busca uma evidência pelo id, retorna None se não existir."""
+        """Finds an evidence item by id, returns None if it does not exist."""
         ...
 
     def list_by_dossier(self, dossier_id: UUID) -> list[Evidence]:
-        """Lista as evidências vinculadas a um dossiê."""
+        """Lists the evidence items linked to a dossier."""
         ...
 
     def list_all(self) -> list[Evidence]:
-        """Lista todas as evidências registradas."""
+        """Lists all registered evidence items."""
         ...

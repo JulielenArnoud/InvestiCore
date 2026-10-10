@@ -6,7 +6,7 @@ from app.infrastructure.database.models import Base
 
 class TaskModel(Base):
     """
-    Modelo ORM para persistência de Tarefas no banco de dados.
+    ORM model for persisting Tasks in the database.
     """
     __tablename__ = "tasks"
 

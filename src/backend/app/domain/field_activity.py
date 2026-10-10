@@ -4,8 +4,8 @@ from typing import Optional
 
 class FieldActivity:
     """
-    Entidade de Domínio representando uma Atividade de Campo registrada por um investigador.
-    Permite registrar notas, tempo trabalhado e valida regras de período.
+    Domain Entity representing a Field Activity recorded by an investigator.
+    Allows recording notes and time worked, and validates period rules.
     """
 
     def __init__(
@@ -46,7 +46,7 @@ class FieldActivity:
 
     def validar_horarios(self) -> None:
         """
-        Valida se o horário final é estritamente posterior ao horário inicial.
+        Validates that the end time is strictly later than the start time.
         """
         if self.start_time is not None and self.end_time is not None:
             if self.end_time <= self.start_time:
@@ -54,10 +54,12 @@ class FieldActivity:
 
     def calcular_horas_gastas(self) -> float:
         """
-        Calcula o total de horas gastas com base no horário de início e fim.
+        Calculates the total hours spent based on the start and end times.
         """
         if self.start_time is None or self.end_time is None:
             return 0.0
+        # Início e fim são considerados no mesmo dia: atividades que atravessam a
+        # meia-noite não são suportadas (validar_horarios exige fim > início).
         start_dt = datetime.combine(self.activity_date, self.start_time)
         end_dt = datetime.combine(self.activity_date, self.end_time)
         diff_seconds = (end_dt - start_dt).total_seconds()
@@ -65,9 +67,9 @@ class FieldActivity:
 
     def verificar_sobreposicao(self, outra_data: date, outro_inicio: time, outro_fim: time) -> bool:
         """
-        Verifica se há sobreposição temporal com outro intervalo de atividade no mesmo dia:
-        Dois intervalos [A_inicio, A_fim) e [B_inicio, B_fim) se sobrepõem se:
-        A_inicio < B_fim and B_inicio < A_fim.
+        Checks whether there is a time overlap with another activity interval on the same day:
+        Two intervals [A_start, A_end) and [B_start, B_end) overlap if:
+        A_start < B_end and B_start < A_end.
         """
         if self.activity_date != outra_data or self.start_time is None or self.end_time is None:
             return False

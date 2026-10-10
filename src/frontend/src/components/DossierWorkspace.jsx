@@ -107,6 +107,8 @@ function DossierWorkspace() {
         address: entityForm.address.trim(),
       })
 
+      // Cadastro e vínculo são chamadas separadas: se o vínculo falhar, a
+      // entidade continua cadastrada, mas sem vínculo com o dossiê.
       await linkEntityToDossier(token, dossier.id, created.id)
       setEntityForm(EMPTY_ENTITY_FORM)
       refreshEntities()

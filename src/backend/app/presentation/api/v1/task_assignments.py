@@ -1,4 +1,4 @@
-"""Rotas HTTP de Tarefa (RF01 / UC01)."""
+"""HTTP routes for Task (RF01 / UC01)."""
 
 from __future__ import annotations
 
@@ -26,10 +26,10 @@ router = APIRouter(prefix="/task-assignments", tags=["Tasks"])
 
 @lru_cache
 def get_task_repository() -> TaskRepository:
-    """Fornece o repositório de tarefas usado pela API.
+    """Provides the task repository used by the API.
 
-    Mesmo padrão dos outros repositórios em memória, uma única
-    instância por processo até existir um banco de dados de verdade.
+    Same pattern as the other in-memory repositories, a single
+    instance per process until a real database exists.
     """
 
     return InMemoryTaskRepository()

@@ -1,4 +1,4 @@
-﻿"""Schemas Pydantic usados pelas rotas de entidade investigada."""
+﻿"""Pydantic schemas used by the investigated entity routes."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from app.domain.investigated_entity import (
 
 
 class CreateInvestigatedEntityBody(BaseModel):
-    """Corpo esperado no POST /investigated-entities."""
+    """Body expected in POST /investigated-entities."""
 
     name: str = Field(
         min_length=1,
@@ -31,7 +31,7 @@ class CreateInvestigatedEntityBody(BaseModel):
 
 
 class UpdateInvestigatedEntityBody(BaseModel):
-    """Corpo esperado no PUT /investigated-entities/{entity_id}."""
+    """Body expected in PUT /investigated-entities/{entity_id}."""
 
     name: str = Field(min_length=1)
     document: str | None = None
@@ -39,7 +39,7 @@ class UpdateInvestigatedEntityBody(BaseModel):
 
 
 class InvestigatedEntityResponse(BaseModel):
-    """Formato de resposta com os dados da entidade investigada."""
+    """Response format with the investigated entity data."""
 
     id: int
     name: str
@@ -62,7 +62,7 @@ class InvestigatedEntityResponse(BaseModel):
 
 
 class DuplicateEntityErrorResponse(BaseModel):
-    """Formato de resposta quando uma possível duplicidade é encontrada."""
+    """Response format when a possible duplicate is found."""
 
     detail: str
     existing_entity: InvestigatedEntityResponse

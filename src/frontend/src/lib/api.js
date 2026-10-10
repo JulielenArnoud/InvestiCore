@@ -6,6 +6,8 @@ function getErrorMessage(data) {
     return data.detail;
   }
 
+  // Erros 422 do FastAPI/Pydantic chegam como lista; as mensagens dos
+  // field_validator vêm com o prefixo "Value error, ", que é removido.
   if (Array.isArray(data?.detail)) {
     const messages = data.detail.map((error) => {
       const field = error?.loc?.at(-1);

@@ -1,4 +1,4 @@
-"""Porta de persistência de Entidades Investigadas (RF22 / UC22)."""
+"""Persistence port for Investigated Entities (RF22 / UC22)."""
 
 from __future__ import annotations
 
@@ -8,20 +8,20 @@ from app.domain.investigated_entity import InvestigatedEntity
 
 
 class InvestigatedEntityRepository(Protocol):
-    """Contrato que os repositórios de entidades investigadas devem seguir."""
+    """Contract that investigated entity repositories must follow."""
 
     def save(self, entity: InvestigatedEntity) -> InvestigatedEntity:
-        """Persiste a entidade e retorna seu ID inteiro atribuído."""
+        """Persists the entity and returns its assigned integer ID."""
         ...
 
     def find_by_id(self, entity_id: int) -> InvestigatedEntity | None:
-        """Busca uma entidade pelo ID inteiro."""
+        """Finds an entity by its integer ID."""
         ...
 
     def find_by_document(self, document: str) -> InvestigatedEntity | None:
-        """Busca por documento para verificar duplicidade."""
+        """Searches by document to check for duplicates."""
         ...
 
     def list_all(self) -> list[InvestigatedEntity]:
-        """Lista as entidades investigadas."""
+        """Lists the investigated entities."""
         ...

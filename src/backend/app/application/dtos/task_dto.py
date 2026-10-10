@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class CreateTaskDTO(BaseModel):
     """
-    DTO para criação de tarefa (UC01).
+    DTO for task creation (UC01).
     """
     description: str = Field(..., description="Descrição detalhada da tarefa")
     deadline: date = Field(..., description="Data limite para conclusão")
@@ -16,7 +16,7 @@ class CreateTaskDTO(BaseModel):
 
 class TaskResponseDTO(BaseModel):
     """
-    DTO de resposta para exibição de tarefa.
+    Response DTO for displaying a task.
     """
     model_config = ConfigDict(from_attributes=True)
 
@@ -31,7 +31,7 @@ class TaskResponseDTO(BaseModel):
 
 class RegisterFieldActivityDTO(BaseModel):
     """
-    DTO para requisição de registro de atividade de campo (UC10 / Issue #24).
+    Request DTO for registering a field activity (UC10 / Issue #24).
     """
     description: str = Field(..., description="Descrição do que foi realizado")
     activity_date: date = Field(..., description="Data em que a atividade ocorreu")
@@ -43,7 +43,7 @@ class RegisterFieldActivityDTO(BaseModel):
 
 class FieldActivityResponseDTO(BaseModel):
     """
-    DTO de resposta de atividade de campo registrada com sucesso.
+    Response DTO for a successfully registered field activity.
     """
     model_config = ConfigDict(from_attributes=True)
 

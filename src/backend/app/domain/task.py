@@ -22,7 +22,7 @@ class TaskStatus(str, Enum):
 
 
 class Task:
-    """Entidade de domínio Tarefa."""
+    """Task domain entity."""
 
     def __init__(
         self,
@@ -39,6 +39,9 @@ class Task:
         due_date: Optional[date] = None,
         investigator_id: Optional[int] = None,
     ) -> None:
+        # Aceita duas assinaturas: a legada (description, deadline,
+        # assigned_investigator_id) e a usada pelo AssignTaskUseCase (title,
+        # due_date, investigator_id). Se as duas vierem preenchidas, a segunda prevalece.
         self.task_id = task_id
         self.dossier_id = dossier_id
         self.title = title if title is not None else description
@@ -68,7 +71,7 @@ class Task:
 
     @property
     def id(self) -> Optional[int]:
-        """Alias usado pela API; o ID da tarefa é inteiro."""
+        """Alias used by the API; the task ID is an integer."""
         return self.task_id
 
     @id.setter

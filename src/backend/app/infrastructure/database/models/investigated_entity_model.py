@@ -10,9 +10,9 @@ from app.infrastructure.database.types import EncryptedText
 
 
 def normalize_document(document: str) -> str:
-    """Chave de comparação: só letras/números, maiúsculas.
+    """Comparison key: letters/digits only, uppercase.
 
-    '12.345.678/0001-90' e '12345678000190' são o mesmo documento.
+    '12.345.678/0001-90' and '12345678000190' are the same document.
     """
     normalized = re.sub(r"[^0-9A-Za-z]", "", document or "").upper()
     if not normalized:

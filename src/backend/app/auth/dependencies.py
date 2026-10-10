@@ -40,11 +40,11 @@ def get_current_user(
 
 def require_role(*allowed_roles: Role):
     """
-    Trava uma rota para deixar passar só quem tem um dos perfis permitidos.
-    Se o perfil não for permitido, a tentativa é registrada em
-    `access_denied_log` e a resposta é 403.
+    Locks a route so that only users with one of the allowed roles can pass.
+    If the role is not allowed, the attempt is recorded in
+    `access_denied_log` and the response is 403.
 
-    Exemplo:
+    Example:
         @router.get("/atribuir-tarefas")
         def endpoint(user: UserModel = Depends(require_role(Role.HEAD_OF_INVESTIGATION))):
             ...
