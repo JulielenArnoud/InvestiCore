@@ -3,12 +3,12 @@ from starlette.middleware.httpsredirect import HTTPSRedirectMiddleware
 
 
 def configure_http_security(app: FastAPI, enforce_https: bool) -> None:
-    """Cabeçalhos de segurança e, em produção, HTTPS obrigatório (RNF-SEG-03).
+    """Security headers and, in production, mandatory HTTPS (RNF-SEG-03).
 
-    O TLS em si é terminado pelo servidor/proxy reverso (ex.: Nginx, Caddy).
-    Com `enforce_https`, requisições HTTP recebem redirecionamento para HTTPS e
-    as respostas trazem HSTS. Atrás de um proxy, iniciar o uvicorn com
-    `--proxy-headers` para que o esquema original (https) seja reconhecido.
+    TLS itself is terminated by the server/reverse proxy (e.g., Nginx, Caddy).
+    With `enforce_https`, HTTP requests are redirected to HTTPS and
+    responses include HSTS. Behind a proxy, start uvicorn with
+    `--proxy-headers` so that the original scheme (https) is recognized.
     """
     if enforce_https:
         app.add_middleware(HTTPSRedirectMiddleware)

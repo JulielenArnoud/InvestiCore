@@ -1,8 +1,8 @@
 import time
 
-from app.application.forensic_extraction import ForensicExtractionUseCase
+from app.application.use_cases.forensic_extraction import ForensicExtractionUseCase
 from app.domain.forensic_extraction import ExtractionStatus
-from app.infrastructure.simulated_forensic_extraction_adapter import (
+from app.infrastructure.adapters.simulated_forensic_extraction_adapter import (
     SimulatedForensicExtractionAdapter,
 )
 

@@ -3,14 +3,18 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+from types import SimpleNamespace
+
 from fastapi.testclient import TestClient
 
+from app.auth.dependencies import get_current_user
+from app.domain.roles import Role
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.session import get_db
 from app.infrastructure.database.models.case_model import CaseModel
 from app.infrastructure.database.models.task_model import TaskModel
 from app.infrastructure.database.models.field_activity_model import FieldActivityModel
-from app.infrastructure.database.repositories.task_repository import TaskRepository
+from app.infrastructure.repositories.sqlalchemy_task_repository import TaskRepository
 from app.application.use_cases.register_field_activity_use_case import (
     RegisterFieldActivityUseCase,
 )
@@ -23,7 +27,7 @@ from app.main import app
 @pytest.fixture
 def db_session():
     """
-    Cria uma sessão isolada SQLite em memória para os testes.
+    Creates an isolated in-memory SQLite session for the tests.
     """
     engine = create_engine(
         "sqlite:///:memory:",
@@ -91,6 +95,9 @@ def client(db_session):
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
+        role=Role.INVESTIGATOR
+    )
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -102,7 +109,7 @@ def client(db_session):
 
 def test_task_domain_methods():
     """
-    Testa métodos da tabela UML da entidade Tarefa:
+    Tests methods from the UML table of the Task entity:
     - criarTarefa(dadosTarefa)
     - criarTarefa(dados, idInv, status)
     - setStatus(status)
@@ -135,7 +142,7 @@ def test_task_domain_methods():
 
 def test_field_activity_domain_calculation_and_overlap():
     """
-    Testa notas, cálculo de horas e método de detecção de sobreposição.
+    Tests notes, hour calculation and the overlap detection method.
     """
     act = FieldActivity(
         activity_id=1,
@@ -168,7 +175,7 @@ def test_field_activity_domain_calculation_and_overlap():
 
 def test_field_activity_domain_invalid_times():
     """
-    Valida que o horário final deve ser posterior ao inicial.
+    Validates that the end time must be later than the start time.
     """
     with pytest.raises(ValueError, match="horário final deve ser posterior"):
         FieldActivity(
@@ -188,7 +195,7 @@ def test_field_activity_domain_invalid_times():
 
 def test_register_activity_success(db_session):
     """
-    Verifica o registro bem-sucedido de atividade de campo com notas e horas calculadas.
+    Checks the successful registration of a field activity with notes and calculated hours.
     """
     repo = TaskRepository(db_session)
     use_case = RegisterFieldActivityUseCase(repo)
@@ -211,8 +218,8 @@ def test_register_activity_success(db_session):
 
 def test_register_activity_rejects_overlapping_times_same_task(db_session):
     """
-    Critério de Aceite: O sistema recusa o registro de uma atividade que
-    sobreponha o horário de outra atividade do mesmo investigador na mesma tarefa.
+    Acceptance Criterion: The system rejects the registration of an activity that
+    overlaps the time of another activity of the same investigator in the same task.
     """
     repo = TaskRepository(db_session)
     use_case = RegisterFieldActivityUseCase(repo)
@@ -240,9 +247,9 @@ def test_register_activity_rejects_overlapping_times_same_task(db_session):
 
 def test_register_activity_rejects_overlapping_times_across_two_different_cases(db_session):
     """
-    Critério Específico: Impedir que o mesmo investigador registre horas sobrepostas em dois casos ao mesmo tempo!
-    - Tarefa 1 está no Caso 1
-    - Tarefa 2 está no Caso 2
+    Specific Criterion: Prevent the same investigator from recording overlapping hours in two cases at the same time!
+    - Task 1 is in Case 1
+    - Task 2 is in Case 2
     """
     repo = TaskRepository(db_session)
     use_case = RegisterFieldActivityUseCase(repo)
@@ -272,8 +279,8 @@ def test_register_activity_rejects_overlapping_times_across_two_different_cases(
 
 def test_different_investigators_can_have_same_time_window(db_session):
     """
-    Garante que outro investigador (ex: ID 200) PODE registrar atividade
-    no mesmo horário em que o investigador 100 está trabalhando.
+    Ensures that another investigator (e.g., ID 200) CAN register an activity
+    in the same time slot in which investigator 100 is working.
     """
     repo = TaskRepository(db_session)
     use_case = RegisterFieldActivityUseCase(repo)
@@ -303,9 +310,9 @@ def test_different_investigators_can_have_same_time_window(db_session):
 
 def test_api_register_activity_and_conflict_response(client):
     """
-    Testa a rota HTTP POST /api/v1/tasks/{task_id}/activities
-    - 201 Created na primeira
-    - 409 Conflict na sobreposição
+    Tests the HTTP route POST /api/v1/tasks/{task_id}/activities
+    - 201 Created on the first one
+    - 409 Conflict on the overlap
     """
     payload1 = {
         "description": "Vigilância matutina",
@@ -336,8 +343,8 @@ def test_api_register_activity_and_conflict_response(client):
 
 def test_api_register_activity_unauthorized_investigator(client):
     """
-    Investigador tentando registrar atividade em tarefa que pertence a outro.
-    Retorna 403 Forbidden.
+    Investigator trying to register an activity on a task that belongs to another one.
+    Returns 403 Forbidden.
     """
     payload = {
         "description": "Intrusão em tarefa alheia",

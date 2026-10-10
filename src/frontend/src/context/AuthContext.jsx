@@ -4,21 +4,20 @@ import { loginRequest } from "../lib/api";
 const AuthContext = createContext(null);
 const STORAGE_KEY = "investicore.auth.session"; // { user, token }
 
-export function AuthProvider({ children }) {
-  const [session, setSession] = useState(() => {
+function readSavedSession() {
+  try {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : null;
-  });
+  } catch {
+    localStorage.removeItem(STORAGE_KEY);
+    return null;
+  }
+}
+
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(readSavedSession);
 
   useEffect(() => {
-    if (session) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
-    }
-  }, [session]);
-
-    useEffect(() => {
     if (session) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
     } else {

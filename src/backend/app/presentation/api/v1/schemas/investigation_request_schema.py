@@ -1,7 +1,7 @@
-﻿"""Schemas Pydantic usados pela rota de investigation requests.
+﻿"""Pydantic schemas used by the investigation requests route.
 
-Ficam separados da entidade de domínio de propósito. o formato que a
-API recebe e devolve pode mudar sem afetar o domínio, e vice-versa.
+They are kept separate from the domain entity on purpose. The format that the
+API receives and returns can change without affecting the domain, and vice versa.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from app.domain.investigation_request import InvestigationRequest, RequestStatus
 
 
 class CreateInvestigationRequestBody(BaseModel):
-    """Corpo esperado no POST /investigation-requests."""
+    """Body expected in POST /investigation-requests."""
 
     case_description: str = Field(
         min_length=1,
@@ -31,7 +31,7 @@ class CreateInvestigationRequestBody(BaseModel):
 
 
 class InvestigationRequestResponse(BaseModel):
-    """Formato de resposta com os dados da solicitação registrada."""
+    """Response format with the data of the registered request."""
 
     id: UUID
     case_description: str

@@ -98,9 +98,9 @@ InvestiCore/
 │   │   │   ├── domain/
 │   │   │   │   └── profiles/
 │   │   │   ├── infrastructure/
+│   │   │   │   ├── adapters/
 │   │   │   │   ├── database/
-│   │   │   │   │   ├── models/
-│   │   │   │   │   └── repositories/
+│   │   │   │   │   └── models/
 │   │   │   │   └── repositories/
 │   │   │   ├── presentation/
 │   │   │   │   └── api/v1/

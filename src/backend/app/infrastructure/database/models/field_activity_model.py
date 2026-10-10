@@ -6,7 +6,7 @@ from app.infrastructure.database.models import Base
 
 class FieldActivityModel(Base):
     """
-    Modelo ORM para persistência de Atividades de Campo registradas pelo Investigador (UC10).
+    ORM model for persisting Field Activities recorded by the Investigator (UC10).
     """
     __tablename__ = "field_activities"
 

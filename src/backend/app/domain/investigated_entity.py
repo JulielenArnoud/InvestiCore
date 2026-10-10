@@ -9,7 +9,7 @@ class InvestigatedEntityType(str, Enum):
 
 
 class InvestigatedEntity:
-    """Entidade de domínio Entidade Investigada."""
+    """Investigated Entity domain entity."""
 
     def __init__(
         self,
@@ -22,6 +22,8 @@ class InvestigatedEntity:
         id: int | None = None,
         entity_type: InvestigatedEntityType | str | None = None,
     ) -> None:
+        # Os nomeados `id` e `entity_type` têm prioridade sobre os posicionais
+        # legados `entity_id` e `type`.
         self.id = id if id is not None else entity_id
         self.name = name
         self.entity_type = self._parse_type(entity_type if entity_type is not None else type)
@@ -52,7 +54,7 @@ class InvestigatedEntity:
 
     @property
     def entity_id(self) -> int | None:
-        """Alias para compatibilidade com o modelo legado."""
+        """Alias for compatibility with the legacy model."""
         return self.id
 
     @entity_id.setter
@@ -61,7 +63,7 @@ class InvestigatedEntity:
 
     @property
     def type(self) -> str:
-        """Alias legado; o domínio usa entity_type."""
+        """Legacy alias; the domain uses entity_type."""
         return self.entity_type.value
 
     @type.setter

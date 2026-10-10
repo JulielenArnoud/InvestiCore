@@ -1,4 +1,4 @@
-﻿"""Implementação em memória do repositório de Dossiê."""
+﻿"""In-memory implementation of the Dossier repository."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from app.domain.dossier import Dossier
 
 
 class InMemoryDossierRepository:
-    """Guarda os dossiês num dicionário em memória do processo."""
+    """Stores the dossiers in an in-memory dictionary of the process."""
 
     def __init__(self) -> None:
         self._dossiers: dict[UUID, Dossier] = {}

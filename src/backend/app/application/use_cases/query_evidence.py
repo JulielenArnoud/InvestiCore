@@ -1,4 +1,4 @@
-"""Caso de uso: Query Evidence (RF12 / UC12)."""
+"""Use case: Query Evidence (RF12 / UC12)."""
 
 from __future__ import annotations
 
@@ -11,11 +11,11 @@ from app.domain.evidence import Evidence
 
 
 class QueryEvidenceUseCase:
-    """Consulta evidências e registra um log de auditoria a cada acesso.
+    """Queries evidence and records an audit log entry on every access.
 
-    Toda consulta, seja de uma evidência específica ou da lista de um
-    dossiê, passa por aqui, garantindo que nenhum acesso fique sem
-    registro (critério de aceite do UC12).
+    Every query, whether for a specific evidence item or for a dossier's
+    list, goes through here, ensuring that no access goes
+    unrecorded (UC12 acceptance criterion).
     """
 
     def __init__(

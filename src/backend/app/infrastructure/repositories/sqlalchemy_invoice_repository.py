@@ -13,8 +13,8 @@ class InvoiceRepository:
         self, client_id: int, status: Optional[str] = None
     ) -> List[InvoiceModel]:
         """
-        UC14: Recupera todas as faturas associadas aos casos de um determinado cliente.
-        Permite filtro opcional por status do pagamento.
+        UC14: Retrieves all invoices associated with the cases of a given client.
+        Allows optional filtering by payment status.
         """
         query = (
             self.db.query(InvoiceModel)
@@ -30,8 +30,8 @@ class InvoiceRepository:
         self, invoice_id: int, client_id: int
     ) -> Optional[InvoiceModel]:
         """
-        UC14: Recupera os detalhes de uma fatura específica de um cliente,
-        carregando todas as despesas associadas. Garante que outro cliente não tenha acesso.
+        UC14: Retrieves the details of a specific invoice of a client,
+        loading all associated expenses. Ensures that another client does not have access.
         """
         return (
             self.db.query(InvoiceModel)

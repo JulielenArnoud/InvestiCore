@@ -1,4 +1,4 @@
-"""Rotas HTTP de Evidência (RF18 / UC16) e de consulta auditada (RF12 / UC12)."""
+"""HTTP routes for Evidence (RF18 / UC16) and for audited queries (RF12 / UC12)."""
 
 from __future__ import annotations
 
@@ -40,15 +40,17 @@ router = APIRouter(prefix="/evidences", tags=["Evidences"])
 _EVIDENCE_READERS = (Role.INVESTIGATOR, Role.FORENSIC_EXPERT)
 
 
+# Repositórios em memória (uma instância por processo via lru_cache): evidências
+# e trilha de auditoria se perdem quando o servidor reinicia.
 @lru_cache
 def get_evidence_repository() -> EvidenceRepository:
-    """Fornece o repositório de evidências usado pela API."""
+    """Provides the evidence repository used by the API."""
     return InMemoryEvidenceRepository()
 
 
 @lru_cache
 def get_audit_log_repository() -> AuditLogRepository:
-    """Fornece o repositório de log de auditoria usado pela API."""
+    """Provides the audit log repository used by the API."""
     return InMemoryAuditLogRepository()
 
 
@@ -65,6 +67,8 @@ async def submit_evidence(
     evidence_repository: EvidenceRepository = Depends(get_evidence_repository),
     dossier_repository=Depends(get_dossier_repository),
 ) -> EvidenceResponse:
+    # O arquivo é lido inteiro em memória; o limite de 25 MB só é checado depois,
+    # na entidade Evidence.
     content = await file.read()
 
     use_case = SubmitEvidenceUseCase(evidence_repository, dossier_repository)
@@ -78,6 +82,7 @@ async def submit_evidence(
                 uploaded_by=current_user.email,
             )
         )
+    # As exceções específicas herdam de ValueError, por isso vêm antes dele.
     except UnsupportedFileTypeError as error:
         raise HTTPException(status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail=str(error))
     except FileTooLargeError as error:

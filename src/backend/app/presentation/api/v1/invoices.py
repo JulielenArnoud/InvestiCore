@@ -2,8 +2,10 @@ from typing import Annotated, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Path, status
 from sqlalchemy.orm import Session
 
+from app.auth.dependencies import require_role
+from app.domain.roles import Role
 from app.infrastructure.database.session import get_db
-from app.infrastructure.database.repositories.invoice_repository import InvoiceRepository
+from app.infrastructure.repositories.sqlalchemy_invoice_repository import InvoiceRepository
 from app.application.use_cases.get_client_invoices_use_case import (
     GetClientInvoicesUseCase,
     GetInvoiceDetailUseCase,
@@ -32,6 +34,7 @@ def get_detail_use_case(
 
 @router.get(
     "/",
+    dependencies=[Depends(require_role(Role.CLIENT, Role.BACKOFFICE_ANALYST))],
     response_model=List[InvoiceSummaryDTO],
     summary="Consultar faturas do cliente (UC14)",
     description="Permite ao cliente consultar a listagem de suas faturas com filtro opcional de status.",
@@ -47,6 +50,7 @@ def list_invoices(
 
 @router.get(
     "/{invoice_id}",
+    dependencies=[Depends(require_role(Role.CLIENT, Role.BACKOFFICE_ANALYST))],
     response_model=InvoiceDetailDTO,
     summary="Obter detalhes da fatura (UC14)",
     description="Exibe os detalhes da fatura selecionada, incluindo a lista de despesas consolidadas.",

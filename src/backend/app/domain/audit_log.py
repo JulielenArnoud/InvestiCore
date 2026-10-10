@@ -1,8 +1,8 @@
-"""Entidade de domínio Log de Auditoria (RF12 / UC12).
+"""Audit Log domain entity (RF12 / UC12).
 
-Cada consulta a uma evidência gera um registro imutável aqui. Não
-existe, em lugar nenhum do código, um jeito de editar ou apagar uma
-entrada já criada, conforme RNF-LEG-07 e RNF-LEG-09.
+Every query to an evidence item generates an immutable record here. There
+is no way, anywhere in the code, to edit or delete an
+entry once it has been created, in accordance with RNF-LEG-07 and RNF-LEG-09.
 """
 
 from __future__ import annotations
@@ -18,10 +18,10 @@ def _utc_now() -> datetime:
 
 @dataclass(frozen=True)
 class AuditLogEntry:
-    """Um registro de que alguém consultou uma evidência.
+    """A record that someone queried an evidence item.
 
-    Congelado (frozen) e sem nenhum método de alteração: uma vez
-    criado, o registro não pode ser modificado em memória.
+    Frozen and without any mutation method: once
+    created, the record cannot be modified in memory.
     """
 
     evidence_id: UUID

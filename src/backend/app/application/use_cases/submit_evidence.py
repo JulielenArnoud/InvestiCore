@@ -1,4 +1,4 @@
-"""Caso de uso: Submit Evidence (RF18 / UC16)."""
+"""Use case: Submit Evidence (RF18 / UC16)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from app.domain.evidence import Evidence
 
 @dataclass
 class SubmitEvidenceInput:
-    """Dados necessários para enviar uma evidência."""
+    """Data required to submit an evidence item."""
 
     dossier_id: UUID
     filename: str
@@ -22,11 +22,11 @@ class SubmitEvidenceInput:
 
 
 class SubmitEvidenceUseCase:
-    """Recebe um arquivo de evidência e o vincula a um dossiê existente.
+    """Receives an evidence file and links it to an existing dossier.
 
-    Corresponde ao cenário principal do UC16. As validações de
-    formato, integridade e tamanho (Cenários de Erro I, II e III)
-    acontecem dentro da própria entidade Evidence.
+    Corresponds to the main scenario of UC16. The format,
+    integrity and size validations (Error Scenarios I, II and III)
+    happen inside the Evidence entity itself.
     """
 
     def __init__(

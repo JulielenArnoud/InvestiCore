@@ -1,7 +1,7 @@
 ﻿// Serviço responsável por conversar com o endpoint de Investigation
 // Requests da API (RF09 / UC09, ver Issue 20 no backend).
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
+import { API_BASE_URL, authFetch } from '../lib/api'
 
 export class InvestigationRequestApiError extends Error {
   constructor(message, status) {
@@ -19,6 +19,7 @@ export async function createInvestigationRequest({ caseDescription, clientName, 
   let response
 
   try {
+    // Rota pública no backend: usa fetch direto, sem token.
     response = await fetch(`${API_BASE_URL}/api/v1/investigation-requests`, {
       method: 'POST',
       headers: {
@@ -51,11 +52,11 @@ export async function createInvestigationRequest({ caseDescription, clientName, 
 
 // Lista as solicitações registradas, usado pela tela de criação de
 // dossiê (Issue 33) para o analista escolher a solicitação de origem.
-export async function listInvestigationRequests() {
+export async function listInvestigationRequests(token) {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/api/v1/investigation-requests`)
+    response = await authFetch(`/api/v1/investigation-requests`, token)
   } catch {
     throw new InvestigationRequestApiError('Não foi possível carregar as solicitações.')
   }

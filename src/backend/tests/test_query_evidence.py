@@ -1,4 +1,4 @@
-"""Testes do caso de uso Query Evidence (RF12 / UC12)."""
+"""Tests for the Query Evidence use case (RF12 / UC12)."""
 
 from uuid import uuid4
 

@@ -1,4 +1,4 @@
-"""Rotas HTTP de Tarefa (RF01 / UC01)."""
+"""HTTP routes for Task (RF01 / UC01)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,8 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.auth.dependencies import require_role
+from app.domain.roles import Role
 from app.application.ports.dossier_repository import DossierRepository
 from app.application.ports.task_repository import TaskRepository
 from app.application.use_cases.assign_task import (
@@ -24,10 +26,10 @@ router = APIRouter(prefix="/task-assignments", tags=["Tasks"])
 
 @lru_cache
 def get_task_repository() -> TaskRepository:
-    """Fornece o repositório de tarefas usado pela API.
+    """Provides the task repository used by the API.
 
-    Mesmo padrão dos outros repositórios em memória, uma única
-    instância por processo até existir um banco de dados de verdade.
+    Same pattern as the other in-memory repositories, a single
+    instance per process until a real database exists.
     """
 
     return InMemoryTaskRepository()
@@ -35,6 +37,7 @@ def get_task_repository() -> TaskRepository:
 
 @router.post(
     "",
+    dependencies=[Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
     response_model=TaskResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Criar e atribuir (ou não) uma tarefa a um investigador",
@@ -69,6 +72,7 @@ def assign_task(
 
 @router.get(
     "",
+    dependencies=[Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
     response_model=list[TaskResponse],
     summary="Listar tarefas registradas",
 )
@@ -85,6 +89,7 @@ def list_tasks(
 
 @router.get(
     "/{task_id}",
+    dependencies=[Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
     response_model=TaskResponse,
     summary="Consultar uma tarefa",
 )

@@ -10,6 +10,8 @@ import {
 import "./EvidenceWorkspace.css";
 
 const FORENSIC_EXPERT = "Forensic Expert";
+// Limite e formatos espelham MAX_FILE_SIZE_BYTES e ALLOWED_CONTENT_TYPES de
+// src/backend/app/domain/evidence.py; os dois lados precisam ficar em sincronia.
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
 
 const ACCEPTED_FILES = [
@@ -55,6 +57,8 @@ export default function EvidenceWorkspace() {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
+    // Evita atualizar o estado se o componente for desmontado (ou o token
+    // mudar) antes de a requisição terminar.
     let active = true;
 
     listDossiers(token)

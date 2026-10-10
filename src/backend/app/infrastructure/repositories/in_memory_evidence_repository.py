@@ -1,4 +1,4 @@
-"""Implementação em memória do repositório de Evidência."""
+"""In-memory implementation of the Evidence repository."""
 
 from __future__ import annotations
 
@@ -8,16 +8,16 @@ from app.domain.evidence import Evidence
 
 
 class EvidenceAlreadyExistsError(Exception):
-    """Levantada se algo tentar salvar uma evidência com um id já usado.
+    """Raised if something tries to save an evidence item with an id already in use.
 
-    Não deveria acontecer em uso normal (cada evidência recebe um
-    UUID novo na criação), mas serve como uma segunda trava contra
-    sobrescrita, além da imutabilidade da própria entidade.
+    It should not happen in normal use (each evidence item receives a
+    new UUID at creation), but it serves as a second safeguard against
+    overwriting, in addition to the immutability of the entity itself.
     """
 
 
 class InMemoryEvidenceRepository:
-    """Guarda as evidências num dicionário em memória do processo."""
+    """Stores the evidence items in an in-memory dictionary of the process."""
 
     def __init__(self) -> None:
         self._evidences: dict[UUID, Evidence] = {}

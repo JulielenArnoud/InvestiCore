@@ -43,10 +43,10 @@ app/
 │   ├── ports/             Contratos (interfaces) que os casos de uso usam para acessar repositórios.
 │   └── dtos/               Objetos de transferência de dados entre camadas.
 ├── infrastructure/
+│   ├── adapters/           Adaptadores para serviços externos (ex.: extração forense simulada).
 │   ├── database/
-│   │   ├── models/         Modelos SQLAlchemy que mapeiam as tabelas do banco.
-│   │   └── repositories/   Implementações de repositório com persistência real (SQL).
-│   └── repositories/       Implementações adicionais (em memória e SQL) que seguem as portas.
+│   │   └── models/         Modelos SQLAlchemy, sessão e base do banco.
+│   └── repositories/       Único pacote de repositórios (em memória e SQL) que seguem as portas.
 ├── presentation/
 │   └── api/v1/               Rotas HTTP versionadas (prefixo /api/v1).
 │       └── schemas/           Schemas Pydantic de entrada e saída da API.
@@ -109,12 +109,13 @@ src/backend/
 
 | Recurso | Prefixo | Descrição |
 | --- | --- | --- |
-| Autenticação | `/auth` | Login, registro e emissão de token JWT |
-| Solicitações de investigação | `/investigation-requests` | Registro e consulta de solicitações feitas pelo cliente |
-| Dossiês | `/dossies` | Criação de dossiês e vínculo de entidades investigadas |
-| Entidades investigadas | `/investigated-entities` | Cadastro e consulta de pessoas, organizações e outros alvos de investigação |
-| Evidências | `/evidences` | Envio, consulta, download e trilha de auditoria de evidências |
-| Tarefas | `/tasks` e `/api/v1/tasks` | Atribuição e acompanhamento de tarefas |
+| Autenticação | `/auth` | Login, registro, usuário atual (`/auth/me`) e emissão de token JWT |
+| Solicitações de investigação | `/api/v1/investigation-requests` | Registro e consulta de solicitações feitas pelo cliente |
+| Dossiês | `/api/v1/dossiers` | Criação de dossiês e vínculo de entidades investigadas |
+| Entidades investigadas | `/api/v1/investigated-entities` | Cadastro e consulta de pessoas, organizações e outros alvos de investigação |
+| Evidências | `/api/v1/evidences` | Envio, consulta, download e trilha de auditoria de evidências |
+| Tarefas | `/api/v1/tasks` e `/api/v1/task-assignments` | Atribuição e acompanhamento de tarefas |
+| Extração forense | `/api/v1/forensic-extractions` | Início e acompanhamento de extrações forenses |
 | Faturas | `/api/v1/invoices` | Consulta de faturas do cliente |
 
 A lista completa, com todos os parâmetros e modelos de resposta, está sempre disponível em `/docs` com o servidor rodando.

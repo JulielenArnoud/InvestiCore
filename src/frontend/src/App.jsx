@@ -30,6 +30,9 @@ const PATH_COMPONENTS = {
   "/aprovar-relatorios": ReportsApproval,
 };
 
+// Um mesmo caminho pode aparecer no menu de mais de um perfil
+// (ex.: /consultar-evidencias); os perfis são agrupados para gerar
+// uma única <Route> por caminho.
 const ROUTES_BY_PATH = Object.values(
   PROTECTED_ROUTES.reduce((routes, route) => {
     if (!routes[route.path]) {

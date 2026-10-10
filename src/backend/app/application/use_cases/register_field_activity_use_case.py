@@ -1,14 +1,14 @@
 from app.infrastructure.database.models.field_activity_model import FieldActivityModel
-from app.infrastructure.database.repositories.task_repository import TaskRepository
+from app.infrastructure.repositories.sqlalchemy_task_repository import TaskRepository
 from app.domain.field_activity import FieldActivity
 from app.application.dtos.task_dto import RegisterFieldActivityDTO
 
 
 class RegisterFieldActivityUseCase:
     """
-    UC10 – Registrar atividades de campo / Issue #24
-    Permite que o investigador registre notas e tempo gasto em uma tarefa.
-    Impede que o mesmo investigador registre horas sobrepostas.
+    UC10 – Register field activities / Issue #24
+    Allows the investigator to record notes and time spent on a task.
+    Prevents the same investigator from recording overlapping hours.
     """
 
     def __init__(self, task_repository: TaskRepository):
@@ -21,12 +21,12 @@ class RegisterFieldActivityUseCase:
         dto: RegisterFieldActivityDTO,
     ) -> FieldActivityModel:
         """
-        Executa as validações e o registro da atividade de campo:
-        1. Verifica se a tarefa existe e está atribuída ao investigador.
-        2. Verifica o status da tarefa (não pode ser Concluída ou Cancelada).
-        3. Valida a entidade de domínio FieldActivity (horário final > inicial e calcula horas).
-        4. Verifica e recusa registro se houver sobreposição de horários com outra atividade do mesmo investigador.
-        5. Persiste e retorna a atividade de campo registrada.
+        Runs the validations and the registration of the field activity:
+        1. Checks whether the task exists and is assigned to the investigator.
+        2. Checks the task status (it cannot be Completed or Cancelled).
+        3. Validates the FieldActivity domain entity (end time > start time and calculates hours).
+        4. Checks for and rejects the registration if there is a time overlap with another activity of the same investigator.
+        5. Persists and returns the registered field activity.
         """
         # 1. Recuperar tarefa
         task = self.task_repository.get_task_by_id(task_id)

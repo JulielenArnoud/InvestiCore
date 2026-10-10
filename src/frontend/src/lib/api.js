@@ -1,4 +1,4 @@
-const API_BASE_URL =
+export const API_BASE_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 function getErrorMessage(data) {
@@ -6,6 +6,8 @@ function getErrorMessage(data) {
     return data.detail;
   }
 
+  // Erros 422 do FastAPI/Pydantic chegam como lista; as mensagens dos
+  // field_validator vêm com o prefixo "Value error, ", que é removido.
   if (Array.isArray(data?.detail)) {
     const messages = data.detail.map((error) => {
       const field = error?.loc?.at(-1);
@@ -158,7 +160,7 @@ async function extractionRequest(path, token, options = {}) {
 }
 
 export function startForensicExtraction(caseId, deviceId, token) {
-  return extractionRequest("/forensic-extractions", token, {
+  return extractionRequest("/api/v1/forensic-extractions", token, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -172,7 +174,7 @@ export function startForensicExtraction(caseId, deviceId, token) {
 
 export function getForensicExtraction(extractionId, token) {
   return extractionRequest(
-    `/forensic-extractions/${extractionId}`,
+    `/api/v1/forensic-extractions/${extractionId}`,
     token,
   );
 }

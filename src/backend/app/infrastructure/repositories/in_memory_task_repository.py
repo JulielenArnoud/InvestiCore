@@ -1,11 +1,12 @@
-"""Implementação em memória do repositório de Tarefa."""
+"""In-memory implementation of the Task repository."""
 
 from app.domain.task import Task, TaskStatus
 
 
 class InMemoryTaskRepository:
-    """Guarda as tarefas num dicionário em memória do processo."""
+    """Stores the tasks in an in-memory dictionary of the process."""
 
+    # Aceita tanto os status em português (fluxo legado) quanto os do enum TaskStatus.
     ACTIVE_STATUSES = {
         "Pendente",
         "Em andamento",
@@ -19,6 +20,7 @@ class InMemoryTaskRepository:
 
     def save(self, task: Task) -> Task:
         if task.task_id is None:
+            # Pula IDs já ocupados por tarefas salvas com ID explícito.
             while self._next_task_id in self._tasks:
                 self._next_task_id += 1
 

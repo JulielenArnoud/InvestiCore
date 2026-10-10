@@ -1,4 +1,4 @@
-﻿"""Porta (interface) do repositório de Dossiê."""
+﻿"""Port (interface) of the Dossier repository."""
 
 from __future__ import annotations
 
@@ -9,17 +9,17 @@ from app.domain.dossier import Dossier
 
 
 class DossierRepository(Protocol):
-    """Contrato que qualquer repositório de dossiê deve seguir."""
+    """Contract that any dossier repository must follow."""
 
     def save(self, dossier: Dossier) -> None:
-        """Persiste um dossiê novo ou atualizado."""
+        """Persists a new or updated dossier."""
         ...
 
     def find_by_id(self, dossier_id: UUID) -> Dossier | None:
-        """Busca um dossiê pelo id, retorna None se não existir."""
+        """Finds a dossier by id, returns None if it does not exist."""
         ...
 
     def list_all(self) -> list[Dossier]:
-        """Lista todos os dossiês registrados."""
+        """Lists all registered dossiers."""
         ...
 

@@ -5,12 +5,12 @@ from app.core.crypto import decrypt_text, encrypt_text
 
 
 class EncryptedText(TypeDecorator):
-    """Coluna de texto criptografada em repouso (Fernet).
+    """Text column encrypted at rest (Fernet).
 
-    O código continua lendo e gravando texto puro; o banco só guarda o texto
-    cifrado. Atenção: a cifra é não determinística, então não dá para filtrar
-    (WHERE), ordenar nem criar índice único sobre uma coluna EncryptedText.
-    Campos usados em busca (ex.: e-mail no login) ficam fora dela.
+    The code keeps reading and writing plain text; the database only stores the
+    ciphertext. Warning: the encryption is non-deterministic, so it is not possible to filter
+    (WHERE), sort or create a unique index on an EncryptedText column.
+    Fields used in searches (e.g., the e-mail at login) are kept out of it.
     """
 
     impl = Text

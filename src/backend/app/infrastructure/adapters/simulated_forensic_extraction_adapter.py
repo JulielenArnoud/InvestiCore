@@ -23,6 +23,8 @@ class SimulatedForensicExtractionAdapter:
                 status=ExtractionStatus.PENDING,
                 percentage=0,
             )
+        # A extração roda numa thread daemon para a rota responder na hora (202);
+        # o andamento é consultado depois por get_progress.
         Thread(
             target=self._run_extraction,
             args=(extraction_id, case_id, device_id),
@@ -32,6 +34,7 @@ class SimulatedForensicExtractionAdapter:
 
     def get_progress(self, extraction_id: str) -> ExtractionProgress:
         with self._lock:
+            # Levanta KeyError para um id desconhecido (a rota converte em 404).
             return self._progress_by_id[extraction_id]
 
     def _run_extraction(self, extraction_id: str, case_id: int, device_id: str) -> None:

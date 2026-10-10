@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Link,
+  Navigate,
   useLocation,
   useNavigate,
 } from "react-router-dom";
@@ -15,7 +16,7 @@ export function Login() {
 
   const errorRef = useRef(null);
 
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -27,6 +28,10 @@ export function Login() {
       errorRef.current.focus();
     }
   }, [error]);
+
+  if (user) {
+    return <Navigate to={redirectTo} replace />;
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -59,15 +64,15 @@ export function Login() {
       <section className="login-form-panel">
         <div className="login-content">
           <div className="login-brand">
-            <span className="brand-mark" aria-hidden="true">
-              IC
-            </span>
-
-            <span className="brand-name">InvestiCore</span>
-          </div>
+            <img 
+              src="/investicore-logo-transparent.png" 
+              alt="InvestiCore" 
+              className="brand-logo-img" 
+            />
+          </div>              
 
           <p className="brand-full-name">
-            Sistema de Controle de Investigação
+            Sistema de Controle de Investigação <br />
             (Agência de Detetives)
           </p>
 
