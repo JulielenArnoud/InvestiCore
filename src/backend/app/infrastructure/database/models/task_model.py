@@ -23,3 +23,7 @@ class TaskModel(Base):
     # Relacionamentos
     case = relationship("CaseModel", back_populates="tasks")
     field_activities = relationship("FieldActivityModel", back_populates="task", cascade="all, delete-orphan")
+    diligence_report = relationship(
+        "DiligenceReportModel", back_populates="task", uselist=False,
+        cascade="all, delete-orphan",
+    )

@@ -12,6 +12,7 @@ import AssignTaskForm from "./components/AssignTaskForm";
 import EvidenceWorkspace from "./pages/EvidenceWorkspace";
 import { ForensicExtraction } from "./pages/ForensicExtraction";
 import { InvestigatorTasks } from "./pages/InvestigatorTasks";
+import { ReportsApproval } from "./pages/ReportsApproval";
 import "./App.css";
 
 function Placeholder({ title }) {
@@ -26,6 +27,7 @@ const PATH_COMPONENTS = {
   "/consultar-evidencias": EvidenceWorkspace,
   "/extracao-forense": ForensicExtraction,
   "/visualizar-tarefas": InvestigatorTasks,
+  "/aprovar-relatorios": ReportsApproval,
 };
 
 // Um mesmo caminho pode aparecer no menu de mais de um perfil

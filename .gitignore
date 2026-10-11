@@ -15,6 +15,11 @@ venv/
 env/
 ENV/
 
+# Configurações locais e segredos
+.env
+.env.*
+!.env.example
+
 # IDEs e editores
 .idea/
 .vscode/
@@ -26,8 +31,9 @@ ENV/
 
 # Dependências do Node
 node_modules/
+
 # Build do frontend
 dist/
 
-# Vari?veis de ambiente (segredos locais)
+# Variáveis de ambiente (segredos locais)
 .env
