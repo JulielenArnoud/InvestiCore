@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerRequest } from "../lib/api";
+import { PasswordInput } from "../components/PasswordInput";
 import "./Register.css";
 
 // Espelha a validação de nome do backend (RegisterRequest.validate_name,
@@ -155,9 +156,8 @@ export function Register() {
                 Senha
               </label>
 
-              <input
+              <PasswordInput
                 id="password"
-                type="password"
                 value={password}
                 onChange={(event) =>
                   setPassword(event.target.value)
@@ -180,9 +180,8 @@ export function Register() {
                 Confirmar senha
               </label>
 
-              <input
+              <PasswordInput
                 id="passwordConfirmation"
-                type="password"
                 value={passwordConfirmation}
                 onChange={(event) =>
                   setPasswordConfirmation(
