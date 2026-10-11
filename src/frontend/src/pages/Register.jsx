@@ -91,8 +91,7 @@ export function Register() {
           </div>
              
           <p className="register-brand-full-name">
-            Sistema de Controle de Investigação <br />  
-            (Agência de Detetives)
+            Controle de investigações da agência de detetives
           </p>
 
           <div className="register-header">
@@ -171,7 +170,7 @@ export function Register() {
               />
 
               <p className="password-hint" id="password-hint">
-                A senha deve possuir de 8 a 128 caracteres.
+                A senha deve possuir no mínimo 8 caracteres.
               </p>
             </div>
 

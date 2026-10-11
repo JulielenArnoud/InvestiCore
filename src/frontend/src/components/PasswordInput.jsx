@@ -25,24 +25,56 @@ function EyeOffIcon() {
 // Recebe as mesmas props de um <input>; o "type" é controlado pelo componente.
 export function PasswordInput({ className = "", ...inputProps }) {
   const [visible, setVisible] = useState(false);
+  const [capsLockOn, setCapsLockOn] = useState(false);
+
+  // O estado do Caps Lock só pode ser lido em eventos de teclado ou mouse.
+  function updateCapsLock(event) {
+    if (typeof event.getModifierState === "function") {
+      setCapsLockOn(event.getModifierState("CapsLock"));
+    }
+  }
 
   return (
-    <div className="password-input">
-      <input
-        {...inputProps}
-        className={`password-input-field ${className}`.trim()}
-        type={visible ? "text" : "password"}
-      />
-      <button
-        type="button"
-        className="password-input-toggle"
-        onClick={() => setVisible((current) => !current)}
-        aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
-        aria-pressed={visible}
-        aria-controls={inputProps.id}
-      >
-        {visible ? <EyeOffIcon /> : <EyeIcon />}
-      </button>
-    </div>
+    <>
+      <div className="password-input">
+        <input
+          {...inputProps}
+          className={`password-input-field ${className}`.trim()}
+          type={visible ? "text" : "password"}
+          onKeyDown={(event) => {
+            updateCapsLock(event);
+            inputProps.onKeyDown?.(event);
+          }}
+          onKeyUp={(event) => {
+            updateCapsLock(event);
+            inputProps.onKeyUp?.(event);
+          }}
+          onMouseDown={(event) => {
+            updateCapsLock(event);
+            inputProps.onMouseDown?.(event);
+          }}
+          onBlur={(event) => {
+            setCapsLockOn(false);
+            inputProps.onBlur?.(event);
+          }}
+        />
+        <button
+          type="button"
+          className="password-input-toggle"
+          onClick={() => setVisible((current) => !current)}
+          aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
+          aria-pressed={visible}
+          aria-controls={inputProps.id}
+        >
+          {visible ? <EyeOffIcon /> : <EyeIcon />}
+        </button>
+      </div>
+
+      {capsLockOn && (
+        <p className="password-input-capslock" role="alert">
+          Caps Lock está ativado.
+        </p>
+      )}
+    </>
   );
 }

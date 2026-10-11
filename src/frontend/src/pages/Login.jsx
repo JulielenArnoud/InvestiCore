@@ -73,8 +73,7 @@ export function Login() {
           </div>              
 
           <p className="brand-full-name">
-            Sistema de Controle de Investigação <br />
-            (Agência de Detetives)
+            Controle de investigações da agência de detetives
           </p>
 
           <div className="login-header">
