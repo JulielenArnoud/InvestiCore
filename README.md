@@ -3,7 +3,7 @@
     <source media="(prefers-color-scheme: dark)" srcset="src/frontend/public/investicore-logo-transparent.png" />
     <img src="src/frontend/public/investicore-logo-light.png" alt="Logo InvestiCore" width="420" />
   </picture>
-  
+
   <p><strong>Mais que informação, resultados.</strong></p>
   <p>Sistema web para organizar e acompanhar o fluxo de investigações corporativas.</p>
 
