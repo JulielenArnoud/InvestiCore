@@ -73,6 +73,7 @@ export function uploadEvidence(
       }
 
       if (request.status === 401) {
+        window.dispatchEvent(new Event("auth:unauthorized"));
         reject(new Error("Sua sessão expirou. Entre novamente."));
       } else if (request.status === 403) {
         reject(new Error("Seu perfil não tem permissão para enviar evidências."));
