@@ -97,6 +97,7 @@ export function Login() {
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="Digite seu e-mail"
                 autoComplete="email"
+                autoFocus
                 required
               />
             </div>

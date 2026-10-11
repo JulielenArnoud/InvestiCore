@@ -123,6 +123,7 @@ export function Register() {
                 minLength={2}
                 maxLength={120}
                 aria-describedby="name-hint"
+                autoFocus
                 required
               />
 
