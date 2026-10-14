@@ -355,3 +355,31 @@ def test_api_register_activity_unauthorized_investigator(client):
     # Tarefa 1 está atribuída ao investigador 100, investigador 999 tenta registrar
     resp = client.post("/api/v1/tasks/1/activities?investigator_id=999", json=payload)
     assert resp.status_code == 403
+
+
+def test_api_list_task_and_investigator_activities(client):
+    """
+    Testa a listagem de atividades por tarefa e por investigador.
+    """
+    payload = {
+        "description": "Atividade de teste para listagem",
+        "activity_date": "2026-09-20",
+        "start_time": "10:00:00",
+        "end_time": "12:00:00",
+        "notes": "Notas da listagem",
+        "location": "Local Alfa",
+    }
+    create_resp = client.post("/api/v1/tasks/1/activities?investigator_id=100", json=payload)
+    assert create_resp.status_code == 201
+
+    # Listar por tarefa
+    task_resp = client.get("/api/v1/tasks/1/activities")
+    assert task_resp.status_code == 200
+    task_activities = task_resp.json()
+    assert any(a["description"] == "Atividade de teste para listagem" for a in task_activities)
+
+    # Listar por investigador
+    my_resp = client.get("/api/v1/tasks/activities/my?investigator_id=100")
+    assert my_resp.status_code == 200
+    my_activities = my_resp.json()
+    assert any(a["description"] == "Atividade de teste para listagem" for a in my_activities)

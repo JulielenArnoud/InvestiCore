@@ -1,4 +1,4 @@
-﻿import { Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
@@ -13,6 +13,10 @@ import EvidenceWorkspace from "./pages/EvidenceWorkspace";
 import { ForensicExtraction } from "./pages/ForensicExtraction";
 import { InvestigatorTasks } from "./pages/InvestigatorTasks";
 import { ReportsApproval } from "./pages/ReportsApproval";
+import RegisterExpenseWorkspace from "./components/RegisterExpenseWorkspace";
+import GenerateInvoiceWorkspace from "./components/GenerateInvoiceWorkspace";
+import ClientInvoicesWorkspace from "./components/ClientInvoicesWorkspace";
+import RegisterFieldActivityWorkspace from "./components/RegisterFieldActivityWorkspace";
 import "./App.css";
 
 function Placeholder({ title }) {
@@ -23,6 +27,10 @@ const PATH_COMPONENTS = {
   "/solicitar-investigacao": InvestigationRequestForm,
   "/criar-dossie": DossierWorkspace,
   "/atribuir-tarefas": AssignTaskForm,
+  "/registrar-despesas": RegisterExpenseWorkspace,
+  "/gerar-faturas": GenerateInvoiceWorkspace,
+  "/consultar-faturas": ClientInvoicesWorkspace,
+  "/registrar-atividades": RegisterFieldActivityWorkspace,
   "/enviar-evidencias": EvidenceWorkspace,
   "/consultar-evidencias": EvidenceWorkspace,
   "/extracao-forense": ForensicExtraction,

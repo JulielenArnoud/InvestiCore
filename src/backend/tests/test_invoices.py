@@ -220,3 +220,55 @@ def test_api_list_invoices_endpoints(db_session):
     assert response.status_code == 404
 
     app.dependency_overrides.clear()
+
+
+def test_api_generate_invoice_flow(db_session):
+    """
+    Testa UC04:
+    - Prévia de faturamento
+    - Geração de fatura com consolidação de despesas
+    - Listagem de todas as faturas
+    """
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.infrastructure.database.session import get_db
+    from app.infrastructure.database.models.expense_model import ExpenseModel
+
+    def override_get_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+    client = TestClient(app)
+
+    # Cria uma despesa não faturada no caso 1
+    new_exp = ExpenseModel(
+        case_id=1,
+        description="Material de perícia",
+        amount=350.0,
+        date=date(2026, 3, 20),
+        expense_type="OUTROS",
+    )
+    db_session.add(new_exp)
+    db_session.commit()
+
+    # 1. Prévia
+    resp_prev = client.get("/api/v1/invoices/preview/1")
+    assert resp_prev.status_code == 200
+    preview = resp_prev.json()
+    assert preview["case_id"] == 1
+    assert preview["total_expenses_amount"] == 350.0
+
+    # 2. Geração da fatura
+    resp_gen = client.post(
+        "/api/v1/invoices/generate",
+        json={"case_id": 1, "custom_amount": 500.0},
+    )
+    assert resp_gen.status_code == 201
+    inv_data = resp_gen.json()
+    assert inv_data["total_value"] == 500.0
+    assert inv_data["case_id"] == 1
+
+    # 3. Listar todas
+    resp_all = client.get("/api/v1/invoices/all")
+    assert resp_all.status_code == 200
+    assert len(resp_all.json()) >= 4

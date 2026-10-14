@@ -133,6 +133,29 @@ class TaskRepository:
             for activity in activities
         )
 
+
+    def get_activities_by_task(
+        self,
+        task_id: int,
+    ) -> List[FieldActivityModel]:
+        return (
+            self.db.query(FieldActivityModel)
+            .filter(FieldActivityModel.task_id == task_id)
+            .order_by(FieldActivityModel.activity_date.desc(), FieldActivityModel.start_time.desc())
+            .all()
+        )
+
+    def get_activities_by_investigator(
+        self,
+        investigator_id: int,
+    ) -> List[FieldActivityModel]:
+        return (
+            self.db.query(FieldActivityModel)
+            .filter(FieldActivityModel.investigator_id == investigator_id)
+            .order_by(FieldActivityModel.activity_date.desc(), FieldActivityModel.start_time.desc())
+            .all()
+        )
+
     def save_activity(
         self,
         activity_model: FieldActivityModel,

@@ -80,13 +80,42 @@ def create_task(
     dependencies=[Depends(require_role(Role.INVESTIGATOR, Role.HEAD_OF_INVESTIGATION))],
     response_model=List[TaskResponseDTO],
     summary="Listar tarefas do investigador (UC20)",
-    description="Retorna as tarefas atribuídas ao investigador.",
+    description="Retorna as tarefas atribuídas ao investigador ou todas se não filtrado.",
 )
 def list_tasks(
-    investigator_id: Annotated[int, Query(description="ID do investigador")],
-    use_case: Annotated[ListInvestigatorTasksUseCase, Depends(get_list_tasks_use_case)],
+    investigator_id: Annotated[int | None, Query(description="ID do investigador")] = None,
+    use_case: Annotated[ListInvestigatorTasksUseCase, Depends(get_list_tasks_use_case)] = None,
+    repo: Annotated[TaskRepository, Depends(get_task_repo)] = None,
 ):
-    return use_case.execute(investigator_id=investigator_id)
+    if investigator_id is not None:
+        return use_case.execute(investigator_id=investigator_id)
+    return repo.list_all()
+
+
+@router.get(
+    "/activities/my",
+    response_model=List[FieldActivityResponseDTO],
+    summary="Listar atividades do investigador (UC10)",
+    description="Retorna todas as atividades de campo registradas pelo investigador.",
+)
+def list_my_activities(
+    investigator_id: Annotated[int, Query(description="ID do investigador")],
+    repo: Annotated[TaskRepository, Depends(get_task_repo)],
+):
+    return repo.get_activities_by_investigator(investigator_id)
+
+
+@router.get(
+    "/{task_id}/activities",
+    response_model=List[FieldActivityResponseDTO],
+    summary="Listar atividades da tarefa (UC10 / Issue #24)",
+    description="Retorna o histórico de atividades de campo de uma tarefa.",
+)
+def list_task_activities(
+    task_id: Annotated[int, Path(description="ID da tarefa")],
+    repo: Annotated[TaskRepository, Depends(get_task_repo)],
+):
+    return repo.get_activities_by_task(task_id)
 
 
 @router.post(
