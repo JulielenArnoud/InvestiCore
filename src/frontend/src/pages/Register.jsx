@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerRequest } from "../lib/api";
+import { PasswordInput } from "../components/PasswordInput";
 import "./Register.css";
 
 // Espelha a validação de nome do backend (RegisterRequest.validate_name,
@@ -90,8 +91,7 @@ export function Register() {
           </div>
              
           <p className="register-brand-full-name">
-            Sistema de Controle de Investigação <br />  
-            (Agência de Detetives)
+            Controle de investigações da agência de detetives
           </p>
 
           <div className="register-header">
@@ -155,9 +155,8 @@ export function Register() {
                 Senha
               </label>
 
-              <input
+              <PasswordInput
                 id="password"
-                type="password"
                 value={password}
                 onChange={(event) =>
                   setPassword(event.target.value)
@@ -171,7 +170,7 @@ export function Register() {
               />
 
               <p className="password-hint" id="password-hint">
-                A senha deve possuir de 8 a 128 caracteres.
+                A senha deve possuir no mínimo 8 caracteres.
               </p>
             </div>
 
@@ -180,9 +179,8 @@ export function Register() {
                 Confirmar senha
               </label>
 
-              <input
+              <PasswordInput
                 id="passwordConfirmation"
-                type="password"
                 value={passwordConfirmation}
                 onChange={(event) =>
                   setPasswordConfirmation(

@@ -6,6 +6,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { PasswordInput } from "../components/PasswordInput";
 import "./Login.css";
 
 export function Login() {
@@ -72,8 +73,7 @@ export function Login() {
           </div>              
 
           <p className="brand-full-name">
-            Sistema de Controle de Investigação <br />
-            (Agência de Detetives)
+            Controle de investigações da agência de detetives
           </p>
 
           <div className="login-header">
@@ -104,9 +104,8 @@ export function Login() {
 
             <div className="form-field">
               <label htmlFor="password">Senha</label>
-              <input
+              <PasswordInput
                 id="password"
-                type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="Digite sua senha"

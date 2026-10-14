@@ -12,6 +12,7 @@
 
 .investigation-request-form h2 {
   text-align: left;
+  color: var(--color-text);
 }
 
 .investigation-request-intro {
