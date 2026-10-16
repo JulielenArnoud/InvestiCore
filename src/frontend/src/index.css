@@ -36,3 +36,23 @@ button {
   white-space: nowrap;
   border: 0;
 }
+
+/* Cartões de fundo branco dentro do layout escuro: texto escuro.
+   O .app-layout define texto claro, que seria herdado e sumiria no branco. */
+.assign-task-form,
+.assign-task-list,
+.dossie-form,
+.dossie-panel,
+.investigation-request-form,
+.investigation-request-confirmation,
+.summary-card,
+.summary-chart,
+.timeline-card,
+.evidence-card,
+.extraction-card,
+.tasks-empty,
+.task-card,
+.triage-empty,
+.triage-card {
+  color: var(--color-text);
+}
