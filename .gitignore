@@ -36,3 +36,5 @@ node_modules/
 dist/
 conflitos*.txt
 dev_*.txt
+
+*.db
