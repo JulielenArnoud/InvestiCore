@@ -25,7 +25,6 @@ from app.presentation.api.v1.investigation_requests import (
 from app.presentation.api.v1.reports import router as diligence_reports_router
 from app.presentation.api.v1.task_assignments import router as task_assignments_router
 from app.presentation.api.v1.tasks import router as api_v1_tasks_router
-from app.presentation.api.v1.expenses import router as expenses_router
 
 
 @asynccontextmanager
@@ -63,7 +62,6 @@ app.include_router(auth_router)
 app.include_router(billing_router, prefix="/api/v1")
 app.include_router(diligence_reports_router, prefix="/api/v1")
 app.include_router(api_v1_tasks_router, prefix="/api/v1")
-app.include_router(expenses_router, prefix="/api/v1")
 app.include_router(investigation_requests_router, prefix="/api/v1")
 app.include_router(dossiers_router, prefix="/api/v1")
 app.include_router(investigated_entities_router, prefix="/api/v1")
