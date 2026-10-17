@@ -34,3 +34,5 @@ node_modules/
 
 # Build do frontend
 dist/
+conflitos*.txt
+dev_*.txt
