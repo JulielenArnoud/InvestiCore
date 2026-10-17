@@ -2,8 +2,10 @@ from typing import Annotated, List
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
+from app.auth.dependencies import require_role
+from app.domain.roles import Role
 from app.infrastructure.database.session import get_db
-from app.infrastructure.database.repositories.task_repository import TaskRepository
+from app.infrastructure.repositories.sqlalchemy_task_repository import TaskRepository
 from app.application.use_cases.register_field_activity_use_case import (
     RegisterFieldActivityUseCase,
 )
@@ -23,7 +25,7 @@ router = APIRouter(prefix="/tasks", tags=["Tasks"])
 
 def get_task_repo(db: Annotated[Session, Depends(get_db)]) -> TaskRepository:
     """
-    Injeção de dependência do repositório de tarefas.
+    Dependency injection for the task repository.
     """
     return TaskRepository(db)
 
@@ -32,7 +34,7 @@ def get_register_activity_use_case(
     repo: Annotated[TaskRepository, Depends(get_task_repo)],
 ) -> RegisterFieldActivityUseCase:
     """
-    Injeção de dependência do caso de uso de registro de atividades de campo.
+    Dependency injection for the field activity registration use case.
     """
     return RegisterFieldActivityUseCase(repo)
 
@@ -41,7 +43,7 @@ def get_create_task_use_case(
     repo: Annotated[TaskRepository, Depends(get_task_repo)],
 ) -> CreateTaskUseCase:
     """
-    Injeção de dependência do caso de uso de criação de tarefas.
+    Dependency injection for the task creation use case.
     """
     return CreateTaskUseCase(repo)
 
@@ -50,13 +52,14 @@ def get_list_tasks_use_case(
     repo: Annotated[TaskRepository, Depends(get_task_repo)],
 ) -> ListInvestigatorTasksUseCase:
     """
-    Injeção de dependência do caso de uso de listagem de tarefas do investigador.
+    Dependency injection for the investigator task listing use case.
     """
     return ListInvestigatorTasksUseCase(repo)
 
 
 @router.post(
     "/",
+    dependencies=[Depends(require_role(Role.HEAD_OF_INVESTIGATION))],
     response_model=TaskResponseDTO,
     status_code=status.HTTP_201_CREATED,
     summary="Criar tarefa (UC01)",
@@ -74,6 +77,7 @@ def create_task(
 
 @router.get(
     "/",
+    dependencies=[Depends(require_role(Role.INVESTIGATOR, Role.HEAD_OF_INVESTIGATION))],
     response_model=List[TaskResponseDTO],
     summary="Listar tarefas do investigador (UC20)",
     description="Retorna as tarefas atribuídas ao investigador.",
@@ -87,6 +91,7 @@ def list_tasks(
 
 @router.post(
     "/{task_id}/activities",
+    dependencies=[Depends(require_role(Role.INVESTIGATOR))],
     response_model=FieldActivityResponseDTO,
     status_code=status.HTTP_201_CREATED,
     summary="Registrar atividade de campo (UC10 / Issue #24)",
@@ -106,6 +111,8 @@ def register_activity(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
     except ValueError as e:
         detail_msg = str(e)
+        # O status HTTP é escolhido pelo texto da mensagem do caso de uso; alterar
+        # essas mensagens muda a resposta da API.
         if "não encontrada" in detail_msg.lower():
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail_msg)
         if "conflito de horário" in detail_msg.lower():

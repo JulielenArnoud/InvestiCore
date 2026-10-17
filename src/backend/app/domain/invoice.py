@@ -35,7 +35,7 @@ class Invoice:  # Fatura
 
     def associar_despesa(self, despesa: Expense) -> None:
         """
-        Consolida a despesa, adiciona à lista e atualiza o valor total.
+        Consolidates the expense, adds it to the list and updates the total amount.
         """
         despesa.consolidar()
         self.expenses.append(despesa)

@@ -1,4 +1,4 @@
-"""Casos de uso de tarefas (UC01 e UC20)."""
+"""Task use cases (UC01 and UC20)."""
 
 from datetime import date
 
@@ -8,7 +8,7 @@ from app.domain.task import Task
 
 
 class CreateTaskUseCase:
-    """Cria uma tarefa, valida regras de domínio e solicita sua persistência."""
+    """Creates a task, validates domain rules and requests its persistence."""
 
     def __init__(self, task_repository: TaskRepository) -> None:
         self.task_repository = task_repository
@@ -49,7 +49,7 @@ class CreateTaskUseCase:
 
 
 class ListInvestigatorTasksUseCase:
-    """Lista as tarefas atribuídas ao investigador."""
+    """Lists the tasks assigned to the investigator."""
 
     def __init__(self, task_repository: TaskRepository) -> None:
         self.task_repository = task_repository

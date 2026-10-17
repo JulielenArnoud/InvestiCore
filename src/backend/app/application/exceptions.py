@@ -11,10 +11,10 @@ class EntityNotFoundError(Exception):
 
 
 class DuplicateEntityError(Exception):
-    """Já existe uma entidade com o mesmo documento (UC22 - Cenário de Erro I).
+    """An entity with the same document already exists (UC22 - Error Scenario I).
 
-    Carrega o id da entidade existente para que a camada de aplicação possa
-    oferecer ao analista a opção de vincular o registro já cadastrado.
+    Carries the id of the existing entity so that the application layer can
+    offer the analyst the option to link the already registered record.
     """
 
     def __init__(self, document: str, existing_entity_id: int):

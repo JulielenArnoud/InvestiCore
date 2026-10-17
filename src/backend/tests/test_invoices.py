@@ -116,9 +116,9 @@ def db_session():
 
 def test_get_client_invoices_main_scenario(db_session):
     """
-    UC14 - Cenário Principal:
-    Cliente 1 deve listar todas as suas faturas (3 faturas dos seus casos)
-    e não deve ver faturas do Cliente 2.
+    UC14 - Main Scenario:
+    Client 1 must list all of their invoices (3 invoices from their cases)
+    and must not see Client 2's invoices.
     """
     repo = SqlAlchemyBillingRepository(db_session)
     use_case = GetClientInvoicesUseCase(repo)
@@ -135,8 +135,8 @@ def test_get_client_invoices_main_scenario(db_session):
 
 def test_get_client_invoices_with_filter(db_session):
     """
-    UC14 - Cenário Alternativo:
-    Filtrar faturas por status (ex: PAID).
+    UC14 - Alternative Scenario:
+    Filter invoices by status (e.g., PAID).
     """
     repo = SqlAlchemyBillingRepository(db_session)
     use_case = GetClientInvoicesUseCase(repo)
@@ -150,8 +150,8 @@ def test_get_client_invoices_with_filter(db_session):
 
 def test_get_invoice_detail_with_expenses(db_session):
     """
-    UC14 - Passo 5:
-    Exibe os detalhes da fatura com as despesas associadas.
+    UC14 - Step 5:
+    Displays the invoice details with the associated expenses.
     """
     repo = SqlAlchemyBillingRepository(db_session)
     use_case = GetInvoiceDetailUseCase(repo)
@@ -167,9 +167,9 @@ def test_get_invoice_detail_with_expenses(db_session):
 
 def test_get_invoice_detail_unauthorized_access(db_session):
     """
-    UC14 - Cenário de Erro II:
-    Cliente 1 tenta acessar a fatura 201 (que pertence ao Cliente 2).
-    O sistema deve bloquear e retornar None.
+    UC14 - Error Scenario II:
+    Client 1 tries to access invoice 201 (which belongs to Client 2).
+    The system must block it and return None.
     """
     repo = SqlAlchemyBillingRepository(db_session)
     use_case = GetInvoiceDetailUseCase(repo)
@@ -181,7 +181,7 @@ def test_get_invoice_detail_unauthorized_access(db_session):
 
 def test_api_list_invoices_endpoints(db_session):
     """
-    Testa a rota HTTP GET /api/v1/invoices e /api/v1/invoices/{invoice_id}
+    Tests the HTTP route GET /api/v1/invoices and /api/v1/invoices/{invoice_id}
     """
     from fastapi.testclient import TestClient
 

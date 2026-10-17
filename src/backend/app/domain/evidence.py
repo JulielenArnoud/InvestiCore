@@ -1,8 +1,8 @@
-"""Entidade de domínio Evidência (RF18 / UC16).
+"""Evidence domain entity (RF18 / UC16).
 
-Uma evidência é um arquivo digital (imagem, vídeo, documento) enviado
-pelo perito e vinculado a um dossiê. O arquivo original, uma vez
-armazenado, nunca é sobrescrito nem alterado.
+An evidence item is a digital file (image, video, document) submitted
+by the forensic expert and linked to a dossier. The original file, once
+stored, is never overwritten or modified.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ ALLOWED_CONTENT_TYPES = {
 
 
 class UnsupportedFileTypeError(ValueError):
-    """Cenário de Erro I do UC16: formato de arquivo não suportado."""
+    """UC16 Error Scenario I: unsupported file format."""
 
     def __init__(self, content_type: str) -> None:
         self.content_type = content_type
@@ -38,11 +38,11 @@ class UnsupportedFileTypeError(ValueError):
 
 
 class CorruptedFileError(ValueError):
-    """Cenário de Erro II do UC16: arquivo vazio ou corrompido."""
+    """UC16 Error Scenario II: empty or corrupted file."""
 
 
 class FileTooLargeError(ValueError):
-    """Cenário de Erro III do UC16: tamanho do arquivo excedido."""
+    """UC16 Error Scenario III: file size exceeded."""
 
     def __init__(self, size: int) -> None:
         self.size = size
@@ -57,7 +57,7 @@ def _utc_now() -> datetime:
 
 @dataclass(frozen=True)
 class CustodyLogEntry:
-    """Um evento da cadeia de custódia da evidência."""
+    """An event in the evidence's chain of custody."""
 
     action: str
     performed_by: str
@@ -66,13 +66,13 @@ class CustodyLogEntry:
 
 @dataclass(frozen=True)
 class Evidence:
-    """Uma evidência digital vinculada a um dossiê.
+    """A digital evidence item linked to a dossier.
 
-    A classe é imutável (frozen) e o conteúdo do arquivo é guardado
-    como bytes, um tipo nativamente imutável em Python, então uma vez
-    criada a evidência não existe operação que altere o arquivo
-    original. O checksum permite conferir a integridade a qualquer
-    momento (verify_integrity).
+    The class is immutable (frozen) and the file content is stored
+    as bytes, a natively immutable type in Python, so once the
+    evidence is created there is no operation that changes the original
+    file. The checksum allows the integrity to be verified at any
+    time (verify_integrity).
     """
 
     dossier_id: UUID
@@ -99,6 +99,8 @@ class Evidence:
         if len(self.content) > MAX_FILE_SIZE_BYTES:
             raise FileTooLargeError(len(self.content))
 
+        # A classe é frozen, então a normalização e o checksum precisam usar
+        # object.__setattr__ em vez de atribuição direta.
         object.__setattr__(self, "filename", filename)
         object.__setattr__(self, "checksum", hashlib.sha256(self.content).hexdigest())
 
@@ -107,6 +109,6 @@ class Evidence:
             object.__setattr__(self, "custody_log", (entry,))
 
     def verify_integrity(self) -> bool:
-        """Confere se o conteúdo armazenado ainda bate com o checksum original."""
+        """Checks whether the stored content still matches the original checksum."""
 
         return hashlib.sha256(self.content).hexdigest() == self.checksum

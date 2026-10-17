@@ -1,177 +1,133 @@
 .register-page {
   min-height: 100vh;
   min-height: 100dvh;
-
   display: flex;
+  background-color: var(--register-bg);
 
-  --register-primary: #0f2347;
-  --register-primary-hover: #173765;
-  --register-focus: rgba(15, 35, 71, 0.2);
+  --register-primary: #2186f3;
+  --register-primary-hover: #1474df;
+  --register-focus: rgba(33, 134, 243, 0.2);
+  
+  --register-bg: #031426;
+  --register-input-bg: #071d34;
+  --register-border: rgba(255, 255, 255, 0.1);
+  --register-text: #f5f8fc;
+  --register-text-muted: #a8b5c5;
 }
 
 /* Painel esquerdo: formulário de cadastro */
-
 .register-form-panel {
   flex: 1;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
-  background: #ffffff;
-
+  background: var(--register-bg);
   padding: 2rem;
 }
 
 .register-content {
   width: 100%;
-  max-width: 400px;
-
+  max-width: 460px;
   display: flex;
   flex-direction: column;
-
-  gap: 1.4rem;
+  gap: 1.5rem;
 }
 
 /* Identidade visual */
-
 .register-brand {
   display: flex;
   align-items: center;
-
-  gap: 0.7rem;
 }
 
-.register-brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 42px;
-  height: 42px;
-
-  border-radius: 8px;
-
-  background: var(--register-primary);
-
-  color: #ffffff;
-
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.register-brand-name {
-  color: #111827;
-
-  font-size: 1.35rem;
-  font-weight: 700;
+.register-brand-img {
+  height: 52px;
+  object-fit: contain;
 }
 
 .register-brand-full-name {
   margin: -0.6rem 0 0;
-
-  color: #6b7280;
-
-  font-size: 1.15rem;
+  color: var(--register-text-muted);
+  font-size: 1.rem;
   line-height: 1.4;
 }
 
 /* Cabeçalho do formulário */
-
 .register-header h1 {
   margin: 0 0 0.35rem;
-
-  color: #111827;
-
-  font-size: 2rem;
+  color: var(--register-text);
+  font-size: 2.3rem;
 }
 
 .register-header p {
   margin: 0;
-
-  color: #6b7280;
-
-  font-size: 1.05rem;
+  color: var(--register-text-muted);
+  font-size: 1.15rem;
   line-height: 1.5;
 }
 
 /* Formulário */
-
 .register-form {
   display: flex;
   flex-direction: column;
-
-  gap: 1.1rem;
+  gap: 1.3rem;
 }
 
 .register-form-field {
   display: flex;
   flex-direction: column;
-
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .register-form-field label {
-  color: #374151;
-
-  font-size: 1rem;
+  color: var(--register-text);
+  font-size: 1.1rem;
   font-weight: 600;
 }
 
 .register-form-field input {
   width: 100%;
-  min-height: 48px;
-
-  padding: 0.75rem 0.85rem;
-
-  border: 1px solid #d1d5db;
+  min-height: 52px;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--register-border);
   border-radius: 8px;
-
-  background-color: #ffffff;
-
-  color: #111827;
-
+  background-color: var(--register-input-bg);
+  color: var(--register-text);
   font-family: inherit;
-  font-size: 1.05rem;
-
+  font-size: 1.1rem;
   box-sizing: border-box;
-
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .register-form-field input::placeholder {
-  color: #6b7280;
+  color: #5d6f85;
 }
 
 .register-form-field input:hover {
-  border-color: #9ca3af;
+  border-color: #4da3ff;
 }
 
 .register-form-field input:focus {
   outline: none;
-
   border-color: var(--register-primary);
-
   box-shadow: 0 0 0 3px var(--register-focus);
 }
 
-/* Mensagem de erro */
+.password-hint {
+  margin: 0;
+  color: #798b9e;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
 
+/* Mensagem de erro */
 .register-error {
   margin: 0;
-
-  padding: 0.75rem 0.85rem;
-
+  padding: 0.85rem 1rem;
   border: 1px solid #fecaca;
   border-radius: 6px;
-
   background: #fef2f2;
-
   color: #b91c1c;
-
-  font-size: 1rem;
+  font-size: 1.05rem;
   line-height: 1.5;
 }
 
@@ -181,31 +137,20 @@
 }
 
 /* Botão de cadastro */
-
 .register-button {
   width: 100%;
-  min-height: 50px;
-
-  margin-top: 0.2rem;
+  min-height: 52px;
+  margin-top: 0.4rem;
   padding: 0.85rem;
-
   border: none;
   border-radius: 8px;
-
   background: var(--register-primary);
-
   color: #ffffff;
-
   font-family: inherit;
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-weight: 600;
-
   cursor: pointer;
-
-  transition:
-    background-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.1s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
 }
 
 .register-button:hover:not(:disabled) {
@@ -222,29 +167,22 @@
 }
 
 .register-button:disabled {
-  background: #64748b;
-
+  background: #356487;
   cursor: not-allowed;
-
   opacity: 0.8;
 }
 
 /* Rodapé */
-
 .register-footer {
   margin: 0;
-
-  color: #6b7280;
-
-  font-size: 1rem;
+  color: var(--register-text-muted);
+  font-size: 1.1rem;
   line-height: 1.5;
-
   text-align: center;
 }
 
 .register-footer a {
   color: var(--register-primary);
-
   font-weight: 700;
   text-decoration: none;
 }
@@ -259,83 +197,75 @@
 }
 
 /* Painel direito: informações do sistema */
-
 .register-info-panel {
-  flex: 1;
-
+  flex: 1.1;
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-
-  background: var(--register-primary);
-
+  justify-content: flex-start;
+  padding: 3rem 4rem;
+  background-color: var(--register-bg);
+  background-image: url('/01-hero-investigacao.png');
+  background-position: 75% center;
+  background-size: cover;
+  background-repeat: no-repeat;
   color: #ffffff;
+  z-index: 1;
+}
 
-  padding: 3rem;
+.register-info-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(3, 20, 38, 0.98) 0%, rgba(3, 20, 38, 0.7) 45%, rgba(3, 20, 38, 0.15) 100%);
+  z-index: -1;
 }
 
 .register-info-content {
   width: 100%;
-  max-width: 440px;
-
+  max-width: 480px;
   display: flex;
   flex-direction: column;
-
   gap: 1.1rem;
 }
 
 .register-info-eyebrow {
-  color: #ffffff;
-
-  font-size: 0.95rem;
+  color: #4da3ff;
+  font-size: 1.05rem;
   font-weight: 700;
-
   letter-spacing: 0.08em;
-
   text-transform: uppercase;
 }
 
 .register-info-content h2 {
   margin: 0;
-
   color: #ffffff;
-
-  font-size: 2.3rem;
+  font-size: 2.6rem;
   line-height: 1.3;
 }
 
 .register-info-content p {
   margin: 0;
-
-  color: #dbeafe;
-
-  font-size: 1.1rem;
+  color: #c0cbd8;
+  font-size: 1.2rem;
   line-height: 1.6;
 }
 
 /* Conteúdo disponível apenas para leitores de tela */
-
 .sr-only {
   position: absolute;
-
   width: 1px;
   height: 1px;
-
   padding: 0;
   margin: -1px;
-
   overflow: hidden;
-
   clip: rect(0, 0, 0, 0);
   clip-path: inset(50%);
-
   white-space: nowrap;
-
   border: 0;
 }
 
 /* Ajustes para telas menores */
-
 @media (max-width: 768px) {
   .register-page {
     flex-direction: column;
@@ -348,13 +278,4 @@
   .register-form-panel {
     padding: 1.7rem;
   }
-}
-
-.password-hint {
-  margin: 0;
-
-  color: #6b7280;
-
-  font-size: 1rem;
-  line-height: 1.5;
 }

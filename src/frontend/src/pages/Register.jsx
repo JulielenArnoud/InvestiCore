@@ -3,6 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { registerRequest } from "../lib/api";
 import "./Register.css";
 
+// Espelha a validação de nome do backend (RegisterRequest.validate_name,
+// em src/backend/app/auth/schemas.py).
+const NAME_PATTERN = /^[\p{L}\s'-]+$/u;
+const MIN_PASSWORD_LENGTH = 8;
+
 export function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -24,6 +29,13 @@ export function Register() {
     event.preventDefault();
 
     setError("");
+
+    if (!NAME_PATTERN.test(name.trim())) {
+      setError(
+        "O nome deve conter apenas letras, espaços, hífens ou apóstrofos.",
+      );
+      return;
+    }
 
     if (password !== passwordConfirmation) {
       setError("As senhas informadas não coincidem.");
@@ -70,20 +82,15 @@ export function Register() {
       <section className="register-form-panel">
         <div className="register-content">
           <div className="register-brand">
-            <span
-              className="register-brand-mark"
-              aria-hidden="true"
-            >
-              IC
-            </span>
-
-            <span className="register-brand-name">
-              InvestiCore
-            </span>
+            <img 
+              src="/investicore-logo-transparent.png" 
+              alt="InvestiCore" 
+              className="register-brand-img" 
+            />
           </div>
-
+             
           <p className="register-brand-full-name">
-            Sistema de Controle de Investigação
+            Sistema de Controle de Investigação <br />  
             (Agência de Detetives)
           </p>
 
@@ -115,8 +122,14 @@ export function Register() {
                 autoComplete="name"
                 minLength={2}
                 maxLength={120}
+                aria-describedby="name-hint"
+                autoFocus
                 required
               />
+
+              <p className="password-hint" id="name-hint">
+                Use apenas letras, espaços, hífens ou apóstrofos.
+              </p>
             </div>
 
             <div className="register-form-field">
@@ -151,12 +164,14 @@ export function Register() {
                 }
                 placeholder="Digite sua senha"
                 autoComplete="new-password"
-                minLength={6}
+                minLength={MIN_PASSWORD_LENGTH}
+                maxLength={128}
+                aria-describedby="password-hint"
                 required
               />
 
-              <p className="password-hint">
-                A senha deve possuir pelo menos 6 caracteres.
+              <p className="password-hint" id="password-hint">
+                A senha deve possuir de 8 a 128 caracteres.
               </p>
             </div>
 
@@ -176,7 +191,8 @@ export function Register() {
                 }
                 placeholder="Digite sua senha novamente"
                 autoComplete="new-password"
-                minLength={6}
+                minLength={MIN_PASSWORD_LENGTH}
+                maxLength={128}
                 required
               />
             </div>

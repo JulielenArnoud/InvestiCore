@@ -1,5 +1,7 @@
-"""Criptografia simétrica (Fernet: AES-128-CBC + HMAC-SHA256) de campos em repouso."""
+"""Symmetric encryption (Fernet: AES-128-CBC + HMAC-SHA256) of fields at rest."""
 
+import hashlib
+import hmac
 from functools import lru_cache
 
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
@@ -13,7 +15,7 @@ GENERATE_KEY_HINT = (
 
 
 class EncryptionKeyError(RuntimeError):
-    """A chave de criptografia está ausente ou é inválida."""
+    """The encryption key is missing or invalid."""
 
 
 @lru_cache(maxsize=8)
@@ -34,8 +36,17 @@ def _build_cipher(raw_keys: str) -> MultiFernet:
 
 
 def ensure_encryption_configured() -> None:
-    """Falha cedo (na inicialização) se a chave não estiver configurada."""
+    """Fails early (at startup) if the key is not configured."""
     _build_cipher(settings.FIELD_ENCRYPTION_KEY)
+
+
+def blind_index(value: str) -> str:
+    # Chamado só para validar a chave (levanta EncryptionKeyError se ausente ou inválida).
+    _build_cipher(settings.FIELD_ENCRYPTION_KEY)
+    # O índice cego (HMAC) usa apenas a primeira chave da lista: se ela mudar numa
+    # rotação, os índices já gravados (ex.: document_key) deixam de ser encontrados.
+    key = settings.FIELD_ENCRYPTION_KEY.split(",")[0].strip().encode("ascii")
+    return hmac.new(key, value.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 def encrypt_text(plain_text: str) -> str:

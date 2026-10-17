@@ -1,4 +1,8 @@
+from contextlib import contextmanager
+
 import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 from app.application.exceptions import (
     DuplicateEntityError,
@@ -8,12 +12,7 @@ from app.domain.investigated_entity import (
     InvestigatedEntity,
     InvestigatedEntityType,
 )
-from app.infrastructure.database import (
-    create_db_engine,
-    create_session_factory,
-    init_db,
-    session_scope,
-)
+from app.infrastructure.database.base import Base
 from app.infrastructure.database.models.investigated_entity_model import (
     InvestigatedEntityModel,
 )
@@ -28,9 +27,24 @@ def db_url(tmp_path):
 
 
 def open_db(url):
-    engine = create_db_engine(url)
-    init_db(engine)
-    return engine, create_session_factory(engine)
+    import app.infrastructure.database.models  # noqa: F401
+
+    engine = create_engine(url)
+    Base.metadata.create_all(engine)
+    return engine, sessionmaker(bind=engine, expire_on_commit=False)
+
+
+@contextmanager
+def session_scope(factory):
+    session = factory()
+    try:
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
 
 
 def new_entity(document="12.345.678/0001-90", name="Empresa XYZ Ltda"):

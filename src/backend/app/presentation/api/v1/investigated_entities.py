@@ -1,4 +1,4 @@
-﻿"""Rotas HTTP de Entidade Investigada (RF22 / UC22)."""
+﻿"""HTTP routes for Investigated Entity (RF22 / UC22)."""
 
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ from app.application.use_cases.manage_investigated_entity import (
     DuplicateInvestigatedEntityError,
     UpdateInvestigatedEntityInput,
 )
+from app.auth.dependencies import require_role
+from app.domain.roles import Role
 from app.infrastructure.repositories.in_memory_investigated_entity_repository import (
     InMemoryInvestigatedEntityRepository,
 )
@@ -32,7 +34,7 @@ router = APIRouter(
 
 @lru_cache
 def get_investigated_entity_repository() -> InvestigatedEntityRepository:
-    """Fornece o repositório de entidades em memória para a API."""
+    """Provides the in-memory entity repository for the API."""
 
     return InMemoryInvestigatedEntityRepository()
 
@@ -47,6 +49,7 @@ def get_manage_investigated_entity_use_case(
 
 @router.post(
     "",
+    dependencies=[Depends(require_role(Role.BACKOFFICE_ANALYST))],
     response_model=InvestigatedEntityResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Cadastrar uma entidade investigada",
@@ -87,6 +90,7 @@ def create_investigated_entity(
 
 @router.put(
     "/{entity_id}",
+    dependencies=[Depends(require_role(Role.BACKOFFICE_ANALYST))],
     response_model=InvestigatedEntityResponse,
     summary="Editar uma entidade investigada",
 )
@@ -127,6 +131,7 @@ def update_investigated_entity(
 
 @router.get(
     "",
+    dependencies=[Depends(require_role(Role.BACKOFFICE_ANALYST))],
     response_model=list[InvestigatedEntityResponse],
     summary="Listar entidades investigadas cadastradas",
 )

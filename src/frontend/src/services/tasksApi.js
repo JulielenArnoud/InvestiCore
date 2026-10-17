@@ -1,7 +1,7 @@
 // Serviço responsável por conversar com o endpoint de Tarefa da API
 // (RF01 / UC01, ver Issue 22 no backend).
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
+import { authFetch } from '../lib/api'
 
 export class TaskApiError extends Error {
   constructor(message, status) {
@@ -21,7 +21,7 @@ async function parseError(response) {
 // investigador. requestedByRole vem do perfil do usuário logado
 // (ver AuthContext), é a checagem provisória até a Issue 17 cobrir
 // autorização de verdade no backend.
-export async function assignTask({
+export async function assignTask(token, {
   dossierId,
   title,
   description,
@@ -33,7 +33,7 @@ export async function assignTask({
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/api/v1/task-assignments`, {
+    response = await authFetch(`/api/v1/task-assignments`, token, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -58,11 +58,11 @@ export async function assignTask({
 }
 
 // Lista as tarefas registradas.
-export async function listTasks() {
+export async function listTasks(token) {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/api/v1/task-assignments`)
+    response = await authFetch(`/api/v1/task-assignments`, token)
   } catch {
     throw new TaskApiError('Não foi possível carregar as tarefas.')
   }

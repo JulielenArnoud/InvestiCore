@@ -1,4 +1,4 @@
-"""Schemas Pydantic usados pelas rotas de evidência."""
+"""Pydantic schemas used by the evidence routes."""
 
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ from app.domain.evidence import Evidence
 
 
 class EvidenceResponse(BaseModel):
-    """Formato de resposta com os metadados da evidência.
+    """Response format with the evidence metadata.
 
-    Não inclui o conteúdo binário do arquivo, isso só é entregue pelo
-    endpoint de download.
+    Does not include the binary content of the file; that is only delivered by the
+    download endpoint.
     """
 
     id: UUID
@@ -42,7 +42,7 @@ class EvidenceResponse(BaseModel):
 
 
 class AuditLogEntryResponse(BaseModel):
-    """Formato de resposta de um registro da trilha de auditoria."""
+    """Response format of an audit trail record."""
 
     id: UUID
     evidence_id: UUID

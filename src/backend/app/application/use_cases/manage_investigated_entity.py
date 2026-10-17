@@ -1,4 +1,4 @@
-﻿"""Caso de uso de criação e atualização de Entidade Investigada (RF22 / UC22)."""
+﻿"""Use case for creating and updating an Investigated Entity (RF22 / UC22)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from app.domain.investigated_entity import InvestigatedEntity, InvestigatedEntit
 
 
 class DuplicateInvestigatedEntityError(Exception):
-    """Levantada quando já existe uma entidade com o mesmo documento."""
+    """Raised when an entity with the same document already exists."""
 
     def __init__(self, existing_entity: InvestigatedEntity) -> None:
         self.existing_entity = existing_entity
@@ -23,7 +23,7 @@ class DuplicateInvestigatedEntityError(Exception):
 
 @dataclass
 class CreateInvestigatedEntityInput:
-    """Dados para cadastrar uma nova entidade investigada."""
+    """Data to register a new investigated entity."""
 
     name: str
     entity_type: InvestigatedEntityType
@@ -33,7 +33,7 @@ class CreateInvestigatedEntityInput:
 
 @dataclass
 class UpdateInvestigatedEntityInput:
-    """Dados para editar uma entidade investigada já existente."""
+    """Data to edit an existing investigated entity."""
 
     entity_id: int
     name: str
@@ -42,7 +42,7 @@ class UpdateInvestigatedEntityInput:
 
 
 class CreateOrUpdateInvestigatedEntityUseCase:
-    """Cadastra uma nova entidade investigada ou edita uma existente."""
+    """Registers a new investigated entity or edits an existing one."""
 
     def __init__(self, repository: InvestigatedEntityRepository) -> None:
         self._repository = repository

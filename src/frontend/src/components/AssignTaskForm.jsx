@@ -20,7 +20,7 @@ const EMPTY_FORM = {
 }
 
 function AssignTaskForm() {
-  const { user } = useAuth()
+  const { user, token } = useAuth()
 
   const [dossiers, setDossiers] = useState([])
   const [tasks, setTasks] = useState([])
@@ -30,13 +30,13 @@ function AssignTaskForm() {
   const [lastCreatedTask, setLastCreatedTask] = useState(null)
 
   const refreshTasks = useCallback(() => {
-    listTasks().then(setTasks).catch(() => {})
-  }, [])
+    listTasks(token).then(setTasks).catch(() => {})
+  }, [token])
 
   useEffect(() => {
-    listDossiers().then(setDossiers).catch(() => {})
+    listDossiers(token).then(setDossiers).catch(() => {})
     refreshTasks()
-  }, [refreshTasks])
+  }, [refreshTasks, token])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -47,13 +47,15 @@ function AssignTaskForm() {
     try {
       const investigatorId = form.investigatorId.trim()
 
-      const created = await assignTask({
+      const created = await assignTask(token, {
         dossierId: form.dossierId,
         title: form.title.trim(),
         description: form.description.trim(),
         dueDate: form.dueDate,
         priority: form.priority,
         investigatorId: investigatorId ? Number(investigatorId) : null,
+        // Converte o perfil do usuário ('Head of Investigation') para o formato
+        // esperado pela checagem provisória do backend ('head_of_investigation').
         requestedByRole: (user?.role ?? '').trim().toLowerCase().replace(/\s+/g, '_'),
       })
 

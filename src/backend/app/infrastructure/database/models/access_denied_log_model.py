@@ -11,9 +11,9 @@ def _utcnow() -> datetime:
 
 
 class AccessDeniedLogModel(Base):
-    """Registro de tentativas de acesso bloqueadas por perfil (RNF-SEG-02).
+    """Record of access attempts blocked by role (RNF-SEG-02).
 
-    Tabela somente de inserção: alterar ou apagar uma linha via ORM lança erro.
+    Insert-only table: updating or deleting a row via the ORM raises an error.
     """
 
     __tablename__ = "access_denied_log"
@@ -30,6 +30,8 @@ class AccessDeniedLogModel(Base):
     )
 
 
+# Estes eventos só barram alterações feitas pela unit of work do ORM; UPDATE/DELETE
+# em massa (query.update/delete) ou SQL direto não passam por eles.
 @event.listens_for(AccessDeniedLogModel, "before_update")
 def _block_update(_mapper, _connection, _target):
     raise RuntimeError("O log de acessos negados é imutável: não pode ser alterado.")

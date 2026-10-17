@@ -1,4 +1,4 @@
-﻿"""Testes dos casos de uso de Entidade Investigada e vínculo com dossiê (RF22 / UC22)."""
+﻿"""Tests for the Investigated Entity use cases and the link with a dossier (RF22 / UC22)."""
 
 import pytest
 

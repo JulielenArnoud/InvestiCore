@@ -1,7 +1,7 @@
-"""Implementação em memória do repositório de Log de Auditoria.
+"""In-memory implementation of the Audit Log repository.
 
-Deliberadamente não expõe nenhum método que remova ou altere uma
-entrada, só append() e leituras.
+Deliberately does not expose any method that removes or changes an
+entry, only append() and reads.
 """
 
 from __future__ import annotations

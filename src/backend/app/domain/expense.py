@@ -25,6 +25,7 @@ class Expense:  # Despesa
         invoice_id: int | None = None,
         receipt: ExpenseReceipt | None = None,
     ):
+        # expense_type tem prioridade; type é mantido como alias legado.
         resolved_type = expense_type or type or "OUTROS"
         self.expense_id = expense_id
         self.description = description
@@ -39,6 +40,6 @@ class Expense:  # Despesa
 
     def consolidar(self) -> None:
         """
-        Marca a despesa como consolidada na fatura.
+        Marks the expense as consolidated in the invoice.
         """
         self.is_consolidated = True

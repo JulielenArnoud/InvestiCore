@@ -1,4 +1,4 @@
-﻿"""Caso de uso: Create Dossier (RF03 / UC03)."""
+﻿"""Use case: Create Dossier (RF03 / UC03)."""
 
 from __future__ import annotations
 
@@ -14,18 +14,18 @@ from app.domain.dossier import Dossier
 
 @dataclass
 class CreateDossierInput:
-    """Dados necessários para abrir um dossiê a partir de uma solicitação."""
+    """Data required to open a dossier from a request."""
 
     investigation_request_id: UUID
     observations: str = ""
 
 
 class CreateDossierUseCase:
-    """Cria um dossiê a partir de uma solicitação de investigação existente.
+    """Creates a dossier from an existing investigation request.
 
-    Corresponde ao cenário principal do UC03. o vínculo com
-    entidades investigadas acontece depois, através do caso de uso
-    Link Entity To Dossier (UC22).
+    Corresponds to the main scenario of UC03. The link with
+    investigated entities happens later, through the
+    Link Entity To Dossier use case (UC22).
     """
 
     def __init__(

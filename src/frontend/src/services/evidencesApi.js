@@ -1,6 +1,4 @@
-import { authFetch } from "../lib/api";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+import { API_BASE_URL, authFetch } from "../lib/api";
 
 async function readError(response) {
   const data = await response.json().catch(() => null);
@@ -48,6 +46,8 @@ export function uploadEvidence(
     formData.append("dossier_id", dossierId);
     formData.append("file", file);
 
+    // XMLHttpRequest em vez de fetch/authFetch porque só ele expõe o progresso
+    // do upload. Por isso um 401 aqui não dispara o evento auth:unauthorized.
     const request = new XMLHttpRequest();
     request.open("POST", `${API_BASE_URL}/api/v1/evidences`);
     request.setRequestHeader("Authorization", `Bearer ${token}`);
@@ -73,6 +73,7 @@ export function uploadEvidence(
       }
 
       if (request.status === 401) {
+        window.dispatchEvent(new Event("auth:unauthorized"));
         reject(new Error("Sua sessão expirou. Entre novamente."));
       } else if (request.status === 403) {
         reject(new Error("Seu perfil não tem permissão para enviar evidências."));

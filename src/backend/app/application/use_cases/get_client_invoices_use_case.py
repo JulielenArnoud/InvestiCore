@@ -4,8 +4,8 @@ from app.domain.invoice import Invoice, PaymentStatus
 
 class GetClientInvoicesUseCase:
     """
-    UC14 – Consultar Faturas (Listagem com filtros)
-    Permite ao cliente visualizar a lista de faturas relacionadas aos seus serviços prestados.
+    UC14 – Query Invoices (List with filters)
+    Allows the client to view the list of invoices related to the services provided to them.
     """
 
     def __init__(self, invoice_repository: BillingRepository):
@@ -21,9 +21,9 @@ class GetClientInvoicesUseCase:
 
 class GetInvoiceDetailUseCase:
     """
-    UC14 – Consultar Faturas (Detalhe)
-    Permite ao cliente visualizar todos os detalhes de uma fatura específica,
-    incluindo suas despesas consolidadas, garantindo validação de acesso.
+    UC14 – Query Invoices (Detail)
+    Allows the client to view all the details of a specific invoice,
+    including its consolidated expenses, ensuring access validation.
     """
 
     def __init__(self, invoice_repository: BillingRepository):

@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
+import { useAuth } from '../context/AuthContext'
 import { listInvestigationRequests } from '../services/investigationRequestsApi'
 import {
   DossierApiError,
@@ -28,6 +29,8 @@ const EMPTY_ENTITY_FORM = {
 }
 
 function DossierWorkspace() {
+  const { token } = useAuth()
+
   const [investigationRequests, setInvestigationRequests] = useState([])
   const [selectedRequestId, setSelectedRequestId] = useState('')
   const [observations, setObservations] = useState('')
@@ -45,12 +48,12 @@ function DossierWorkspace() {
   const [linkingExisting, setLinkingExisting] = useState(false)
 
   useEffect(() => {
-    listInvestigationRequests().then(setInvestigationRequests).catch(() => {})
-    listInvestigatedEntities().then(setEntities).catch(() => {})
-  }, [])
+    listInvestigationRequests(token).then(setInvestigationRequests).catch(() => {})
+    listInvestigatedEntities(token).then(setEntities).catch(() => {})
+  }, [token])
 
   const refreshEntities = () => {
-    listInvestigatedEntities().then(setEntities).catch(() => {})
+    listInvestigatedEntities(token).then(setEntities).catch(() => {})
   }
 
   const handleCreateDossier = async (event) => {
@@ -64,7 +67,7 @@ function DossierWorkspace() {
     setDossierError('')
 
     try {
-      const created = await createDossier({
+      const created = await createDossier(token, {
         investigationRequestId: selectedRequestId,
         observations,
       })
@@ -83,7 +86,7 @@ function DossierWorkspace() {
   const refreshDossier = async () => {
     if (!dossier) return
     try {
-      const updated = await getDossier(dossier.id)
+      const updated = await getDossier(token, dossier.id)
       setDossier(updated)
     } catch {
       // Se a atualização falhar, mantém o dossiê como estava.
@@ -97,14 +100,16 @@ function DossierWorkspace() {
     setDuplicateEntity(null)
 
     try {
-      const created = await createInvestigatedEntity({
+      const created = await createInvestigatedEntity(token, {
         name: entityForm.name.trim(),
         entityType: entityForm.entityType,
         document: entityForm.document.trim(),
         address: entityForm.address.trim(),
       })
 
-      await linkEntityToDossier(dossier.id, created.id)
+      // Cadastro e vínculo são chamadas separadas: se o vínculo falhar, a
+      // entidade continua cadastrada, mas sem vínculo com o dossiê.
+      await linkEntityToDossier(token, dossier.id, created.id)
       setEntityForm(EMPTY_ENTITY_FORM)
       refreshEntities()
       await refreshDossier()
@@ -128,7 +133,7 @@ function DossierWorkspace() {
     if (!duplicateEntity) return
     setEntitySubmitting(true)
     try {
-      await linkEntityToDossier(dossier.id, duplicateEntity.id)
+      await linkEntityToDossier(token, dossier.id, duplicateEntity.id)
       setEntityForm(EMPTY_ENTITY_FORM)
       setDuplicateEntity(null)
       setEntityError('')
@@ -150,7 +155,7 @@ function DossierWorkspace() {
 
     setLinkingExisting(true)
     try {
-      await linkEntityToDossier(dossier.id, selectedExistingEntityId)
+      await linkEntityToDossier(token, dossier.id, selectedExistingEntityId)
       setSelectedExistingEntityId('')
       await refreshDossier()
     } catch (error) {

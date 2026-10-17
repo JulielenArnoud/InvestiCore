@@ -1,7 +1,7 @@
-﻿"""Entidade de domínio da Solicitação de Investigação (RF09 / UC09).
+﻿"""Domain entity of the Investigation Request (RF09 / UC09).
 
-Não depende de banco de dados, framework web ou qualquer detalhe de
-infraestrutura, conforme o RNF-MAN-01.
+It does not depend on a database, web framework or any
+infrastructure detail, in accordance with RNF-MAN-01.
 """
 
 from __future__ import annotations
@@ -16,25 +16,25 @@ MAX_CLIENT_NAME_LENGTH = 200
 
 
 class RequestStatus(str, Enum):
-    """Estado da solicitação dentro do fluxo do MVP."""
+    """State of the request within the MVP flow."""
 
     PENDING = "pending"
     UNDER_REVIEW = "under_review"
 
 
 def _utc_now() -> datetime:
-    """Retorna o instante atual em UTC, com fuso horário explícito."""
+    """Returns the current instant in UTC, with an explicit time zone."""
 
     return datetime.now(timezone.utc)
 
 
 @dataclass(frozen=True)
 class InvestigationRequest:
-    """Uma solicitação de investigação enviada por um cliente.
+    """An investigation request submitted by a client.
 
-    O cliente pode optar por não se identificar, conforme o cenário
-    alternativo do UC09, então client_name é opcional. created_at é
-    definido na criação e nunca deve ser alterado depois, conforme o
+    The client may choose not to identify themselves, according to the
+    alternative scenario of UC09, so client_name is optional. created_at is
+    set at creation and must never be changed afterwards, in accordance with
     RNF-LEG-09.
     """
 

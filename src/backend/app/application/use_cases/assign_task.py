@@ -1,4 +1,4 @@
-"""Caso de uso: Assign Task (RF01 / UC01)."""
+"""Use case: Assign Task (RF01 / UC01)."""
 
 from __future__ import annotations
 
@@ -14,26 +14,26 @@ HEAD_OF_INVESTIGATION_ROLE = "head_of_investigation"
 
 
 class UnauthorizedRoleError(Exception):
-    """Levantada quando quem chama não tem o perfil Chefe de Investigação.
+    """Raised when the caller does not have the Head of Investigation role.
 
-    Esta é uma checagem provisória baseada em um campo enviado pelo
-    cliente (requested_by_role), não em autenticação de verdade. O
-    controle de acesso real (RBAC/ABAC) é escopo da Issue 17, que
-    ainda não foi implementada. Quando ela existir, esta checagem
-    deve ser substituída pela identidade do usuário autenticado.
+    This is a provisional check based on a field sent by the
+    client (requested_by_role), not on real authentication. The
+    actual access control (RBAC/ABAC) is in the scope of Issue 17, which
+    has not been implemented yet. Once it exists, this check
+    should be replaced by the identity of the authenticated user.
     """
 
 
 class InvestigatorAtCapacityError(Exception):
-    """Levantada quando o investigador já tem 3 tarefas ativas.
+    """Raised when the investigator already has 3 active tasks.
 
-    Corresponde ao Cenário de Exceção II do UC01.
+    Corresponds to Exception Scenario II of UC01.
     """
 
 
 @dataclass
 class AssignTaskInput:
-    """Dados necessários para criar (e opcionalmente atribuir) uma tarefa."""
+    """Data required to create (and optionally assign) a task."""
 
     dossier_id: UUID
     title: str
@@ -45,8 +45,8 @@ class AssignTaskInput:
 
 
 class AssignTaskUseCase:
-    """Cria uma tarefa vinculada a um caso, atribuindo-a a um investigador
-    ou deixando-a sem atribuição, conforme o UC01.
+    """Creates a task linked to a case, assigning it to an investigator
+    or leaving it unassigned, according to UC01.
     """
 
     def __init__(

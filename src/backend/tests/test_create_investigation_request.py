@@ -1,4 +1,4 @@
-﻿"""Testes do caso de uso Create Investigation Request (RF09 / UC09)."""
+﻿"""Tests for the Create Investigation Request use case (RF09 / UC09)."""
 
 import pytest
 

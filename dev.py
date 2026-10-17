@@ -15,6 +15,8 @@ def start_process(command, working_directory):
         "cwd": working_directory,
     }
 
+    # No Windows, cada serviço ganha um grupo de processos próprio: o Ctrl+C do
+    # terminal não é repassado direto a eles e o encerramento fica com stop_process.
     if sys.platform == "win32":
         process_options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
 
@@ -28,6 +30,8 @@ def stop_process(process):
     if process.poll() is not None:
         return
 
+    # taskkill /T encerra também os processos filhos (o uvicorn com --reload e o
+    # npm abrem subprocessos que sobrariam com um terminate simples).
     if sys.platform == "win32":
         subprocess.run(
             [

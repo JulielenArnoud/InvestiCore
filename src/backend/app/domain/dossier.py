@@ -1,7 +1,7 @@
-﻿"""Entidade de domínio Dossiê (RF03 / UC03).
+﻿"""Dossier domain entity (RF03 / UC03).
 
-Um dossiê é criado a partir de uma solicitação de investigação já
-aceita e reúne as entidades investigadas relacionadas ao caso.
+A dossier is created from an already accepted investigation
+request and gathers the investigated entities related to the case.
 """
 
 from __future__ import annotations
@@ -19,10 +19,10 @@ def _utc_now() -> datetime:
 
 @dataclass
 class Dossier:
-    """Um dossiê de investigação vinculado a uma solicitação de origem.
+    """An investigation dossier linked to an originating request.
 
-    linked_entity_ids guarda os IDs inteiros das entidades investigadas
-    vinculadas. As entidades ficam em seu próprio repositório.
+    linked_entity_ids holds the integer IDs of the linked investigated
+    entities. The entities live in their own repository.
     """
 
     investigation_request_id: UUID
@@ -42,7 +42,7 @@ class Dossier:
             )
 
     def add_observation(self, text: str) -> None:
-        """Acrescenta uma observação sem apagar as anteriores."""
+        """Appends an observation without erasing the previous ones."""
 
         text = (text or "").strip()
         if not text:
@@ -50,7 +50,7 @@ class Dossier:
         self.observations = f"{self.observations}\n{text}".strip()
 
     def link_entity(self, entity_id: int) -> None:
-        """Vincula uma entidade investigada, evitando duplicidade."""
+        """Links an investigated entity, avoiding duplicates."""
 
         if entity_id not in self.linked_entity_ids:
             self.linked_entity_ids.append(entity_id)

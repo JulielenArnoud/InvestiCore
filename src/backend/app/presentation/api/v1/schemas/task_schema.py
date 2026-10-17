@@ -1,4 +1,4 @@
-"""Schemas Pydantic usados pelas rotas de tarefa."""
+"""Pydantic schemas used by the task routes."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from app.domain.task import Task, TaskPriority, TaskStatus
 
 
 class AssignTaskBody(BaseModel):
-    """Corpo esperado no POST /tasks."""
+    """Body expected in POST /tasks."""
 
     dossier_id: UUID = Field(description="Id do dossiê (caso) ao qual a tarefa pertence.")
     title: str = Field(min_length=1)
@@ -31,7 +31,7 @@ class AssignTaskBody(BaseModel):
 
 
 class TaskResponse(BaseModel):
-    """Formato de resposta com os dados da tarefa."""
+    """Response format with the task data."""
 
     id: UUID
     dossier_id: UUID
