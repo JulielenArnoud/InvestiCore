@@ -48,13 +48,13 @@ export function TriagemSolicitacoes() {
     setLoading(true);
     setError("");
     try {
-      setRequests(await listInvestigationRequests());
+      setRequests(await listInvestigationRequests(token));
     } catch (loadError) {
       setError(loadError.message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     load();
