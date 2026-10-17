@@ -30,6 +30,10 @@ class Settings:
         "REPORT_ATTACHMENT_DIR",
         str(_BACKEND_DIRECTORY / "var" / "report-attachments"),
     )
+    EXPENSE_RECEIPT_DIR: str = os.getenv(
+        "EXPENSE_RECEIPT_DIR",
+        str(_BACKEND_DIRECTORY / "var" / "expense-receipts"),
+    )
     # Chave(s) Fernet para criptografia de campos em repouso (RNF-SEG-03).
     # Aceita várias chaves separadas por vírgula: a primeira criptografa e
     # todas descriptografam (permite rotacionar a chave sem perder dados).

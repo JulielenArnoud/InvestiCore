@@ -1,5 +1,7 @@
 """SQLAlchemy repository for diligence reports and their workflow aggregate."""
 
+from decimal import Decimal
+
 from sqlalchemy.orm import Session, joinedload
 
 from app.application.ports.diligence_report_repository import (
@@ -23,7 +25,6 @@ from app.infrastructure.database.models.diligence_report_model import (
     DiligenceReportModel,
 )
 from app.infrastructure.database.models.expense_model import ExpenseModel
-from app.infrastructure.database.models.invoice_model import InvoiceModel
 from app.infrastructure.database.models.report_access_model import (
     ReportAccessModel,
 )
@@ -57,8 +58,7 @@ class DiligenceReportRepository(DiligenceReportRepositoryPort):
         if not expense_ids:
             return []
         rows = (
-            self.db.query(ExpenseModel, InvoiceModel.case_id)
-            .join(InvoiceModel, InvoiceModel.id == ExpenseModel.invoice_id)
+            self.db.query(ExpenseModel, ExpenseModel.case_id)
             .filter(ExpenseModel.id.in_(expense_ids))
             .all()
         )
@@ -67,7 +67,7 @@ class DiligenceReportRepository(DiligenceReportRepositoryPort):
                 expense_id=expense.id,
                 case_id=case_id,
                 description=expense.description,
-                amount=expense.amount,
+                amount=Decimal(expense.amount),
                 expense_date=expense.date,
                 expense_type=expense.expense_type,
             )

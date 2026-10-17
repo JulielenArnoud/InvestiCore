@@ -77,6 +77,45 @@ Ao subir, as tabelas do banco `investicore.db` são criadas automaticamente. Par
 uv run python -m app.seed
 ```
 
+### Despesas e faturamento (UC07, UC04 e UC14)
+
+Em banco SQLite já existente, aplique primeiro a migração que associa as
+despesas legadas ao caso da fatura, permite despesas ainda não faturadas e
+adiciona os metadados de comprovante e as horas informativas da fatura:
+
+```powershell
+uv run alembic upgrade head
+```
+
+Banco novo continua sendo criado pela inicialização normal da API. Não apague o
+banco para aplicar a migração: os lançamentos e faturas existentes são
+preservados. Comprovantes são guardados fora do banco em `var/expense-receipts`
+(ou no caminho definido por `EXPENSE_RECEIPT_DIR`) e cifrados com AES-256-GCM.
+Configure `FIELD_ENCRYPTION_KEY` no `.env` com uma chave Fernet persistente e
+faça backup seguro dela; sem essa chave não será possível abrir comprovantes ou
+campos pessoais cifrados.
+
+As rotas versionadas exigem JWT. Somente Back-office pode listar casos,
+registrar/listar despesas, emitir faturas e baixar comprovantes; somente o
+perfil Client pode consultar faturas. O cliente é obtido exclusivamente do
+token, portanto enviar `client_id` pelo navegador não amplia o acesso.
+
+| Método e rota | Perfil | Uso |
+| --- | --- | --- |
+| `GET /api/v1/cases` | Back-office | Casos disponíveis para faturamento |
+| `GET /api/v1/expenses?case_id={id}` | Back-office | Lançamentos do caso |
+| `POST /api/v1/expenses` | Back-office | Registrar despesa como `multipart/form-data`; comprovante opcional (PDF/JPEG/PNG, até 25 MB) |
+| `GET /api/v1/billing/cases/{id}/preview` | Back-office | Despesas pendentes, total e horas informativas |
+| `POST /api/v1/invoices` | Back-office | Emitir com JSON `{"case_id": 123}` |
+| `GET /api/v1/invoices` e `GET /api/v1/invoices/{id}` | Client | Listagem e detalhe das próprias faturas |
+| `GET /api/v1/expenses/{id}/receipt` | Back-office | Baixar comprovante autorizado |
+
+Para um teste manual sem dados fictícios na aplicação: entre com uma conta
+Back-office, registre uma despesa real em um caso existente, abra “Gerar
+Faturas” e confira que o total considera despesas (não as horas). Emita a
+fatura e depois entre com o cliente dono do caso para vê-la em “Consultar
+Faturas”. As horas do caso são exibidas apenas para informação.
+
 ## Testes
 
 ```powershell
@@ -117,5 +156,6 @@ src/backend/
 | Tarefas | `/api/v1/tasks` e `/api/v1/task-assignments` | Atribuição e acompanhamento de tarefas |
 | Extração forense | `/api/v1/forensic-extractions` | Início e acompanhamento de extrações forenses |
 | Faturas | `/api/v1/invoices` | Consulta de faturas do cliente |
+| Despesas e faturamento | `/api/v1/cases`, `/api/v1/expenses`, `/api/v1/billing` | Registro de despesas e emissão de fatura pelo Back-office |
 
 A lista completa, com todos os parâmetros e modelos de resposta, está sempre disponível em `/docs` com o servidor rodando.
