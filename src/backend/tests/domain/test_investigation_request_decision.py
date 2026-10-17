@@ -8,7 +8,10 @@ from app.domain.investigation_request import (
 
 
 def make_request() -> InvestigationRequest:
-    return InvestigationRequest(case_description="Caso de teste.")
+    return InvestigationRequest(
+        case_description="Caso de teste.",
+        consent_given=True,
+    )
 
 
 def test_accept_changes_status_and_sets_decision_date():

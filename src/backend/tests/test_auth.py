@@ -34,12 +34,19 @@ def db_fixture():
     # 'sqlite://' + StaticPool: um único banco em memória compartilhado por todas
     # as conexões do teste (inclusive as abertas pelo TestClient).
     engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
     )
+
     import app.infrastructure.database.models  # noqa: F401
 
     Base.metadata.create_all(engine)
-    testing_session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    testing_session = sessionmaker(
+        bind=engine,
+        autoflush=False,
+        expire_on_commit=False,
+    )
     with testing_session() as session:
         yield session
 
@@ -67,7 +74,8 @@ def users_fixture(db: Session):
 
 def _token(client: TestClient, role: Role) -> str:
     response = client.post(
-        "/auth/login", json={"email": USERS[role], "password": PASSWORD}
+        "/auth/login",
+        json={"email": USERS[role], "password": PASSWORD},
     )
     assert response.status_code == 200
     return response.json()["access_token"]
@@ -80,7 +88,10 @@ def _auth(token: str) -> dict:
 def test_login_with_correct_credentials(client: TestClient, users):
     response = client.post(
         "/auth/login",
-        json={"email": USERS[Role.HEAD_OF_INVESTIGATION], "password": PASSWORD},
+        json={
+            "email": USERS[Role.HEAD_OF_INVESTIGATION],
+            "password": PASSWORD,
+        },
     )
     assert response.status_code == 200
     body = response.json()
@@ -96,10 +107,17 @@ def test_login_with_wrong_password_fails(client: TestClient, users):
     assert response.status_code == 401
 
 
-def test_register_creates_client_persisted_in_database(client: TestClient, db: Session):
+def test_register_creates_client_persisted_in_database(
+    client: TestClient,
+    db: Session,
+):
     response = client.post(
         "/auth/register",
-        json={"name": "Maria Silva", "email": "Maria@Exemplo.com", "password": PASSWORD},
+        json={
+            "name": "Maria Silva",
+            "email": "Maria@Exemplo.com",
+            "password": PASSWORD,
+        },
     )
     assert response.status_code == 201
     assert response.json()["role"] == "Client"
@@ -113,15 +131,26 @@ def test_register_creates_client_persisted_in_database(client: TestClient, db: S
 def test_register_duplicate_email_returns_409(client: TestClient, users):
     response = client.post(
         "/auth/register",
-        json={"name": "Outra Pessoa", "email": USERS[Role.CLIENT], "password": PASSWORD},
+        json={
+            "name": "Outra Pessoa",
+            "email": USERS[Role.CLIENT],
+            "password": PASSWORD,
+        },
     )
     assert response.status_code == 409
 
 
-def test_register_rejects_password_shorter_than_eight_characters(client: TestClient, db: Session):
+def test_register_rejects_password_shorter_than_eight_characters(
+    client: TestClient,
+    db: Session,
+):
     response = client.post(
         "/auth/register",
-        json={"name": "Maria Silva", "email": "maria@exemplo.com", "password": "1234567"},
+        json={
+            "name": "Maria Silva",
+            "email": "maria@exemplo.com",
+            "password": "1234567",
+        },
     )
     assert response.status_code == 422
     assert db.execute(select(UserModel)).scalars().all() == []
@@ -130,13 +159,19 @@ def test_register_rejects_password_shorter_than_eight_characters(client: TestCli
 def test_login_response_includes_user_id(client: TestClient, users):
     response = client.post(
         "/auth/login",
-        json={"email": USERS[Role.INVESTIGATOR], "password": PASSWORD},
+        json={
+            "email": USERS[Role.INVESTIGATOR],
+            "password": PASSWORD,
+        },
     )
     assert isinstance(response.json()["user"]["id"], int)
 
 
 def test_me_returns_the_authenticated_user(client: TestClient, users):
-    response = client.get("/auth/me", headers=_auth(_token(client, Role.CLIENT)))
+    response = client.get(
+        "/auth/me",
+        headers=_auth(_token(client, Role.CLIENT)),
+    )
     assert response.status_code == 200
     assert response.json()["email"] == USERS[Role.CLIENT]
     assert client.get("/auth/me").status_code == 401
@@ -148,16 +183,27 @@ def test_no_token_is_blocked(client: TestClient):
 
 
 @pytest.mark.parametrize("path,allowed_role", PROTECTED_ROUTES.items())
-def test_only_the_authorized_role_passes(client: TestClient, users, path, allowed_role):
+def test_only_the_authorized_role_passes(
+    client: TestClient,
+    users,
+    path,
+    allowed_role,
+):
     for role in Role:
-        response = client.get(path, headers=_auth(_token(client, role)))
+        response = client.get(
+            path,
+            headers=_auth(_token(client, role)),
+        )
         expected = 200 if role == allowed_role else 403
         assert response.status_code == expected, f"{role.value} em {path}"
 
 
 def test_denied_access_is_logged(client: TestClient, users, db: Session):
     token = _token(client, Role.INVESTIGATOR)
-    response = client.get("/api/v1/task-assignments", headers=_auth(token))
+    response = client.get(
+        "/api/v1/task-assignments",
+        headers=_auth(token),
+    )
     assert response.status_code == 403
 
     entries = db.execute(select(AccessDeniedLogModel)).scalars().all()
@@ -172,7 +218,13 @@ def test_denied_access_is_logged(client: TestClient, users, db: Session):
 
 def test_allowed_access_is_not_logged(client: TestClient, users, db: Session):
     token = _token(client, Role.HEAD_OF_INVESTIGATION)
-    assert client.get("/api/v1/task-assignments", headers=_auth(token)).status_code == 200
+    assert (
+        client.get(
+            "/api/v1/task-assignments",
+            headers=_auth(token),
+        ).status_code
+        == 200
+    )
     assert db.execute(select(AccessDeniedLogModel)).scalars().all() == []
 
 

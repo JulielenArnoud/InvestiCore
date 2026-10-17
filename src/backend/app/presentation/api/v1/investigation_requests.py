@@ -1,3 +1,4 @@
+
 """HTTP routes for investigation requests (RF09 / UC09).
 
 POST  /investigation-requests              -> client registers the request
@@ -25,7 +26,6 @@ from app.application.use_cases.decide_investigation_request import (
 )
 from app.auth.dependencies import require_role
 from app.domain.investigation_request import RequestAlreadyDecidedError
-from app.domain.models import User
 from app.domain.roles import Role
 from app.infrastructure.database.session import get_db
 from app.infrastructure.repositories.sqlalchemy_investigation_request_repository import (
@@ -70,7 +70,7 @@ def get_decide_investigation_request_use_case(
     return DecideInvestigationRequestUseCase(repository)
 
 
-# Rota pública (sem require_role): qualquer pessoa pode enviar uma solicitação.
+# Rota pública: qualquer pessoa pode enviar uma solicitação.
 @router.post(
     "",
     response_model=InvestigationRequestResponse,
@@ -92,14 +92,18 @@ def create_investigation_request(
         request = use_case.execute(input_data)
     except ValueError as error:
         # Cenário de erro I do UC09. Dado obrigatório ausente ou inválido.
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error),
+        )
 
     return InvestigationRequestResponse.from_entity(request)
 
 
+# Somente o Back-Office Analyst pode listar as solicitações.
 @router.get(
     "",
-    dependencies=[Depends(require_role(*_TRIAGE_ROLES))],
+    dependencies=[Depends(require_role(Role.BACKOFFICE_ANALYST))],
     response_model=list[InvestigationRequestResponse],
     summary="Listar solicitações registradas (uso do Back-Office Analyst)",
 )
@@ -114,8 +118,10 @@ def list_investigation_requests(
     ]
 
 
+# Ambos os perfis de triagem podem aceitar ou recusar solicitações.
 @router.patch(
     "/{request_id}/status",
+    dependencies=[Depends(require_role(*_TRIAGE_ROLES))],
     response_model=InvestigationRequestResponse,
     summary="Aceitar ou recusar uma solicitação (triagem)",
 )
@@ -125,7 +131,6 @@ def decide_investigation_request(
     use_case: DecideInvestigationRequestUseCase = Depends(
         get_decide_investigation_request_use_case
     ),
-    _user: User = Depends(require_role(*_TRIAGE_ROLES)),
 ) -> InvestigationRequestResponse:
     try:
         if body.decision == "accepted":
@@ -133,11 +138,20 @@ def decide_investigation_request(
         else:
             decided = use_case.reject(request_id, body.reason)
     except InvestigationRequestNotFoundError as error:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error))
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
+        )
     except RequestAlreadyDecidedError as error:
         # Precisa vir antes de ValueError, pois herda dele.
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error),
+        )
     except ValueError as error:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(error))
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error),
+        )
 
     return InvestigationRequestResponse.from_entity(decided)
