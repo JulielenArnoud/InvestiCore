@@ -155,7 +155,7 @@ function AssignTaskForm() {
             type="number"
             step="1"
             min="1"
-            placeholder="Deixe em branco para não atribuir agora"
+            placeholder="Investigador de teste: 4"
             value={form.investigatorId}
             onChange={(event) =>
               setForm({ ...form, investigatorId: event.target.value })
@@ -171,10 +171,7 @@ function AssignTaskForm() {
 
         {lastCreatedTask && (
           <div className="assign-task-banner-success" role="status">
-            Tarefa criada com status{' '}
-            <strong>
-              {lastCreatedTask.status === 'pending' ? 'Pendente' : 'Não atribuída'}
-            </strong>.
+            Tarefa criada com status <strong>{lastCreatedTask.status}</strong>.
           </div>
         )}
 
@@ -189,8 +186,7 @@ function AssignTaskForm() {
           <ul>
             {tasks.map((task) => (
               <li key={task.id}>
-                <strong>{task.title}</strong> — {PRIORITY_LABELS[task.priority]} —{' '}
-                {task.status === 'pending' ? 'Pendente' : 'Não atribuída'} — vence em{' '}
+                <strong>{task.title}</strong> — {task.priority} — {task.status} — vence em{' '}
                 {task.due_date}
               </li>
             ))}

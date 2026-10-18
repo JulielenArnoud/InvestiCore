@@ -92,7 +92,8 @@ export function InvestigatorTasks() {
           <article className="task-card" key={task.id}>
             <div>
               <small>{task.status}</small>
-              <h2>{task.description}</h2>
+              <h2>{task.title || task.description}</h2>
+              {task.title && <p>{task.description}</p>}
               <p>Prazo: {task.deadline}</p>
             </div>
           </article>

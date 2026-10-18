@@ -13,11 +13,11 @@ from app.infrastructure.database.models.user_model import UserModel
 from app.infrastructure.database.session import SessionLocal, create_tables
 
 TEST_USERS = [
-    ("A Cliente", "cliente@investicore.dev", Role.CLIENT),
-    ("B Analista", "analista@investicore.dev", Role.BACKOFFICE_ANALYST),
-    ("C Chefe", "chefe@investicore.dev", Role.HEAD_OF_INVESTIGATION),
-    ("D Investigador", "investigador@investicore.dev", Role.INVESTIGATOR),
-    ("E Perito", "perito@investicore.dev", Role.FORENSIC_EXPERT),
+    ("Ana Souza", "cliente@investicore.dev", Role.CLIENT),
+    ("Bruno Lima", "analista@investicore.dev", Role.BACKOFFICE_ANALYST),
+    ("Carla Mendes", "chefe@investicore.dev", Role.HEAD_OF_INVESTIGATION),
+    ("Diego Rocha", "investigador@investicore.dev", Role.INVESTIGATOR),
+    ("Elisa Costa", "perito@investicore.dev", Role.FORENSIC_EXPERT),
 ]
 # Senha só para desenvolvimento: é gravada direto no banco, sem passar pela
 # validação de tamanho mínimo (8) da rota de cadastro.

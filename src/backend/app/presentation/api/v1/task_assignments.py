@@ -1,38 +1,31 @@
 """HTTP routes for Task (RF01 / UC01)."""
 
-from __future__ import annotations
-
-from functools import lru_cache
-from uuid import UUID
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
 from app.auth.dependencies import require_role
 from app.domain.roles import Role
 from app.application.ports.dossier_repository import DossierRepository
-from app.application.ports.task_repository import TaskRepository
 from app.application.use_cases.assign_task import (
+    HEAD_OF_INVESTIGATION_ROLE,
     AssignTaskInput,
     AssignTaskUseCase,
     InvestigatorAtCapacityError,
     UnauthorizedRoleError,
 )
-from app.infrastructure.repositories.in_memory_task_repository import InMemoryTaskRepository
+from app.infrastructure.database.session import get_db
+from app.infrastructure.repositories.sqlalchemy_task_repository import TaskRepository
 from app.presentation.api.v1.dossiers import get_dossier_repository
 from app.presentation.api.v1.schemas.task_schema import AssignTaskBody, TaskResponse
 
 router = APIRouter(prefix="/task-assignments", tags=["Tasks"])
 
 
-@lru_cache
-def get_task_repository() -> TaskRepository:
-    """Provides the task repository used by the API.
-
-    Same pattern as the other in-memory repositories, a single
-    instance per process until a real database exists.
-    """
-
-    return InMemoryTaskRepository()
+def get_task_repository(db: Annotated[Session, Depends(get_db)]) -> TaskRepository:
+    """Task repository backed by the database (same one the investigator reads)."""
+    return TaskRepository(db)
 
 
 @router.post(
@@ -44,8 +37,8 @@ def get_task_repository() -> TaskRepository:
 )
 def assign_task(
     body: AssignTaskBody,
-    task_repository: TaskRepository = Depends(get_task_repository),
-    dossier_repository: DossierRepository = Depends(get_dossier_repository),
+    task_repository: Annotated[TaskRepository, Depends(get_task_repository)],
+    dossier_repository: Annotated[DossierRepository, Depends(get_dossier_repository)],
 ) -> TaskResponse:
     use_case = AssignTaskUseCase(task_repository, dossier_repository)
     try:
@@ -57,7 +50,8 @@ def assign_task(
                 due_date=body.due_date,
                 priority=body.priority,
                 investigator_id=body.investigator_id,
-                requested_by_role=body.requested_by_role,
+                # O acesso já foi validado por require_role acima.
+                requested_by_role=HEAD_OF_INVESTIGATION_ROLE,
             )
         )
     except UnauthorizedRoleError as error:
@@ -77,8 +71,8 @@ def assign_task(
     summary="Listar tarefas registradas",
 )
 def list_tasks(
-    investigator_id: UUID | None = None,
-    task_repository: TaskRepository = Depends(get_task_repository),
+    task_repository: Annotated[TaskRepository, Depends(get_task_repository)],
+    investigator_id: int | None = None,
 ) -> list[TaskResponse]:
     if investigator_id is not None:
         tasks = task_repository.list_by_investigator(investigator_id)
@@ -94,8 +88,8 @@ def list_tasks(
     summary="Consultar uma tarefa",
 )
 def get_task(
-    task_id: UUID,
-    task_repository: TaskRepository = Depends(get_task_repository),
+    task_id: int,
+    task_repository: Annotated[TaskRepository, Depends(get_task_repository)],
 ) -> TaskResponse:
     task = task_repository.find_by_id(task_id)
     if task is None:

@@ -1,7 +1,7 @@
 // Serviço responsável pela comunicação com os endpoints de Atividades de Campo
 // (RF10 / UC10, Issue #24 no repositório).
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
+import { authFetch } from '../lib/api'
 
 export class FieldActivityApiError extends Error {
   constructor(message, status) {
@@ -23,14 +23,14 @@ async function parseError(response) {
 }
 
 // Lista tarefas atribuídas a um investigador (ou todas as tarefas se ID não informado)
-export async function listInvestigatorTasks(investigatorId) {
+export async function listInvestigatorTasks(token, investigatorId) {
   let response
-  const url = investigatorId
-    ? `${API_BASE_URL}/api/v1/tasks/?investigator_id=${investigatorId}`
-    : `${API_BASE_URL}/api/v1/tasks/`
+  const path = investigatorId
+    ? `/api/v1/tasks/?investigator_id=${investigatorId}`
+    : `/api/v1/tasks/`
 
   try {
-    response = await fetch(url)
+    response = await authFetch(path, token)
   } catch {
     throw new FieldActivityApiError(
       'Não foi possível conectar à API para listar as tarefas.',
@@ -45,11 +45,11 @@ export async function listInvestigatorTasks(investigatorId) {
 }
 
 // Lista as atividades de campo de uma tarefa específica
-export async function listTaskActivities(taskId) {
+export async function listTaskActivities(token, taskId) {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}/api/v1/tasks/${taskId}/activities`)
+    response = await authFetch(`/api/v1/tasks/${taskId}/activities`, token)
   } catch {
     throw new FieldActivityApiError(
       'Não foi possível carregar as atividades da tarefa.',
@@ -64,12 +64,13 @@ export async function listTaskActivities(taskId) {
 }
 
 // Lista todas as atividades já registradas pelo investigador
-export async function listMyActivities(investigatorId) {
+export async function listMyActivities(token, investigatorId) {
   let response
 
   try {
-    response = await fetch(
-      `${API_BASE_URL}/api/v1/tasks/activities/my?investigator_id=${investigatorId}`,
+    response = await authFetch(
+      `/api/v1/tasks/activities/my?investigator_id=${investigatorId}`,
+      token,
     )
   } catch {
     throw new FieldActivityApiError(
@@ -86,6 +87,7 @@ export async function listMyActivities(investigatorId) {
 
 // Registra uma atividade de campo vinculada a uma tarefa
 export async function registerFieldActivity({
+  token,
   taskId,
   investigatorId,
   description,
@@ -104,8 +106,9 @@ export async function registerFieldActivity({
     endTime && endTime.length === 5 ? `${endTime}:00` : endTime
 
   try {
-    response = await fetch(
-      `${API_BASE_URL}/api/v1/tasks/${taskId}/activities?investigator_id=${investigatorId}`,
+    response = await authFetch(
+      `/api/v1/tasks/${taskId}/activities?investigator_id=${investigatorId}`,
+      token,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -38,3 +38,5 @@ conflitos*.txt
 dev_*.txt
 
 *.db
+
+src/backend/var/

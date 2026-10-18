@@ -21,6 +21,7 @@ class TaskResponseDTO(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    title: Optional[str] = None
     description: str
     status: str
     deadline: date

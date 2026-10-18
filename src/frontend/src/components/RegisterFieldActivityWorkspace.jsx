@@ -45,7 +45,7 @@ function calculateDuration(start, end) {
 }
 
 export default function RegisterFieldActivityWorkspace() {
-  const { user } = useAuth()
+  const { user, token } = useAuth()
   // ID do investigador logado ou fallback
   const investigatorId =
     user?.id || (user?.email === 'investigador@investicore.dev' ? 4 : null)
@@ -62,7 +62,7 @@ export default function RegisterFieldActivityWorkspace() {
   // Carrega as tarefas atribuídas ao investigador
   useEffect(() => {
     let ignore = false
-    listInvestigatorTasks(investigatorId)
+    listInvestigatorTasks(token, investigatorId)
       .then((data) => {
         if (!ignore) {
           setTasks(data)
@@ -88,13 +88,13 @@ export default function RegisterFieldActivityWorkspace() {
     return () => {
       ignore = true
     }
-  }, [investigatorId])
+  }, [token, investigatorId])
 
   // Carrega as atividades da tarefa selecionada
   useEffect(() => {
     let ignore = false
     if (selectedTaskId) {
-      listTaskActivities(selectedTaskId)
+      listTaskActivities(token, selectedTaskId)
         .then((data) => {
           if (!ignore) setActivities(data)
         })
@@ -106,7 +106,7 @@ export default function RegisterFieldActivityWorkspace() {
     return () => {
       ignore = true
     }
-  }, [selectedTaskId])
+  }, [token, selectedTaskId])
 
   const handleTaskChange = (taskId) => {
     setSelectedTaskId(taskId)
@@ -159,6 +159,7 @@ export default function RegisterFieldActivityWorkspace() {
 
     try {
       const created = await registerFieldActivity({
+        token,
         taskId: form.taskId,
         investigatorId,
         description: form.description,
@@ -174,7 +175,7 @@ export default function RegisterFieldActivityWorkspace() {
       )
 
       // Atualiza listagem de atividades da tarefa
-      const updated = await listTaskActivities(form.taskId)
+      const updated = await listTaskActivities(token, form.taskId)
       setActivities(updated)
 
       // Limpa os campos mantendo tarefa e data
@@ -242,7 +243,7 @@ export default function RegisterFieldActivityWorkspace() {
             ) : (
               tasks.map((task) => (
                 <option key={task.id} value={task.id}>
-                  #{task.id} - {task.description} (Status: {task.status} | Prazo: {task.deadline})
+                  #{task.id} - {task.title || task.description} (Status: {task.status} | Prazo: {task.deadline})
                 </option>
               ))
             )}
