@@ -50,3 +50,7 @@ class InvoiceResponse(BaseModel):
     payment_status: str
     informational_hours: Decimal = Decimal("0.00")
     expenses: list[ExpenseResponse] = []
+
+
+class InvoiceStatusUpdateRequest(BaseModel):
+    payment_status: str = Field(pattern="^(PENDING|PAID|CANCELLED|OVERDUE)$")

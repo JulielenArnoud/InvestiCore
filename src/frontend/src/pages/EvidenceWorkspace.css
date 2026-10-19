@@ -159,6 +159,64 @@
   font-size: 0.9rem;
 }
 
+.evidence-item__hash {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  padding: 4px 8px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  max-width: 100%;
+}
+
+.evidence-item__hash-label {
+  font-weight: 750;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.evidence-item__hash code {
+  color: #0f172a;
+  font-family: monospace;
+  font-size: 0.72rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 320px;
+}
+
+.evidence-item__hash-copy {
+  margin-left: auto;
+  padding: 2px 7px;
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 650;
+  cursor: pointer;
+  color: #334155;
+  transition: all 0.15s;
+}
+
+.evidence-item__hash-copy:hover {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+.evidence-item__custody {
+  margin-top: 4px;
+  font-size: 0.75rem !important;
+  color: #475569 !important;
+}
+
+.evidence-item__verified {
+  color: #15803d;
+  font-weight: 700;
+}
+
 .evidence-empty {
   margin: 18px 0 0;
 }

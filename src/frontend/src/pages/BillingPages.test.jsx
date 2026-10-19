@@ -10,6 +10,7 @@ import {
   getClientInvoice,
   listBillingCases,
   listCaseExpenses,
+  listCaseInvoices,
   listClientInvoices,
   registerExpense,
 } from "../services/billingApi";
@@ -23,6 +24,12 @@ vi.mock("../services/billingApi", () => ({
   listCaseExpenses: vi.fn(),
   listClientInvoices: vi.fn(),
   registerExpense: vi.fn(),
+  listCaseInvoices: vi.fn().mockResolvedValue([]),
+  updateInvoiceStatus: vi.fn(),
+  deleteExpense: vi.fn(),
+  downloadExpenseReceipt: vi.fn(),
+  downloadClientExpenseReceipt: vi.fn(),
+  payInvoice: vi.fn(),
 }));
 
 const pendingPreview = {
@@ -36,6 +43,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   listBillingCases.mockResolvedValue([{ id: 5, title: "Caso Aurora" }]);
   listCaseExpenses.mockResolvedValue([]);
+  listCaseInvoices.mockResolvedValue([]);
   getBillingPreview.mockResolvedValue(pendingPreview);
   registerExpense.mockResolvedValue({ id: 9 });
 });
