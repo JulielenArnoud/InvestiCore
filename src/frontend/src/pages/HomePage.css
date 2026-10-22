@@ -271,6 +271,7 @@
 
 .landing-services-content {
   display: grid;
+  width: min(1280px, calc(100% - 48px));
   grid-template-columns: 0.75fr 2.25fr;
   align-items: center;
   gap: 44px;
