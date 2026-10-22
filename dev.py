@@ -1,6 +1,7 @@
 import os
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -10,7 +11,12 @@ BACKEND_DIR = ROOT_DIR / "src" / "backend"
 FRONTEND_DIR = ROOT_DIR / "src" / "frontend"
 
 
-def start_process(command, working_directory):
+def forward_output(process):
+    for line in process.stdout:
+        print(line, end="", flush=True)
+
+
+def start_process(command, working_directory, own_console=False):
     process_options = {
         "cwd": working_directory,
     }
@@ -20,10 +26,29 @@ def start_process(command, working_directory):
     if sys.platform == "win32":
         process_options["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
 
-    return subprocess.Popen(
+        # O uvicorn --reload reinicia o servidor no Windows enviando um Ctrl+C para
+        # todo o console. Com um console próprio (sem janela), esse sinal não chega
+        # ao dev.py; a saída do serviço é repassada para este terminal.
+        if own_console:
+            process_options["creationflags"] |= subprocess.CREATE_NO_WINDOW
+            process_options.update(
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env={**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"},
+            )
+
+    process = subprocess.Popen(
         command,
         **process_options,
     )
+
+    if process.stdout is not None:
+        threading.Thread(target=forward_output, args=(process,), daemon=True).start()
+
+    return process
 
 
 def stop_process(process):
@@ -63,6 +88,7 @@ def main():
                 "--reload",
             ],
             BACKEND_DIR,
+            own_console=True,
         )
 
         processes.append(backend_process)
