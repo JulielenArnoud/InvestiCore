@@ -95,6 +95,11 @@ function DossierWorkspace() {
 
   const handleCreateEntity = async (event) => {
     event.preventDefault()
+    if (entityForm.name.trim() && !/\p{L}/u.test(entityForm.name)) {
+      setDuplicateEntity(null)
+      setEntityError('O nome da entidade deve conter letras, não apenas números.')
+      return
+    }
     setEntitySubmitting(true)
     setEntityError('')
     setDuplicateEntity(null)
