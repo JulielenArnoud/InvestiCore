@@ -16,6 +16,12 @@ from app.infrastructure.database.models.investigated_entity_model import (
 )
 
 
+def _document_key(document: Optional[str]) -> Optional[str]:
+    if not document:
+        return None
+    return blind_index(normalize_document(document))
+
+
 class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
     """SQLAlchemy adapter for persisting investigated entities."""
 
@@ -44,21 +50,17 @@ class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
         return self.get(entity_id)
 
     def add(self, entity: InvestigatedEntity) -> InvestigatedEntity:
-        if not entity.document:
-            raise ValueError(
-                "O documento é obrigatório para persistir a entidade no banco."
-            )
-
-        existing = self._find_model_by_document(entity.document)
-        if existing is not None:
-            raise DuplicateEntityError(entity.document, existing.id)
+        if entity.document:
+            existing = self._find_model_by_document(entity.document)
+            if existing is not None:
+                raise DuplicateEntityError(entity.document, existing.id)
 
         model = InvestigatedEntityModel(
             id=entity.id,
             name=entity.name,
             type=entity.type,
             document=entity.document,
-            document_key=blind_index(normalize_document(entity.document)),
+            document_key=_document_key(entity.document),
             address=entity.address,
         )
 
@@ -70,9 +72,10 @@ class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
                 self._session.add(model)
                 self._session.flush()
         except IntegrityError:
-            existing = self._find_model_by_document(entity.document)
-            if existing is not None:
-                raise DuplicateEntityError(entity.document, existing.id)
+            if entity.document:
+                existing = self._find_model_by_document(entity.document)
+                if existing is not None:
+                    raise DuplicateEntityError(entity.document, existing.id)
             raise
 
         return model.to_domain()
@@ -102,23 +105,19 @@ class SqlAlchemyInvestigatedEntityRepository(InvestigatedEntityRepository):
             # -1 indica uma entidade ainda sem ID (nunca persistida).
             raise EntityNotFoundError(-1)
 
-        if not entity.document:
-            raise ValueError(
-                "O documento é obrigatório para persistir a entidade no banco."
-            )
-
         model = self._session.get(InvestigatedEntityModel, entity.id)
         if model is None:
             raise EntityNotFoundError(entity.id)
 
-        other = self._find_model_by_document(entity.document)
-        if other is not None and other.id != model.id:
-            raise DuplicateEntityError(entity.document, other.id)
+        if entity.document:
+            other = self._find_model_by_document(entity.document)
+            if other is not None and other.id != model.id:
+                raise DuplicateEntityError(entity.document, other.id)
 
         model.name = entity.name
         model.type = entity.type
         model.document = entity.document
-        model.document_key = blind_index(normalize_document(entity.document))
+        model.document_key = _document_key(entity.document)
         model.address = entity.address
 
         self._session.flush()

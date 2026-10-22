@@ -26,9 +26,11 @@ class InvestigatedEntityModel(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(EncryptedText, nullable=False)
     type: Mapped[str] = mapped_column(String(100), nullable=False)
-    document: Mapped[str] = mapped_column(EncryptedText, nullable=False)
+    document: Mapped[Optional[str]] = mapped_column(EncryptedText, nullable=True)
     # Chave única usada na checagem de duplicidade (UC22).
-    document_key: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    document_key: Mapped[Optional[str]] = mapped_column(
+        String(64), nullable=True, unique=True, index=True
+    )
     address: Mapped[Optional[str]] = mapped_column(EncryptedText, nullable=True)
 
     def to_domain(self) -> InvestigatedEntity:
