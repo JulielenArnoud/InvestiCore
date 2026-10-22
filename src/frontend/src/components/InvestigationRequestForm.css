@@ -54,7 +54,7 @@
 
 .investigation-request-field-error {
   color: var(--color-accent);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .investigation-request-consent {
@@ -65,7 +65,9 @@
 }
 
 .investigation-request-consent input {
-  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
   flex-shrink: 0;
   accent-color: var(--color-primary);
 }
