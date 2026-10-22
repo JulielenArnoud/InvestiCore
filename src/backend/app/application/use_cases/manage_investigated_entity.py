@@ -24,7 +24,7 @@ class DuplicateInvestigatedEntityError(Exception):
 def _ensure_name_has_letters(name: str) -> None:
     name = (name or "").strip()
     if name and not any(char.isalpha() for char in name):
-        raise ValueError("O nome da entidade deve conter letras, não apenas números.")
+        raise ValueError("O nome deve conter letras, não apenas números.")
 
 
 @dataclass
