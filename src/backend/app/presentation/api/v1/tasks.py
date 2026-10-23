@@ -94,6 +94,7 @@ def list_tasks(
 
 @router.get(
     "/activities/my",
+    dependencies=[Depends(require_role(Role.INVESTIGATOR))],
     response_model=List[FieldActivityResponseDTO],
     summary="Listar atividades do investigador (UC10)",
     description="Retorna todas as atividades de campo registradas pelo investigador.",
@@ -107,6 +108,7 @@ def list_my_activities(
 
 @router.get(
     "/{task_id}/activities",
+    dependencies=[Depends(require_role(Role.INVESTIGATOR))],
     response_model=List[FieldActivityResponseDTO],
     summary="Listar atividades da tarefa (UC10 / Issue #24)",
     description="Retorna o histórico de atividades de campo de uma tarefa.",

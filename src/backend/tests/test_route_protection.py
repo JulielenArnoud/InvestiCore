@@ -40,6 +40,8 @@ PROTECTED_ROUTES = [
     ("get", "/api/v1/invoices/101?client_id=1", Role.INVESTIGATOR),
     ("post", "/api/v1/tasks/", Role.CLIENT),
     ("get", "/api/v1/tasks/?investigator_id=1", Role.CLIENT),
+    ("get", "/api/v1/tasks/activities/my?investigator_id=1", Role.CLIENT),
+    ("get", "/api/v1/tasks/1/activities", Role.CLIENT),
     ("post", "/api/v1/tasks/1/activities?investigator_id=1", Role.CLIENT),
 ]
 
