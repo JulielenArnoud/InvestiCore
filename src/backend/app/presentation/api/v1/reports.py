@@ -67,7 +67,9 @@ def get_report_repository(db: Annotated[Session, Depends(get_db)]) -> DiligenceR
 
 
 def get_attachment_storage() -> ReportAttachmentStorage:
-    return LocalReportAttachmentStorage(settings.REPORT_ATTACHMENT_DIR)
+    return LocalReportAttachmentStorage(
+        settings.REPORT_ATTACHMENT_DIR, settings.FIELD_ENCRYPTION_KEY
+    )
 
 
 def _report_response(
