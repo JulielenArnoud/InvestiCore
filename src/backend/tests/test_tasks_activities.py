@@ -1,6 +1,6 @@
 from datetime import date, time
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 from types import SimpleNamespace
@@ -11,6 +11,7 @@ from app.auth.dependencies import get_current_user
 from app.domain.roles import Role
 from app.infrastructure.database.base import Base
 from app.infrastructure.database.session import get_db
+from app.infrastructure.database.models.access_denied_log_model import AccessDeniedLogModel
 from app.infrastructure.database.models.case_model import CaseModel
 from app.infrastructure.database.models.task_model import TaskModel
 from app.infrastructure.database.models.field_activity_model import FieldActivityModel
@@ -95,8 +96,11 @@ def client(db_session):
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
+    # Usuário autenticado: investigador 100, dono das tarefas 1 e 2.
     app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
-        role=Role.INVESTIGATOR
+        id=100,
+        email="investigador100@investicore.dev",
+        role=Role.INVESTIGATOR,
     )
     with TestClient(app) as test_client:
         yield test_client
@@ -322,7 +326,7 @@ def test_api_register_activity_and_conflict_response(client):
         "notes": "Registro de placas dos veículos",
         "location": "Rua X",
     }
-    resp1 = client.post("/api/v1/tasks/1/activities?investigator_id=100", json=payload1)
+    resp1 = client.post("/api/v1/tasks/1/activities", json=payload1)
     assert resp1.status_code == 201
     data1 = resp1.json()
     assert data1["hours_spent"] == 4.0
@@ -336,15 +340,16 @@ def test_api_register_activity_and_conflict_response(client):
         "end_time": "13:00:00",
         "notes": "Tentativa sobreposta",
     }
-    resp2 = client.post("/api/v1/tasks/1/activities?investigator_id=100", json=payload2)
+    resp2 = client.post("/api/v1/tasks/1/activities", json=payload2)
     assert resp2.status_code == 409
     assert "Conflito de horário" in resp2.json()["detail"]
 
 
-def test_api_register_activity_unauthorized_investigator(client):
+def test_api_register_activity_unauthorized_investigator(client, db_session):
     """
     Investigator trying to register an activity on a task that belongs to another one.
-    Returns 403 Forbidden.
+    Returns 403 Forbidden and records the attempt, even when the other investigator's
+    id is sent in the URL.
     """
     payload = {
         "description": "Intrusão em tarefa alheia",
@@ -352,9 +357,15 @@ def test_api_register_activity_unauthorized_investigator(client):
         "start_time": "14:00:00",
         "end_time": "15:00:00",
     }
-    # Tarefa 1 está atribuída ao investigador 100, investigador 999 tenta registrar
-    resp = client.post("/api/v1/tasks/1/activities?investigator_id=999", json=payload)
+    # Tarefa 3 está atribuída ao investigador 200; o investigador 100 (logado)
+    # tenta se passar por ele informando o id na URL.
+    resp = client.post("/api/v1/tasks/3/activities?investigator_id=200", json=payload)
     assert resp.status_code == 403
+
+    entries = db_session.execute(select(AccessDeniedLogModel)).scalars().all()
+    assert len(entries) == 1
+    assert entries[0].user_email == "investigador100@investicore.dev"
+    assert entries[0].path == "/api/v1/tasks/3/activities"
 
 
 def test_api_list_task_and_investigator_activities(client):
@@ -369,7 +380,7 @@ def test_api_list_task_and_investigator_activities(client):
         "notes": "Notas da listagem",
         "location": "Local Alfa",
     }
-    create_resp = client.post("/api/v1/tasks/1/activities?investigator_id=100", json=payload)
+    create_resp = client.post("/api/v1/tasks/1/activities", json=payload)
     assert create_resp.status_code == 201
 
     # Listar por tarefa
@@ -379,7 +390,63 @@ def test_api_list_task_and_investigator_activities(client):
     assert any(a["description"] == "Atividade de teste para listagem" for a in task_activities)
 
     # Listar por investigador
-    my_resp = client.get("/api/v1/tasks/activities/my?investigator_id=100")
+    my_resp = client.get("/api/v1/tasks/activities/my")
     assert my_resp.status_code == 200
     my_activities = my_resp.json()
     assert any(a["description"] == "Atividade de teste para listagem" for a in my_activities)
+
+
+def test_api_list_tasks_returns_only_the_authenticated_investigator_tasks(client):
+    """
+    The investigator only sees their own tasks, even when another
+    investigator's id is sent in the URL.
+    """
+    resp = client.get("/api/v1/tasks/?investigator_id=200")
+    assert resp.status_code == 200
+    task_ids = {task["id"] for task in resp.json()}
+    assert task_ids == {1, 2}
+
+
+def test_api_list_activities_of_another_investigator_task_is_forbidden(client, db_session):
+    """
+    The investigator cannot list the activities of a task assigned to another
+    investigator. Returns 403 Forbidden and records the attempt.
+    """
+    resp = client.get("/api/v1/tasks/3/activities")
+    assert resp.status_code == 403
+
+    entries = db_session.execute(select(AccessDeniedLogModel)).scalars().all()
+    assert len(entries) == 1
+    assert entries[0].path == "/api/v1/tasks/3/activities"
+
+
+def test_api_list_activities_of_missing_task_returns_404(client):
+    """
+    Listing the activities of a task that does not exist returns 404.
+    """
+    resp = client.get("/api/v1/tasks/999/activities")
+    assert resp.status_code == 404
+
+
+def test_api_my_activities_ignores_investigator_id_in_url(client, db_session):
+    """
+    The investigator's history only contains their own activities; the
+    investigator_id sent in the URL is ignored.
+    """
+    # Atividade do investigador 200 registrada diretamente pelo caso de uso.
+    use_case = RegisterFieldActivityUseCase(TaskRepository(db_session))
+    use_case.execute(
+        task_id=3,
+        investigator_id=200,
+        dto=RegisterFieldActivityDTO(
+            description="Atividade do investigador 200",
+            activity_date=date(2026, 9, 22),
+            start_time=time(9, 0),
+            end_time=time(10, 0),
+        ),
+    )
+
+    resp = client.get("/api/v1/tasks/activities/my?investigator_id=200")
+    assert resp.status_code == 200
+    assert all(a["investigator_id"] == 100 for a in resp.json())
+    assert not any(a["description"] == "Atividade do investigador 200" for a in resp.json())

@@ -45,10 +45,7 @@ function calculateDuration(start, end) {
 }
 
 export default function RegisterFieldActivityWorkspace() {
-  const { user, token } = useAuth()
-  // ID do investigador logado ou fallback
-  const investigatorId =
-    user?.id || (user?.email === 'investigador@investicore.dev' ? 4 : null)
+  const { token } = useAuth()
 
   const [tasks, setTasks] = useState([])
   const [selectedTaskId, setSelectedTaskId] = useState('')
@@ -62,7 +59,7 @@ export default function RegisterFieldActivityWorkspace() {
   // Carrega as tarefas atribuídas ao investigador
   useEffect(() => {
     let ignore = false
-    listInvestigatorTasks(token, investigatorId)
+    listInvestigatorTasks(token)
       .then((data) => {
         if (!ignore) {
           setTasks(data)
@@ -88,7 +85,7 @@ export default function RegisterFieldActivityWorkspace() {
     return () => {
       ignore = true
     }
-  }, [token, investigatorId])
+  }, [token])
 
   // Carrega as atividades da tarefa selecionada
   useEffect(() => {
@@ -150,18 +147,12 @@ export default function RegisterFieldActivityWorkspace() {
       return
     }
 
-    if (!investigatorId) {
-      setError('Não foi possível identificar o investigador logado.')
-      return
-    }
-
     setSubmitting(true)
 
     try {
       const created = await registerFieldActivity({
         token,
         taskId: form.taskId,
-        investigatorId,
         description: form.description,
         activityDate: form.activityDate,
         startTime: form.startTime,
