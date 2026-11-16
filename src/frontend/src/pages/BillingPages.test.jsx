@@ -16,6 +16,11 @@ import {
 
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ token: "session-token" }) }));
 vi.mock("../services/billingApi", () => ({
+  BILLING_TYPES: [
+    { value: "INTEGRAL", label: "Integral", description: "Repassa o valor original de cada despesa." },
+    { value: "TAXA_ADMINISTRATIVA", label: "Taxa administrativa (+10%)", description: "Acrescenta 10% sobre cada despesa." },
+    { value: "POR_TIPO", label: "Por categoria", description: "Transporte +20%, hospedagem +15%." },
+  ],
   generateInvoice: vi.fn(),
   getBillingPreview: vi.fn(),
   getClientInvoice: vi.fn(),
@@ -30,6 +35,8 @@ const pendingPreview = {
   expenses: [{ id: 1, description: "Deslocamento", amount: "20.00", date: "2026-09-01", expense_type: "TRANSPORTE" }],
   expense_total: "20.00",
   informational_hours: "3.50",
+  billing_type: "INTEGRAL",
+  billing_total: "20.00",
 };
 
 beforeEach(() => {
@@ -68,6 +75,26 @@ describe("billing pages", () => {
     await user.click(screen.getByRole("button", { name: /Emitir fatura/ }));
     expect(await screen.findByRole("status")).toHaveTextContent("Fatura #16 emitida");
     await waitFor(() => expect(getBillingPreview).toHaveBeenCalledTimes(2));
+  });
+
+  it("recalculates the preview and issues the invoice with the selected billing rule", async () => {
+    const user = userEvent.setup();
+    generateInvoice.mockResolvedValue({ id: 17, total_value: "22.00", expenses: [{ id: 1 }] });
+    getBillingPreview.mockImplementation((_caseId, _token, billingType) =>
+      Promise.resolve(
+        billingType === "TAXA_ADMINISTRATIVA"
+          ? { ...pendingPreview, billing_type: billingType, billing_total: "22.00" }
+          : pendingPreview,
+      ),
+    );
+    render(<InvoiceGeneration />);
+    await screen.findByText("Deslocamento");
+    await user.selectOptions(screen.getByLabelText(/Regra de cobrança/), "TAXA_ADMINISTRATIVA");
+    await waitFor(() => expect(getBillingPreview).toHaveBeenLastCalledWith("5", "session-token", "TAXA_ADMINISTRATIVA"));
+    expect(await screen.findByText(/22,00/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Emitir fatura/ }));
+    expect(generateInvoice).toHaveBeenCalledWith("5", "session-token", "TAXA_ADMINISTRATIVA");
+    expect(await screen.findByRole("status")).toHaveTextContent("Fatura #17 emitida");
   });
 
   it("shows a real empty state when the authenticated client has no invoices", async () => {

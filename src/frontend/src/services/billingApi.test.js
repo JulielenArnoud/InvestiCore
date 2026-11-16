@@ -28,9 +28,18 @@ describe("billingApi", () => {
     const fetch = vi.fn().mockImplementation(() => Promise.resolve(new Response("{}", { status: 200 })));
     vi.stubGlobal("fetch", fetch);
     await getBillingPreview(15, "token");
-    expect(fetch.mock.calls[0][0]).toContain("/billing/cases/15/preview");
+    expect(fetch.mock.calls[0][0]).toContain("/billing/cases/15/preview?billing_type=INTEGRAL");
     await generateInvoice(15, "token");
-    expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ case_id: 15 });
+    expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ case_id: 15, billing_type: "INTEGRAL" });
+  });
+
+  it("sends the selected billing strategy to preview and invoice generation", async () => {
+    const fetch = vi.fn().mockImplementation(() => Promise.resolve(new Response("{}", { status: 200 })));
+    vi.stubGlobal("fetch", fetch);
+    await getBillingPreview(15, "token", "POR_TIPO");
+    expect(fetch.mock.calls[0][0]).toContain("billing_type=POR_TIPO");
+    await generateInvoice(15, "token", "TAXA_ADMINISTRATIVA");
+    expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({ case_id: 15, billing_type: "TAXA_ADMINISTRATIVA" });
   });
 
   it("does not send a client id when consulting invoices", async () => {

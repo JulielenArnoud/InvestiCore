@@ -192,3 +192,59 @@ def test_client_lists_only_own_invoices_and_guessed_invoice_is_hidden(billing_cl
 def test_anonymous_billing_request_returns_401(billing_client):
     response = billing_client.get("/api/v1/cases")
     assert response.status_code == 401
+
+
+def _register_expense(client, headers, amount, expense_type):
+    response = client.post(
+        "/api/v1/expenses",
+        headers=headers,
+        data={
+            "case_id": "11",
+            "description": f"Despesa {expense_type}",
+            "amount": amount,
+            "expense_date": "2026-09-05",
+            "expense_type": expense_type,
+        },
+    )
+    assert response.status_code == 201, response.text
+
+
+def test_preview_and_invoice_apply_selected_billing_strategy(billing_client):
+    headers = _auth("backoffice@test.local", Role.BACKOFFICE_ANALYST)
+    _register_expense(billing_client, headers, "100.00", "TRANSPORTE")
+    _register_expense(billing_client, headers, "50.00", "ALIMENTACAO")
+
+    default_preview = billing_client.get(
+        "/api/v1/billing/cases/11/preview", headers=headers
+    ).json()
+    assert default_preview["billing_type"] == "INTEGRAL"
+    assert Decimal(default_preview["billing_total"]) == Decimal("150.00")
+
+    preview = billing_client.get(
+        "/api/v1/billing/cases/11/preview",
+        headers=headers,
+        params={"billing_type": "POR_TIPO"},
+    )
+    assert preview.status_code == 200, preview.text
+    assert Decimal(preview.json()["expense_total"]) == Decimal("150.00")
+    assert Decimal(preview.json()["billing_total"]) == Decimal("170.00")
+
+    issued = billing_client.post(
+        "/api/v1/invoices",
+        headers=headers,
+        json={"case_id": 11, "billing_type": "TAXA_ADMINISTRATIVA"},
+    )
+    assert issued.status_code == 201, issued.text
+    assert Decimal(issued.json()["total_value"]) == Decimal("165.00")
+
+
+def test_invoice_rejects_unknown_billing_type(billing_client):
+    headers = _auth("backoffice@test.local", Role.BACKOFFICE_ANALYST)
+    _register_expense(billing_client, headers, "10.00", "OUTROS")
+
+    response = billing_client.post(
+        "/api/v1/invoices",
+        headers=headers,
+        json={"case_id": 11, "billing_type": "DESCONTO_SECRETO"},
+    )
+    assert response.status_code == 422

@@ -29,6 +29,7 @@ from app.application.use_cases.register_expense import (
 )
 from app.auth.dependencies import require_role
 from app.core.config import settings
+from app.domain.billing_strategies import TipoCobranca, criar_estrategia
 from app.domain.expense import ExpenseReceipt
 from app.domain.invoice import PaymentStatus
 from app.domain.roles import Role
@@ -179,9 +180,12 @@ def billing_preview(
     case_id: int,
     db: Annotated[Session, Depends(get_db)],
     _: Annotated[UserModel, Depends(require_role(Role.BACKOFFICE_ANALYST))],
+    billing_type: TipoCobranca = TipoCobranca.INTEGRAL,
 ):
     try:
-        preview = GetBillingPreviewUseCase(_repo(db)).execute(case_id)
+        preview = GetBillingPreviewUseCase(_repo(db)).execute(
+            case_id, criar_estrategia(billing_type)
+        )
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
     except ValueError as error:
@@ -203,6 +207,8 @@ def billing_preview(
         ],
         "expense_total": preview.expense_total,
         "informational_hours": preview.informational_hours,
+        "billing_type": billing_type,
+        "billing_total": preview.billing_total,
     }
 
 
@@ -214,7 +220,9 @@ def issue_invoice(
 ):
     try:
         invoice = GenerateInvoiceUseCase(_repo(db)).execute(
-            payload.case_id, datetime.now(UTC).date()
+            payload.case_id,
+            datetime.now(UTC).date(),
+            criar_estrategia(payload.billing_type),
         )
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error

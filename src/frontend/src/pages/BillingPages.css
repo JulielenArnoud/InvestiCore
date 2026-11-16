@@ -629,3 +629,10 @@
     flex-direction: column-reverse;
   }
 }
+.billing-strategy-label {
+  margin-top: 0.9rem;
+}
+
+.billing-strategy-label small {
+  font-weight: 500;
+}

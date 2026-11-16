@@ -3,6 +3,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.domain.billing_strategies import TipoCobranca
+
 
 class BillingCaseResponse(BaseModel):
     id: int
@@ -36,10 +38,13 @@ class BillingPreviewResponse(BaseModel):
     expenses: list[ExpenseResponse]
     expense_total: Decimal
     informational_hours: Decimal
+    billing_type: TipoCobranca = TipoCobranca.INTEGRAL
+    billing_total: Decimal
 
 
 class InvoiceIssueRequest(BaseModel):
     case_id: int
+    billing_type: TipoCobranca = TipoCobranca.INTEGRAL
 
 
 class InvoiceResponse(BaseModel):

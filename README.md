@@ -77,6 +77,7 @@ Detalhes específicos de cada parte estão nos READMEs próprios, em `src/backen
 ```text
 InvestiCore/
 ├── Docs/
+│   ├── DesignPatterns/
 │   ├── Diagrams/
 │   │   ├── ClassDiagrams/
 │   │   ├── SequenceDiagrams/
@@ -192,6 +193,7 @@ npm run build
 - [Finalidade do tratamento de dados (LGPD)](Docs/Requirements/LGPD-Finalidade-Tratamento.md)
 - [Casos de uso](Docs/UseCases/)
 - [Diagramas](Docs/Diagrams/)
+- [Padrão de projeto Strategy (regras de cobrança)](Docs/DesignPatterns/Strategy-Cobranca.md)
 
 ## Colaboradores
 
