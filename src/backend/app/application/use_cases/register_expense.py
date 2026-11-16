@@ -6,6 +6,7 @@ from decimal import Decimal
 
 from app.application.ports.billing_repository import BillingRepository
 from app.domain.expense import Expense, ExpenseReceipt
+from app.domain.expense_events import ExpenseCreatedEvent, ExpenseEventPublisher
 
 
 @dataclass(frozen=True)
@@ -26,19 +27,25 @@ class RegisterExpenseUseCase:
     - Verifica se o Caso existe.
     - Delega a criação e validação da Despesa para a Factory (Expense.create).
     - Salva a despesa persistindo no repositório.
+    - Notifica observadores (Padrão Observer) se um publisher for fornecido.
     """
 
-    def __init__(self, repository: BillingRepository) -> None:
+    def __init__(
+        self,
+        repository: BillingRepository,
+        publisher: ExpenseEventPublisher | None = None,
+    ) -> None:
         self.repository = repository
+        self.publisher = publisher
 
     def execute(self, data: BillingExpenseInput) -> Expense:
         # 1. Regra de negócio do caso de uso: o caso pai precisa existir
         if self.repository.get_case(data.case_id) is None:
             raise LookupError("Caso não encontrado.")
 
-        # 2. EXPERIMENTO PADRÕES DE PROJETO:
-        # Em vez de ter dezenas de 'if' validando centavos, strings e teto financeiro
-        # aqui no caso de uso, delegamos essa responsabilidade para a Factory Method:
+        # 2. PADRÃO FACTORY METHOD:
+        # Cria a entidade garantindo que todas as invariantes e regras de validação
+        # foram cumpridas.
         expense = Expense.create(
             case_id=data.case_id,
             description=data.description,
@@ -49,4 +56,20 @@ class RegisterExpenseUseCase:
         )
 
         # 3. Persistência
-        return self.repository.save_expense(expense)
+        saved_expense = self.repository.save_expense(expense)
+
+        # 4. PADRÃO OBSERVER (Notificação do Evento):
+        # O caso de uso não sabe quem está ouvindo (auditoria, envio de email, push).
+        # Ele apenas emite o evento informando que a despesa foi criada.
+        if self.publisher is not None:
+            self.publisher.notify(
+                ExpenseCreatedEvent(
+                    expense_id=saved_expense.expense_id,
+                    case_id=saved_expense.case_id,
+                    amount=saved_expense.amount,
+                    description=saved_expense.description,
+                    expense_type=saved_expense.expense_type,
+                )
+            )
+
+        return saved_expense
