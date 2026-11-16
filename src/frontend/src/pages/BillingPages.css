@@ -28,7 +28,7 @@
   margin: 0;
   color: #d2e0ec;
   line-height: 1.6;
-  font-size: 1.05rem;
+  font-size: 0.9rem;
 }
 
 .billing-eyebrow {
@@ -57,7 +57,7 @@
 
 .billing-hero-stat span {
   color: #d2e0ec;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
   line-height: 1.35;
 }
 
@@ -81,6 +81,7 @@
   border-radius: 10px;
   font-weight: 650;
   font-size: 0.86rem;
+  animation: fadeIn 0.2s ease-in-out;
 }
 
 .billing-alert.success {
@@ -219,9 +220,7 @@
   font-size: 0.82rem;
   font-weight: 780;
   cursor: pointer;
-  transition:
-    background 0.15s,
-    transform 0.15s;
+  transition: background 0.15s, transform 0.15s;
 }
 
 .billing-primary:hover:not(:disabled) {
@@ -312,10 +311,28 @@
   font-size: 0.7rem;
 }
 
+.billing-receipt-link {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #176e61;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-align: left;
+}
+
+.billing-receipt-link:hover {
+  color: #11594f;
+}
+
 .billing-expense-amount {
   display: grid;
   justify-items: end;
-  gap: 0.22rem;
+  gap: 0.3rem;
   white-space: nowrap;
 }
 
@@ -325,9 +342,44 @@
   font-size: 0.85rem;
 }
 
-.billing-expense-amount span {
-  color: #78889a;
-  font-size: 0.67rem;
+.billing-expense-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.expense-status {
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 650;
+}
+
+.expense-status.status-billed {
+  background: #edf5f4;
+  color: #176e61;
+}
+
+.expense-status.status-pending {
+  background: #fdf6ec;
+  color: #b7791f;
+}
+
+.billing-delete-btn {
+  background: #fff0ef;
+  border: 1px solid #f9d2ce;
+  color: #b91c1c;
+  padding: 0.18rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.billing-delete-btn:hover {
+  background: #fee2e2;
+  border-color: #ef4444;
 }
 
 .billing-generation {
@@ -338,8 +390,9 @@
   align-items: start;
 }
 
-.billing-generation > .billing-panel {
-  padding: 1.4rem;
+.billing-generation-main {
+  display: grid;
+  gap: 1.2rem;
 }
 
 .billing-table-heading {
@@ -443,9 +496,7 @@
   background: #fff;
   color: inherit;
   cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background 0.15s;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .billing-invoice-card:hover,
@@ -495,6 +546,42 @@
   font-size: 0.8rem;
 }
 
+.billing-analyst-actions {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+}
+
+.billing-action-btn {
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+
+.billing-action-btn.action-pay {
+  background: #e8f7ee;
+  color: #1a6e3d;
+  border-color: #bce7ce;
+}
+
+.billing-action-btn.action-pay:hover {
+  background: #d4f2df;
+}
+
+.billing-action-btn.action-cancel {
+  background: #fdf2f2;
+  color: #9b2c2c;
+  border-color: #fed7d7;
+}
+
+.billing-action-btn.action-cancel:hover {
+  background: #fee2e2;
+}
+
 .invoice-status {
   display: inline-flex;
   width: max-content;
@@ -530,7 +617,7 @@
   justify-content: space-between;
   gap: 1rem;
   align-items: flex-start;
-  padding-bottom: 1rem;
+  padding-bottom: 0.8rem;
   border-bottom: 1px solid #ebeff3;
 }
 
@@ -544,27 +631,345 @@
   font-size: 0.72rem;
 }
 
-.billing-detail-head > .invoice-status {
-  margin-top: 0.45rem;
+.billing-actions-row {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0.9rem 0;
 }
 
-.billing-invoice-detail .billing-total-card {
-  margin-bottom: 0;
+.billing-btn-print {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
 }
 
-.billing-invoice-detail .billing-total-card strong {
-  font-size: 1.15rem;
+.billing-btn-print:hover {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+.billing-btn-pay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  background: #176e61;
+  border: 1px solid #11594f;
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.billing-btn-pay:hover {
+  background: #11594f;
+}
+
+/* PIX Checkout */
+.pix-checkout-box {
+  background: #fdfdfd;
+  border: 1.5px solid #2db898;
+  border-radius: 12px;
+  padding: 1.1rem;
+  margin: 1rem 0;
+  box-shadow: 0 4px 15px rgba(23, 110, 97, 0.08);
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.pix-checkout-header h4 {
+  margin: 0;
+  color: #176e61;
+  font-size: 0.95rem;
+}
+
+.pix-checkout-header span {
+  color: #64748b;
+  font-size: 0.72rem;
+}
+
+.pix-body {
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+
+.pix-qr-sim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.6rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.pix-badge {
+  margin-top: 0.3rem;
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: #176e61;
+  letter-spacing: 0.05em;
+}
+
+.pix-details {
+  flex: 1;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pix-details p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #334155;
+}
+
+.pix-code-field {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.pix-code-input {
+  flex: 1;
+  padding: 0.45rem 0.6rem;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-family: monospace;
+  color: #475569;
+}
+
+.pix-copy-btn {
+  padding: 0.45rem 0.8rem;
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #1e293b;
+}
+
+.pix-copy-btn:hover {
+  background: #cbd5e1;
+}
+
+.pix-note {
+  font-size: 0.68rem !important;
+  color: #94a3b8 !important;
+  line-height: 1.4;
+}
+
+.pix-confirm-btn {
+  width: 100%;
+  padding: 0.65rem;
+  background: #176e61;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.pix-confirm-btn:hover:not(:disabled) {
+  background: #11594f;
+}
+
+.billing-table-label {
+  font-size: 0.74rem;
+  font-weight: 750;
+  color: #475569;
+  margin: 0.8rem 0 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Elementos exclusivos de Impressão */
+.invoice-print-header,
+.invoice-print-footer {
+  display: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Regras de Impressão (Fatura Corporativa) */
+@media print {
+  @page {
+    margin: 1.5cm;
+    size: A4 portrait;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-family: Arial, sans-serif !important;
+  }
+
+  nav,
+  .nav-sidebar,
+  .app-sidebar,
+  .billing-hero,
+  .billing-panel-heading,
+  .billing-invoice-master,
+  .billing-actions-row,
+  .pix-checkout-box,
+  .billing-btn-print,
+  .billing-btn-pay,
+  .billing-step,
+  .billing-muted {
+    display: none !important;
+  }
+
+  .billing-page,
+  .billing-client-grid,
+  .billing-invoice-detail {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #fff !important;
+  }
+
+  .invoice-print-header {
+    display: block !important;
+    border-bottom: 2px solid #142b50;
+    padding-bottom: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .print-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .print-header-top h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #142b50;
+    letter-spacing: 0.02em;
+  }
+
+  .print-header-top p {
+    margin: 0.2rem 0;
+    font-size: 0.75rem;
+    color: #475569;
+  }
+
+  .print-doc-info {
+    text-align: right;
+  }
+
+  .print-doc-info h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: #176e61;
+  }
+
+  .print-doc-info p {
+    margin: 0.2rem 0;
+    font-size: 0.8rem;
+  }
+
+  .print-client-info {
+    margin-top: 1rem;
+    padding: 0.6rem 0.8rem;
+    background: #f8fafc;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .print-client-info p {
+    margin: 0.2rem 0;
+    font-size: 0.78rem;
+    color: #1e293b;
+  }
+
+  .billing-detail-head {
+    border-bottom: 1px solid #cbd5e1 !important;
+  }
+
+  .billing-detail-head h2 {
+    font-size: 1.2rem !important;
+    color: #0f172a !important;
+  }
+
+  .invoice-status {
+    border: 1px solid #64748b !important;
+    font-size: 0.7rem !important;
+  }
+
+  .billing-expense-row {
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 0.6rem 0 !important;
+  }
+
+  .billing-expense-row strong {
+    font-size: 0.85rem !important;
+    color: #0f172a !important;
+  }
+
+  .billing-total-card {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    margin-top: 1.5rem !important;
+  }
+
+  .billing-total-card strong {
+    font-size: 1.2rem !important;
+    color: #0f172a !important;
+  }
+
+  .invoice-print-footer {
+    display: block !important;
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px dashed #94a3b8;
+    text-align: center;
+    color: #64748b;
+    font-size: 0.7rem;
+  }
+
+  .invoice-print-footer code {
+    font-family: monospace;
+    font-weight: bold;
+    color: #334155;
+  }
 }
 
 @media (max-width: 1000px) {
   .billing-generation {
     grid-template-columns: 1fr;
   }
-
   .billing-note {
     grid-row: 1;
   }
-
   .billing-columns,
   .billing-client-grid {
     grid-template-columns: 1fr;
@@ -575,26 +980,21 @@
   .billing-page {
     padding: 1rem;
   }
-
   .billing-hero {
     align-items: flex-start;
     padding: 1.3rem;
     border-radius: 15px;
   }
-
   .billing-hero-stat {
     min-width: auto;
     padding: 0.7rem;
   }
-
   .billing-hero-stat strong {
     font-size: 1.65rem;
   }
-
   .billing-hero-stat span {
-    font-size: 0.78rem;
+    font-size: 0.65rem;
   }
-
   .billing-hero-mark {
     flex: 0 0 58px;
     width: 58px;
@@ -602,30 +1002,28 @@
     border-radius: 17px;
     font-size: 1.3rem;
   }
-
   .billing-form-row {
     grid-template-columns: 1fr;
   }
-
   .billing-panel {
     padding: 1rem;
   }
-
   .billing-panel-heading {
     align-items: flex-start;
     flex-direction: column;
   }
-
   .billing-invoice-card {
     align-items: flex-start;
   }
-
   .invoice-card-end {
     white-space: normal;
     text-align: right;
   }
-
   .billing-detail-head {
     flex-direction: column-reverse;
+  }
+  .pix-body {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
