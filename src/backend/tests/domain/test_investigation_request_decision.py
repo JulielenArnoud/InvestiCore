@@ -1,3 +1,5 @@
+import dataclasses
+
 import pytest
 
 from app.domain.investigation_request import (
@@ -49,3 +51,12 @@ def test_cannot_decide_twice():
         accepted.reject("Mudei de ideia.")
     with pytest.raises(RequestAlreadyDecidedError):
         accepted.accept()
+
+
+def test_direct_assignment_is_blocked():
+    request = make_request()
+
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        request.status = RequestStatus.ACCEPTED
+
+    assert request.status == RequestStatus.PENDING
