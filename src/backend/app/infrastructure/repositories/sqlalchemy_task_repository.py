@@ -1,9 +1,11 @@
 from datetime import date, time
 from typing import List, Optional
+from uuid import UUID
 
 from sqlalchemy.orm import Session
 
 from app.domain.task import Task
+from app.domain.task_labels import priority_label, status_label
 from app.infrastructure.database.models.field_activity_model import (
     FieldActivityModel,
 )
@@ -26,6 +28,8 @@ class TaskRepository:
             priority=model.priority,
             assigned_investigator_id=model.assigned_investigator_id,
             case_id=model.case_id,
+            dossier_id=UUID(model.dossier_id) if model.dossier_id else None,
+            title=model.title,
         )
 
     def save(self, task: Task) -> Task:
@@ -40,9 +44,11 @@ class TaskRepository:
             model = TaskModel()
 
         model.description = task.description
-        model.status = str(task.status)
+        model.title = task.title
+        model.dossier_id = str(task.dossier_id) if task.dossier_id else None
+        model.status = status_label(task.status)
         model.deadline = task.deadline
-        model.priority = str(task.priority)
+        model.priority = priority_label(task.priority)
         model.assigned_investigator_id = task.assigned_investigator_id
         model.case_id = task.case_id
 
@@ -131,6 +137,29 @@ class TaskRepository:
             activity.start_time < end_time
             and start_time < activity.end_time
             for activity in activities
+        )
+
+
+    def get_activities_by_task(
+        self,
+        task_id: int,
+    ) -> List[FieldActivityModel]:
+        return (
+            self.db.query(FieldActivityModel)
+            .filter(FieldActivityModel.task_id == task_id)
+            .order_by(FieldActivityModel.activity_date.desc(), FieldActivityModel.start_time.desc())
+            .all()
+        )
+
+    def get_activities_by_investigator(
+        self,
+        investigator_id: int,
+    ) -> List[FieldActivityModel]:
+        return (
+            self.db.query(FieldActivityModel)
+            .filter(FieldActivityModel.investigator_id == investigator_id)
+            .order_by(FieldActivityModel.activity_date.desc(), FieldActivityModel.start_time.desc())
+            .all()
         )
 
     def save_activity(

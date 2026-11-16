@@ -7,6 +7,7 @@ API receives and returns can change without affecting the domain, and vice versa
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -30,6 +31,16 @@ class CreateInvestigationRequestBody(BaseModel):
     )
 
 
+class DecideInvestigationRequestBody(BaseModel):
+    """Corpo esperado no PATCH /investigation-requests/{id}/status."""
+
+    decision: Literal["accepted", "rejected"]
+    reason: str | None = Field(
+        default=None,
+        description="Opcional. Motivo da recusa.",
+    )
+
+
 class InvestigationRequestResponse(BaseModel):
     """Response format with the data of the registered request."""
 
@@ -40,6 +51,8 @@ class InvestigationRequestResponse(BaseModel):
     status: RequestStatus
     consent_given: bool
     consent_at: datetime
+    decided_at: datetime | None = None
+    rejection_reason: str | None = None
 
     @classmethod
     def from_entity(cls, request: InvestigationRequest) -> "InvestigationRequestResponse":
@@ -51,4 +64,6 @@ class InvestigationRequestResponse(BaseModel):
             status=request.status,
             consent_given=request.consent_given,
             consent_at=request.consent_at,
+            decided_at=request.decided_at,
+            rejection_reason=request.rejection_reason,
         )

@@ -1,0 +1,249 @@
+﻿diff --cc .gitignore
+index 808be14,2cc66ab..0000000
+--- a/.gitignore
++++ b/.gitignore
+@@@ -32,8 -27,6 +32,14 @@@ ENV
+  # Depend├¬ncias do Node
+  node_modules/
+  
+++<<<<<<< HEAD
+ +# Build do frontend
+ +dist/
+ +
+ +# Vari├íveis de ambiente (segredos locais)
+ +.env
+++=======
++ # Vari├íveis de ambiente
++ .env
+ -*.env
+++*.env
+++>>>>>>> origin/juliano
+diff --cc src/backend/app/application/use_cases/get_client_invoices_use_case.py
+index 9d8d8b2,64f2157..0000000
+--- a/src/backend/app/application/use_cases/get_client_invoices_use_case.py
++++ b/src/backend/app/application/use_cases/get_client_invoices_use_case.py
+@@@ -1,6 -1,13 +1,17 @@@
++ from datetime import date
+  from typing import List, Optional
+  from app.infrastructure.database.models.invoice_model import InvoiceModel
+++<<<<<<< HEAD
+ +from app.infrastructure.repositories.sqlalchemy_invoice_repository import InvoiceRepository
+++=======
++ from app.infrastructure.database.repositories.invoice_repository import InvoiceRepository
++ from app.application.dtos.invoice_dto import (
++     GenerateInvoiceDTO,
++     CaseBillingPreviewDTO,
++     ExpenseItemDTO,
++ )
++ from app.domain.invoice import Invoice, PaymentStatus
+++>>>>>>> origin/juliano
+  
+  
+  class GetClientInvoicesUseCase:
+diff --cc src/backend/app/auth/schemas.py
+index a6c9adc,127ac86..0000000
+--- a/src/backend/app/auth/schemas.py
++++ b/src/backend/app/auth/schemas.py
+@@@ -49,7 -49,7 +49,11 @@@ class RegisterRequest(BaseModel)
+  
+  
+  class UserOut(BaseModel):
+++<<<<<<< HEAD
+ +    id: int
+++=======
++     id: int | None = None
+++>>>>>>> origin/juliano
+      name: str
+      email: EmailStr
+      role: Role
+diff --cc src/backend/app/infrastructure/database/models/__init__.py
+index 042b02d,365c23d..0000000
+--- a/src/backend/app/infrastructure/database/models/__init__.py
++++ b/src/backend/app/infrastructure/database/models/__init__.py
+@@@ -1,45 -1,15 +1,62 @@@
+++<<<<<<< HEAD
+ +"""Importing this package registers all models in the SQLAlchemy Base."""
+ +
+ +from app.infrastructure.database.base import Base
+ +from app.infrastructure.database.models.access_denied_log_model import (
+ +    AccessDeniedLogModel,
+ +)
+ +from app.infrastructure.database.models.case_model import CaseModel
+ +from app.infrastructure.database.models.diligence_report_model import (
+ +    DiligenceReportExpenseModel,
+ +    DiligenceReportModel,
+ +)
+ +from app.infrastructure.database.models.expense_model import ExpenseModel
+ +from app.infrastructure.database.models.field_activity_model import FieldActivityModel
+ +from app.infrastructure.database.models.investigated_entity_model import (
+ +    InvestigatedEntityModel,
+ +)
+ +from app.infrastructure.database.models.investigation_request_model import (
+ +    InvestigationRequestModel,
+ +)
+ +from app.infrastructure.database.models.invoice_model import InvoiceModel
+ +from app.infrastructure.database.models.report_access_model import ReportAccessModel
+ +from app.infrastructure.database.models.report_attachment_model import (
+ +    ReportAttachmentModel,
+ +)
+ +from app.infrastructure.database.models.report_review_model import ReportReviewModel
+ +from app.infrastructure.database.models.task_model import TaskModel
+ +from app.infrastructure.database.models.user_model import UserModel
+ +
+ +__all__ = [
+ +    "AccessDeniedLogModel",
+ +    "Base",
+ +    "CaseModel",
+ +    "DiligenceReportExpenseModel",
+ +    "DiligenceReportModel",
+ +    "ExpenseModel",
+ +    "FieldActivityModel",
+ +    "InvestigatedEntityModel",
+ +    "InvestigationRequestModel",
+ +    "InvoiceModel",
+ +    "ReportAccessModel",
+ +    "ReportAttachmentModel",
+ +    "ReportReviewModel",
+ +    "TaskModel",
+ +    "UserModel",
+++=======
++ from app.infrastructure.database.base import Base
++ from app.infrastructure.database.models.case_model import CaseModel
++ from app.infrastructure.database.models.invoice_model import InvoiceModel
++ from app.infrastructure.database.models.expense_model import ExpenseModel
++ from app.infrastructure.database.models.task_model import TaskModel
++ from app.infrastructure.database.models.field_activity_model import FieldActivityModel
++ 
++ __all__ = [
++     "Base",
++     "CaseModel",
++     "InvoiceModel",
++     "ExpenseModel",
++     "TaskModel",
++     "FieldActivityModel",
+++>>>>>>> origin/juliano
+  ]
+diff --cc src/backend/app/main.py
+index 0753525,4936173..0000000
+--- a/src/backend/app/main.py
++++ b/src/backend/app/main.py
+@@@ -1,30 -1,34 +1,52 @@@
+++<<<<<<< HEAD
+ +"""Entry point of the InvestiCore API."""
+ +
+++=======
+++>>>>>>> origin/juliano
+  from contextlib import asynccontextmanager
+  
+  from fastapi import FastAPI
+  from fastapi.middleware.cors import CORSMiddleware
+  
+  from app.auth.router import router as auth_router
+++<<<<<<< HEAD
+ +from app.core.config import ensure_secret_key_is_safe, settings
+ +from app.core.crypto import ensure_encryption_configured
+ +from app.core.http_security import configure_http_security
+ +from app.infrastructure.database.session import create_tables
+ +from app.presentation.api.v1.dossiers import router as dossiers_router
+ +from app.presentation.api.v1.evidences import router as evidences_router
+ +from app.presentation.api.v1.forensic_extractions import (
+ +    router as forensic_extractions_router,
+ +)
+ +from app.presentation.api.v1.investigated_entities import (
+++=======
++ from app.core.config import settings
++ from app.db import init_db
++ from app.example_protected_router import router as example_router
++ from app.forensic_extraction_router import router as forensic_extraction_router
++ from app.infrastructure.database.base import Base
++ from app.infrastructure.database.session import engine
++ # Importar models para registro de tabelas no metadata do SQLAlchemy
++ from app.infrastructure.database.models.case_model import CaseModel  # noqa: F401
++ from app.infrastructure.database.models.invoice_model import InvoiceModel  # noqa: F401
++ from app.infrastructure.database.models.expense_model import ExpenseModel  # noqa: F401
++ from app.infrastructure.database.models.task_model import TaskModel  # noqa: F401
++ from app.infrastructure.database.models.field_activity_model import FieldActivityModel  # noqa: F401
++ from app.interface.api.routers.dossies import router as dossies_router
++ from app.interface.api.routers.evidences import router as evidences_router
++ from app.interface.api.routers.investigated_entities import (
+++>>>>>>> origin/juliano
+      router as investigated_entities_router,
+  )
+ -from app.interface.api.routers.investigation_requests import (
+ +from app.presentation.api.v1.investigation_requests import (
+      router as investigation_requests_router,
+  )
+ -from app.interface.api.routers.tasks import router as legacy_tasks_router
+ -from app.investigator_router import router as investigator_router
+ +from app.presentation.api.v1.task_assignments import router as task_assignments_router
+  from app.presentation.api.v1.invoices import router as invoices_router
+ +from app.presentation.api.v1.reports import router as diligence_reports_router
+  from app.presentation.api.v1.tasks import router as api_v1_tasks_router
++ from app.presentation.api.v1.expenses import router as expenses_router
+  
+  
+  @asynccontextmanager
+@@@ -56,18 -58,18 +78,29 @@@ app.add_middleware
+      allow_headers=["*"],
+  )
+  
+ +configure_http_security(app, settings.ENFORCE_HTTPS)
+ +
+  app.include_router(auth_router)
+ -app.include_router(example_router)
+  app.include_router(invoices_router, prefix="/api/v1")
+ +app.include_router(diligence_reports_router, prefix="/api/v1")
+  app.include_router(api_v1_tasks_router, prefix="/api/v1")
+++<<<<<<< HEAD
+ +app.include_router(investigation_requests_router, prefix="/api/v1")
+ +app.include_router(dossiers_router, prefix="/api/v1")
+ +app.include_router(investigated_entities_router, prefix="/api/v1")
+ +app.include_router(evidences_router, prefix="/api/v1")
+ +app.include_router(task_assignments_router, prefix="/api/v1")
+ +app.include_router(forensic_extractions_router, prefix="/api/v1")
+++=======
++ app.include_router(expenses_router, prefix="/api/v1")
++ app.include_router(investigation_requests_router)
++ app.include_router(dossies_router)
++ app.include_router(investigated_entities_router)
++ app.include_router(evidences_router)
++ app.include_router(legacy_tasks_router)
++ app.include_router(forensic_extraction_router)
++ app.include_router(investigator_router)
+++>>>>>>> origin/juliano
+  
+  
+  @app.get("/", tags=["Health Check"])
+diff --cc src/frontend/src/App.jsx
+index 0d3dc86,47360f1..0000000
+--- a/src/frontend/src/App.jsx
++++ b/src/frontend/src/App.jsx
+@@@ -12,7 -12,10 +12,14 @@@ import AssignTaskForm from "./component
+  import EvidenceWorkspace from "./pages/EvidenceWorkspace";
+  import { ForensicExtraction } from "./pages/ForensicExtraction";
+  import { InvestigatorTasks } from "./pages/InvestigatorTasks";
+++<<<<<<< HEAD
+ +import { ReportsApproval } from "./pages/ReportsApproval";
+++=======
++ import RegisterExpenseWorkspace from "./components/RegisterExpenseWorkspace";
++ import GenerateInvoiceWorkspace from "./components/GenerateInvoiceWorkspace";
++ import ClientInvoicesWorkspace from "./components/ClientInvoicesWorkspace";
++ import RegisterFieldActivityWorkspace from "./components/RegisterFieldActivityWorkspace";
+++>>>>>>> origin/juliano
+  import "./App.css";
+  
+  function Placeholder({ title }) {
+@@@ -21,8 -24,12 +28,12 @@@
+  
+  const PATH_COMPONENTS = {
+    "/solicitar-investigacao": InvestigationRequestForm,
+ -  "/criar-dossie": DossieWorkspace,
+ +  "/criar-dossie": DossierWorkspace,
+    "/atribuir-tarefas": AssignTaskForm,
++   "/registrar-despesas": RegisterExpenseWorkspace,
++   "/gerar-faturas": GenerateInvoiceWorkspace,
++   "/consultar-faturas": ClientInvoicesWorkspace,
++   "/registrar-atividades": RegisterFieldActivityWorkspace,
+    "/enviar-evidencias": EvidenceWorkspace,
+    "/consultar-evidencias": EvidenceWorkspace,
+    "/extracao-forense": ForensicExtraction,

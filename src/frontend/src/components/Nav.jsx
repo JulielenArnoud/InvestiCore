@@ -42,6 +42,15 @@ function NavIcon({ path, label }) {
     );
   }
 
+    if (path === "/triagem-solicitacoes") {
+    return (
+      <svg {...commonProps}>
+        <path d="M4 13V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7" />
+        <path d="M4 13h4.5l1.5 3h4l1.5-3H20v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+      </svg>
+    );
+  }
+
   if (path === "/atribuir-tarefas") {
     return (
       <svg {...commonProps}>

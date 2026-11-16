@@ -7,10 +7,10 @@
   --register-primary: #2186f3;
   --register-primary-hover: #1474df;
   --register-focus: rgba(33, 134, 243, 0.2);
-  
+
   --register-bg: #031426;
   --register-input-bg: #071d34;
-  --register-border: rgba(255, 255, 255, 0.1);
+  --register-border: #526a87;
   --register-text: #f5f8fc;
   --register-text-muted: #a8b5c5;
 }
@@ -47,7 +47,7 @@
 .register-brand-full-name {
   margin: -0.6rem 0 0;
   color: var(--register-text-muted);
-  font-size: 1.rem;
+  font-size: 1.20rem;
   line-height: 1.4;
 }
 
@@ -61,7 +61,7 @@
 .register-header p {
   margin: 0;
   color: var(--register-text-muted);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   line-height: 1.5;
 }
 
@@ -127,7 +127,7 @@
   border-radius: 6px;
   background: #fef2f2;
   color: #b91c1c;
-  font-size: 1.05rem;
+  font-size: 1.5rem;
   line-height: 1.5;
 }
 
@@ -198,7 +198,7 @@
 
 /* Painel direito: informações do sistema */
 .register-info-panel {
-  flex: 1.1;
+  flex: 1.5;
   position: relative;
   display: flex;
   align-items: center;
@@ -231,7 +231,7 @@
 
 .register-info-eyebrow {
   color: #4da3ff;
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;

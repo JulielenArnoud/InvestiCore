@@ -10,7 +10,7 @@
 
   --login-bg: #031426;
   --login-input-bg: #071d34;
-  --login-border: rgba(255, 255, 255, 0.1);
+  --login-border: #526a87;
   --login-text: #f5f8fc;
   --login-text-muted: #a8b5c5;
 }
@@ -47,7 +47,7 @@
 .brand-full-name {
   margin: -0.6rem 0 0;
   color: var(--login-text-muted);
-  font-size: 1.15rem;
+  font-size: 1.20rem;
   line-height: 1.4;
 }
 
@@ -236,7 +236,7 @@
 
 .info-eyebrow {
   color: #4da3ff;
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;

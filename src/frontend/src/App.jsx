@@ -1,4 +1,4 @@
-﻿import { Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
@@ -13,6 +13,11 @@ import EvidenceWorkspace from "./pages/EvidenceWorkspace";
 import { ForensicExtraction } from "./pages/ForensicExtraction";
 import { InvestigatorTasks } from "./pages/InvestigatorTasks";
 import { ReportsApproval } from "./pages/ReportsApproval";
+import { TriagemSolicitacoes } from "./pages/TriagemSolicitacoes";
+import RegisterFieldActivityWorkspace from "./components/RegisterFieldActivityWorkspace";
+import { ExpenseRegistration } from "./pages/ExpenseRegistration";
+import { InvoiceGeneration } from "./pages/InvoiceGeneration";
+import { ClientInvoices } from "./pages/ClientInvoices";
 import "./App.css";
 
 function Placeholder({ title }) {
@@ -23,11 +28,16 @@ const PATH_COMPONENTS = {
   "/solicitar-investigacao": InvestigationRequestForm,
   "/criar-dossie": DossierWorkspace,
   "/atribuir-tarefas": AssignTaskForm,
+  "/registrar-despesas": ExpenseRegistration,
+  "/gerar-faturas": InvoiceGeneration,
+  "/consultar-faturas": ClientInvoices,
+  "/registrar-atividades": RegisterFieldActivityWorkspace,
   "/enviar-evidencias": EvidenceWorkspace,
   "/consultar-evidencias": EvidenceWorkspace,
   "/extracao-forense": ForensicExtraction,
   "/visualizar-tarefas": InvestigatorTasks,
   "/aprovar-relatorios": ReportsApproval,
+  "/triagem-solicitacoes": TriagemSolicitacoes,
 };
 
 // Um mesmo caminho pode aparecer no menu de mais de um perfil

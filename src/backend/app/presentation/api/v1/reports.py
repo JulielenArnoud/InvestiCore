@@ -4,7 +4,7 @@ import hashlib
 from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import Response
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
@@ -40,6 +40,9 @@ from app.infrastructure.database.repositories.diligence_report_repository import
     DiligenceReportRepository,
 )
 from app.infrastructure.database.session import get_db
+from app.infrastructure.repositories.sqlalchemy_access_denied_log_repository import (
+    AccessDeniedLogRepository,
+)
 from app.infrastructure.storage.local_report_attachment_storage import (
     LocalReportAttachmentStorage,
 )
@@ -64,7 +67,9 @@ def get_report_repository(db: Annotated[Session, Depends(get_db)]) -> DiligenceR
 
 
 def get_attachment_storage() -> ReportAttachmentStorage:
-    return LocalReportAttachmentStorage(settings.REPORT_ATTACHMENT_DIR)
+    return LocalReportAttachmentStorage(
+        settings.REPORT_ATTACHMENT_DIR, settings.FIELD_ENCRYPTION_KEY
+    )
 
 
 def _report_response(
@@ -72,6 +77,16 @@ def _report_response(
 ) -> DiligenceReportResponse:
     details = GetDiligenceReportUseCase(repository).execute(report_id)
     return DiligenceReportResponse.from_details(details)
+
+
+def _log_denied_report_access(db: Session, request: Request, user: UserModel) -> None:
+    # Mesmo registro feito pelo require_role nas demais rotas protegidas.
+    AccessDeniedLogRepository(db).append(
+        user=user,
+        method=request.method,
+        path=request.url.path,
+        required_roles=[Role.HEAD_OF_INVESTIGATION.value, Role.INVESTIGATOR.value],
+    )
 
 
 def _raise_submission_error(
@@ -184,8 +199,10 @@ def list_pending_reports(
 )
 def get_report(
     report_id: int,
+    request: Request,
     current_user: Annotated[UserModel, Depends(get_current_user)],
     repository: Annotated[DiligenceReportRepositoryPort, Depends(get_report_repository)],
+    db: Annotated[Session, Depends(get_db)],
 ):
     try:
         details = GetDiligenceReportUseCase(repository).execute(report_id)
@@ -199,6 +216,7 @@ def get_report(
         and report.status is DiligenceReportStatus.NEEDS_REVISION
     )
     if not (is_head or is_owner_in_revision):
+        _log_denied_report_access(db, request, current_user)
         raise HTTPException(status_code=403, detail="Acesso não autorizado ao relatório.")
     return DiligenceReportResponse.from_details(details)
 
@@ -255,9 +273,11 @@ def request_report_revision(
 def download_report_attachment(
     report_id: int,
     attachment_id: int,
+    request: Request,
     current_user: Annotated[UserModel, Depends(get_current_user)],
     repository: Annotated[DiligenceReportRepositoryPort, Depends(get_report_repository)],
     storage: Annotated[ReportAttachmentStorage, Depends(get_attachment_storage)],
+    db: Annotated[Session, Depends(get_db)],
 ):
     report = repository.find_report(report_id)
     if report is None:
@@ -269,6 +289,7 @@ def download_report_attachment(
         and report.status is DiligenceReportStatus.NEEDS_REVISION
     )
     if not (is_head or is_owner_in_revision):
+        _log_denied_report_access(db, request, current_user)
         raise HTTPException(status_code=403, detail="Acesso não autorizado ao anexo.")
     attachment = next(
         (item for item in report.attachments if item.attachment_id == attachment_id),

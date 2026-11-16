@@ -1,5 +1,5 @@
 from app.infrastructure.database.models.field_activity_model import FieldActivityModel
-from app.infrastructure.repositories.sqlalchemy_task_repository import TaskRepository
+from app.application.ports.field_activity_repository import FieldActivityRepository
 from app.domain.field_activity import FieldActivity
 from app.application.dtos.task_dto import RegisterFieldActivityDTO
 
@@ -11,7 +11,7 @@ class RegisterFieldActivityUseCase:
     Prevents the same investigator from recording overlapping hours.
     """
 
-    def __init__(self, task_repository: TaskRepository):
+    def __init__(self, task_repository: FieldActivityRepository):
         self.task_repository = task_repository
 
     def execute(

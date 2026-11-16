@@ -129,3 +129,33 @@ def test_rollback_on_error(db_url):
 
     with session_scope(factory) as session:
         assert len(SqlAlchemyInvestigatedEntityRepository(session).list_all()) == 1
+
+
+def test_entities_without_document_are_persisted(db_url):
+    _, factory = open_db(db_url)
+    with session_scope(factory) as session:
+        repo = SqlAlchemyInvestigatedEntityRepository(session)
+        first = repo.add(new_entity(document=None, name="Pessoa A"))
+        second = repo.add(new_entity(document=None, name="Pessoa B"))
+
+    with session_scope(factory) as session:
+        repo = SqlAlchemyInvestigatedEntityRepository(session)
+        assert repo.get(first.entity_id).document is None
+        assert repo.get(second.entity_id).document is None
+        assert len(repo.list_all()) == 2
+
+
+def test_document_can_be_removed_on_update(db_url):
+    _, factory = open_db(db_url)
+    with session_scope(factory) as session:
+        created = SqlAlchemyInvestigatedEntityRepository(session).add(new_entity())
+
+    with session_scope(factory) as session:
+        repo = SqlAlchemyInvestigatedEntityRepository(session)
+        created.document = None
+        repo.update(created)
+
+    with session_scope(factory) as session:
+        repo = SqlAlchemyInvestigatedEntityRepository(session)
+        assert repo.get(created.entity_id).document is None
+        assert repo.find_by_document("12.345.678/0001-90") is None

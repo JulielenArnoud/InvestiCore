@@ -11,6 +11,9 @@ from app.core.security import hash_password
 from app.domain.invoice import PaymentStatus
 from app.domain.roles import Role
 from app.infrastructure.database.base import Base
+from app.infrastructure.database.models.access_denied_log_model import (
+    AccessDeniedLogModel,
+)
 from app.infrastructure.database.models.case_model import CaseModel
 from app.infrastructure.database.models.diligence_report_model import (
     DiligenceReportModel,
@@ -86,6 +89,7 @@ def report_api(tmp_path, monkeypatch):
     session.add(
         ExpenseModel(
             id=12,
+            case_id=9,
             description="Deslocamento",
             amount=18.5,
             date=date(2026, 9, 1),
@@ -327,3 +331,28 @@ def test_deleted_report_returns_404_when_head_tries_to_approve(report_api):
     )
 
     assert response.status_code == 404
+
+
+def test_denied_report_and_attachment_access_is_logged(report_api):
+    client, session = report_api
+    investigator_token = token_for(client, "investigador@investicore.dev")
+    created = client.post(
+        "/api/v1/tasks/4/reports",
+        headers=auth(investigator_token),
+        data={"content": "Relatório final."},
+        files={"files": ("foto.jpg", b"image-bytes", "image/jpeg")},
+    ).json()
+    report_path = f"/api/v1/reports/{created['id']}"
+    attachment_path = f"{report_path}/attachments/{created['attachments'][0]['id']}"
+    other_token = token_for(client, "outra@investicore.dev")
+
+    report = client.get(report_path, headers=auth(other_token))
+    attachment = client.get(attachment_path, headers=auth(other_token))
+
+    assert report.status_code == 403
+    assert attachment.status_code == 403
+    logs = session.query(AccessDeniedLogModel).order_by(AccessDeniedLogModel.id).all()
+    assert [(log.user_email, log.method, log.path) for log in logs] == [
+        ("outra@investicore.dev", "GET", report_path),
+        ("outra@investicore.dev", "GET", attachment_path),
+    ]

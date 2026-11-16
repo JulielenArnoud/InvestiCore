@@ -61,6 +61,18 @@ src/frontend/
 
 Cada arquivo em `src/services` concentra as chamadas HTTP de um recurso específico: `dossiersApi.js`, `evidencesApi.js`, `investigatedEntitiesApi.js`, `investigationRequestsApi.js` e `tasksApi.js`. A URL base da API vem da variável `VITE_API_URL` (veja `.env.example`) e, se ela não existir, aponta para `http://localhost:8000`. Todos os serviços usam a constante `API_BASE_URL` de `src/lib/api.js`.
 
+O fluxo de despesas e faturamento usa `services/billingApi.js` e as telas
+protegidas por perfil:
+
+| Rota | Perfil | Função |
+| --- | --- | --- |
+| `/registrar-despesas` | Back-office | Registrar despesas reais e consultar os lançamentos do caso; comprovante opcional |
+| `/gerar-faturas` | Back-office | Revisar despesas pendentes e emitir fatura; horas aparecem separadas e não são cobradas |
+| `/consultar-faturas` | Cliente | Consultar apenas as faturas vinculadas ao cliente autenticado e abrir o detalhe |
+
+O cliente não envia `client_id`: o backend filtra os resultados usando a sessão
+JWT. As telas atualizam o conteúdo após registro/emissão sem recarregar a página.
+
 ## Como executar
 
 Pré requisito: Node.js e npm instalados.

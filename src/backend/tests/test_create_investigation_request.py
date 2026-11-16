@@ -56,6 +56,13 @@ def test_error_scenario_empty_description_raises_exception(use_case):
         use_case.execute(input_data)
 
 
+def test_error_scenario_description_without_letters_raises_exception(use_case):
+    input_data = CreateInvestigationRequestInput(case_description="123456", consent_given=True)
+
+    with pytest.raises(ValueError):
+        use_case.execute(input_data)
+
+
 def test_error_scenario_description_above_max_length_raises_exception(use_case):
     input_data = CreateInvestigationRequestInput(case_description="a" * 5001, consent_given=True)
 

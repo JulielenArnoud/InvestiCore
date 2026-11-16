@@ -16,6 +16,8 @@ function validate({ caseDescription, clientName, consent }) {
   const trimmedDescription = caseDescription.trim()
   if (!trimmedDescription) {
     errors.caseDescription = 'Conte pelo menos um pouco sobre o caso.'
+  } else if (!/\p{L}/u.test(trimmedDescription)) {
+    errors.caseDescription = 'A descrição do caso deve conter texto, não apenas números.'
   } else if (trimmedDescription.length > MAX_CASE_DESCRIPTION_LENGTH) {
     errors.caseDescription = `A descrição deve ter no máximo ${MAX_CASE_DESCRIPTION_LENGTH} caracteres.`
   }

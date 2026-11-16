@@ -12,6 +12,8 @@ class TaskModel(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     description = Column(String(500), nullable=False)
+    title = Column(String(200), nullable=True)
+    dossier_id = Column(String(36), nullable=True, index=True)
     status = Column(String(50), nullable=False, default="Pendente")
     deadline = Column(Date, nullable=False)
     priority = Column(String(50), nullable=False, default="Média")

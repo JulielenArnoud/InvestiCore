@@ -29,6 +29,8 @@ def _to_domain(model: InvestigationRequestModel) -> InvestigationRequest:
         status=RequestStatus(model.status),
         consent_given=model.consent_given,
         consent_at=_as_utc(model.consent_at),
+        decided_at=_as_utc(model.decided_at) if model.decided_at else None,
+        rejection_reason=model.rejection_reason,
     )
 
 
@@ -37,17 +39,19 @@ class SqlAlchemyInvestigationRequestRepository(InvestigationRequestRepository):
         self._session = session
 
     def save(self, request: InvestigationRequest) -> None:
-        self._session.add(
-            InvestigationRequestModel(
-                id=str(request.id),
-                case_description=request.case_description,
-                client_name=request.client_name,
-                status=request.status.value,
-                consent_given=request.consent_given,
-                consent_at=request.consent_at,
-                created_at=request.created_at,
-            )
-        )
+        model = self._session.get(InvestigationRequestModel, str(request.id))
+        if model is None:
+            model = InvestigationRequestModel(id=str(request.id))
+            self._session.add(model)
+
+        model.case_description = request.case_description
+        model.client_name = request.client_name
+        model.status = request.status.value
+        model.consent_given = request.consent_given
+        model.consent_at = request.consent_at
+        model.created_at = request.created_at
+        model.decided_at = request.decided_at
+        model.rejection_reason = request.rejection_reason
         self._session.commit()
 
     def find_by_id(self, request_id: UUID) -> InvestigationRequest | None:
