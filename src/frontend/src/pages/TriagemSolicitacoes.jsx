@@ -56,9 +56,25 @@ export function TriagemSolicitacoes() {
     }
   }, [token]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+    useEffect(() => {
+    let ignore = false;
+
+    async function carregarInicial() {
+      try {
+        const dados = await listInvestigationRequests(token);
+        if (!ignore) setRequests(dados);
+      } catch (loadError) {
+        if (!ignore) setError(loadError.message);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
+
+    carregarInicial();
+    return () => {
+      ignore = true;
+    };
+  }, [token]);
 
   const counts = useMemo(() => {
     const result = { all: requests.length, pending: 0, accepted: 0, rejected: 0 };
