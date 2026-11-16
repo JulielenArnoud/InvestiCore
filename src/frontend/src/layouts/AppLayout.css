@@ -50,11 +50,13 @@
   align-items: center;
   gap: 12px;
   color: var(--app-text);
-  font-size: 14px;
+  font-size: 18px;
 }
 
 .app-user-label {
   color: var(--app-text);
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .app-user-avatar {
@@ -265,7 +267,7 @@
 .dashboard-action-copy > span,
 .dashboard-quick-copy > span {
   color: var(--app-muted);
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1.6;
 }
 
@@ -337,11 +339,11 @@
 }
 
 .dashboard-quick-copy strong {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .dashboard-quick-copy > span {
-  font-size: 12px;
+  font-size: 18px;
 }
 
 .dashboard-quick-link .dashboard-arrow {
@@ -405,6 +407,10 @@
   .app-header {
     min-height: 68px;
     padding-inline: 16px;
+  }
+
+  .app-user-label {
+    font-size: 13px;
   }
 
   .app-title {
@@ -495,7 +501,7 @@
   }
 
   .dashboard-action-card {
-    gap: 14px;
+    gap: 16px;
     padding: 18px;
   }
 
@@ -510,7 +516,7 @@
   }
 
   .dashboard-action-copy strong {
-    font-size: 15px;
+    font-size: 18px;
   }
 
   .dashboard-action-copy > span {

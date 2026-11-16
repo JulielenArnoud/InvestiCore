@@ -3,11 +3,16 @@ import {
   Link,
   Navigate,
   useLocation,
-  useNavigate,
 } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { MENU_BY_ROLE } from "../data/menuConfig";
 import { PasswordInput } from "../components/PasswordInput";
 import "./Login.css";
+
+function destinoPara(user, from) {
+  const caminhosDoPerfil = (MENU_BY_ROLE[user?.role] ?? []).map((item) => item.path);
+  return from && caminhosDoPerfil.includes(from) ? from : "/painel";
+}
 
 export function Login() {
   const [email, setEmail] = useState("");
@@ -18,10 +23,8 @@ export function Login() {
   const errorRef = useRef(null);
 
   const { login, user } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
 
-  const redirectTo = location.state?.from ?? "/painel";
   const successMessage = location.state?.successMessage ?? "";
 
   useEffect(() => {
@@ -31,7 +34,7 @@ export function Login() {
   }, [error]);
 
   if (user) {
-    return <Navigate to={redirectTo} replace />;
+    return <Navigate to={destinoPara(user, location.state?.from)} replace />;
   }
 
   async function handleSubmit(event) {
@@ -48,7 +51,6 @@ export function Login() {
         return;
       }
 
-      navigate(redirectTo, { replace: true });
     } catch (loginError) {
       console.error("Unexpected error during login:", loginError);
 

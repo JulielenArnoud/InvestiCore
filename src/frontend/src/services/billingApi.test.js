@@ -49,7 +49,8 @@ describe("billingApi", () => {
     vi.stubGlobal("fetch", fetch);
     await expect(listBillingCases("token")).rejects.toThrow("Valor inválido");
     const blob = await downloadExpenseReceipt(4, "token");
-    expect(blob).toBeInstanceOf(Blob);
+    // Compara o conteúdo do arquivo, e não a classe Blob, que muda entre ambientes de teste.
+    expect(await blob.text()).toBe("pdf");
   });
 
   it("lists the selected case's expenses", async () => {

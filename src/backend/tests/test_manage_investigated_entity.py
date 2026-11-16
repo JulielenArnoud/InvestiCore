@@ -67,6 +67,16 @@ def test_main_scenario_creates_investigated_entity(manage_entity_use_case):
     assert entity.document == "12345678900"
 
 
+def test_error_scenario_name_without_letters_raises_exception(manage_entity_use_case):
+    input_data = CreateInvestigatedEntityInput(
+        name="111",
+        entity_type=InvestigatedEntityType.PERSON,
+    )
+
+    with pytest.raises(ValueError):
+        manage_entity_use_case.create(input_data)
+
+
 def test_error_scenario_duplicate_document_raises_specific_exception(manage_entity_use_case):
     manage_entity_use_case.create(
         CreateInvestigatedEntityInput(

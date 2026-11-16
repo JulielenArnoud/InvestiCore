@@ -1,10 +1,15 @@
-"""Safe local storage adapter for immutable diligence report attachments."""
+"""Encrypted local storage adapter for immutable diligence report attachments."""
 
 import hashlib
 import ntpath
+import os
 import re
+from base64 import urlsafe_b64decode
 from pathlib import Path
 from uuid import uuid4
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from app.application.ports.diligence_report_repository import StoredAttachment
 from app.domain.evidence import MAX_FILE_SIZE_BYTES
@@ -19,12 +24,31 @@ ALLOWED_REPORT_CONTENT_TYPES = {
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 }
 _STORAGE_KEY_PATTERN = re.compile(r"^[0-9a-f]{32}\.blob$")
+_MAGIC = b"ICA1"
+_AAD = b"investicore-report-attachment-v1"
 
 
 class LocalReportAttachmentStorage:
-    def __init__(self, base_directory: str | Path) -> None:
+    def __init__(self, base_directory: str | Path, encryption_key: str | bytes) -> None:
         self.base_directory = Path(base_directory).resolve()
         self.base_directory.mkdir(parents=True, exist_ok=True)
+        configured_keys = (
+            encryption_key.decode("ascii")
+            if isinstance(encryption_key, bytes)
+            else encryption_key
+        )
+        # Mesma chave dos campos em repouso; a primeira cifra e todas decifram,
+        # o que mantém legíveis os anexos gravados antes de uma rotação.
+        try:
+            self._keys = [
+                urlsafe_b64decode(key.strip().encode("ascii"))
+                for key in configured_keys.split(",")
+                if key.strip()
+            ]
+        except (ValueError, UnicodeEncodeError) as error:
+            raise ValueError("Chave de criptografia de anexos inválida.") from error
+        if not self._keys or any(len(key) != 32 for key in self._keys):
+            raise ValueError("Anexos exigem uma chave AES-256 válida.")
 
     def save(
         self,
@@ -44,8 +68,9 @@ class LocalReportAttachmentStorage:
             raise ValueError("O arquivo excede o limite de 25 MB.")
 
         storage_key = f"{uuid4().hex}.blob"
-        target = self._path_for(storage_key)
-        target.write_bytes(content)
+        nonce = os.urandom(12)
+        ciphertext = AESGCM(self._keys[0]).encrypt(nonce, content, _AAD)
+        self._path_for(storage_key).write_bytes(_MAGIC + nonce + ciphertext)
         return StoredAttachment(
             storage_key=storage_key,
             filename=display_name,
@@ -55,7 +80,17 @@ class LocalReportAttachmentStorage:
         )
 
     def read(self, storage_key: str) -> bytes:
-        return self._path_for(storage_key).read_bytes()
+        blob = self._path_for(storage_key).read_bytes()
+        if len(blob) < len(_MAGIC) + 12 + 16 or not blob.startswith(_MAGIC):
+            raise ValueError("O anexo armazenado está inválido.")
+        nonce = blob[len(_MAGIC) : len(_MAGIC) + 12]
+        ciphertext = blob[len(_MAGIC) + 12 :]
+        for key in self._keys:
+            try:
+                return AESGCM(key).decrypt(nonce, ciphertext, _AAD)
+            except InvalidTag:
+                continue
+        raise ValueError("Falha na integridade do anexo armazenado.")
 
     def delete(self, storage_key: str) -> None:
         self._path_for(storage_key).unlink(missing_ok=True)

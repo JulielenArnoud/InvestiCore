@@ -21,6 +21,12 @@ class DuplicateInvestigatedEntityError(Exception):
         )
 
 
+def _ensure_name_has_letters(name: str) -> None:
+    name = (name or "").strip()
+    if name and not any(char.isalpha() for char in name):
+        raise ValueError("O nome deve conter letras, não apenas números.")
+
+
 @dataclass
 class CreateInvestigatedEntityInput:
     """Data to register a new investigated entity."""
@@ -48,6 +54,7 @@ class CreateOrUpdateInvestigatedEntityUseCase:
         self._repository = repository
 
     def create(self, input_data: CreateInvestigatedEntityInput) -> InvestigatedEntity:
+        _ensure_name_has_letters(input_data.name)
         document = (input_data.document or "").strip() or None
 
         if document is not None:
@@ -67,6 +74,7 @@ class CreateOrUpdateInvestigatedEntityUseCase:
         entity = self._repository.find_by_id(input_data.entity_id)
         if entity is None:
             raise ValueError("Entidade investigada não encontrada.")
+        _ensure_name_has_letters(input_data.name)
 
         document = (input_data.document or "").strip() or None
         if document is not None:

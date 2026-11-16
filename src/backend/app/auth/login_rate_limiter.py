@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from threading import Lock
 
 MAX_FAILED_ATTEMPTS = 5
-LOCKOUT_SECONDS = 2 * 60  # Tempo de bloqueio caso a senha seja errada 5 vezes seguidas.
+LOCKOUT_SECONDS = 1 * 60  # Tempo de bloqueio caso a senha seja errada 5 vezes seguidas.
 
 
 @dataclass

@@ -23,7 +23,10 @@
   margin: 0;
 }
 
-.evidence-page__header p,
+.evidence-page__header p {
+  color: #ffffff;
+}
+
 .evidence-card p {
   color: #64748b;
 }

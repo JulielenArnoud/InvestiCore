@@ -60,6 +60,8 @@ class InvestigationRequest:
         description = (self.case_description or "").strip()
         if not description:
             raise ValueError("A descrição do caso é obrigatória.")
+        if not any(char.isalpha() for char in description):
+            raise ValueError("A descrição do caso deve conter texto, não apenas números.")
         if len(description) > MAX_CASE_DESCRIPTION_LENGTH:
             raise ValueError(
                 "A descrição do caso deve ter no máximo "

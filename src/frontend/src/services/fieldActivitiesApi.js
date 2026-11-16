@@ -22,15 +22,12 @@ async function parseError(response) {
   return new FieldActivityApiError(message, response.status)
 }
 
-// Lista tarefas atribuídas a um investigador (ou todas as tarefas se ID não informado)
-export async function listInvestigatorTasks(token, investigatorId) {
+// Lista as tarefas atribuídas ao investigador logado (identificado pelo token)
+export async function listInvestigatorTasks(token) {
   let response
-  const path = investigatorId
-    ? `/api/v1/tasks/?investigator_id=${investigatorId}`
-    : `/api/v1/tasks/`
 
   try {
-    response = await authFetch(path, token)
+    response = await authFetch('/api/v1/tasks/', token)
   } catch {
     throw new FieldActivityApiError(
       'Não foi possível conectar à API para listar as tarefas.',
@@ -63,15 +60,12 @@ export async function listTaskActivities(token, taskId) {
   return response.json()
 }
 
-// Lista todas as atividades já registradas pelo investigador
-export async function listMyActivities(token, investigatorId) {
+// Lista todas as atividades já registradas pelo investigador logado
+export async function listMyActivities(token) {
   let response
 
   try {
-    response = await authFetch(
-      `/api/v1/tasks/activities/my?investigator_id=${investigatorId}`,
-      token,
-    )
+    response = await authFetch('/api/v1/tasks/activities/my', token)
   } catch {
     throw new FieldActivityApiError(
       'Não foi possível carregar o histórico de atividades.',
@@ -89,7 +83,6 @@ export async function listMyActivities(token, investigatorId) {
 export async function registerFieldActivity({
   token,
   taskId,
-  investigatorId,
   description,
   activityDate,
   startTime,
@@ -107,7 +100,7 @@ export async function registerFieldActivity({
 
   try {
     response = await authFetch(
-      `/api/v1/tasks/${taskId}/activities?investigator_id=${investigatorId}`,
+      `/api/v1/tasks/${taskId}/activities`,
       token,
       {
         method: 'POST',
