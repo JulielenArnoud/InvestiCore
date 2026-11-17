@@ -45,3 +45,35 @@ export async function downloadExpenseReceipt(expenseId, token) {
   }
   return response.blob();
 }
+
+export const deleteExpense = (expenseId, token) =>
+  request(`/api/v1/expenses/${encodeURIComponent(expenseId)}`, token, {
+    method: "DELETE",
+  });
+
+export const updateInvoiceStatus = (invoiceId, paymentStatus, token) =>
+  request(`/api/v1/invoices/${encodeURIComponent(invoiceId)}/status`, token, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ payment_status: paymentStatus }),
+  });
+
+export const payInvoice = (invoiceId, token) =>
+  request(`/api/v1/invoices/${encodeURIComponent(invoiceId)}/pay`, token, {
+    method: "POST",
+  });
+
+export const listCaseInvoices = (caseId, token) =>
+  request(`/api/v1/billing/cases/${encodeURIComponent(caseId)}/invoices`, token);
+
+export async function downloadClientExpenseReceipt(invoiceId, expenseId, token) {
+  const response = await authFetch(
+    `/api/v1/invoices/${encodeURIComponent(invoiceId)}/expenses/${encodeURIComponent(expenseId)}/receipt`,
+    token,
+  );
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(typeof data?.detail === "string" ? data.detail : "Comprovante indisponível.");
+  }
+  return response.blob();
+}
