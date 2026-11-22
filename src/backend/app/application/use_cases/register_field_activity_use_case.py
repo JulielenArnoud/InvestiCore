@@ -2,6 +2,7 @@ from app.infrastructure.database.models.field_activity_model import FieldActivit
 from app.application.ports.field_activity_repository import FieldActivityRepository
 from app.domain.field_activity import FieldActivity
 from app.application.dtos.task_dto import RegisterFieldActivityDTO
+from app.domain.task_state import state_of
 
 
 class RegisterFieldActivityUseCase:
@@ -38,7 +39,7 @@ class RegisterFieldActivityUseCase:
             raise PermissionError("O investigador não tem permissão para registrar atividades nesta tarefa.")
 
         # 2. Validação do status da tarefa (UC10: tarefas concluídas ou canceladas não aceitam registros)
-        if task.status in ["Concluída", "Cancelada"]:
+        if not state_of(task.status).accepts_activities:
             raise ValueError(f"Não é permitido registrar atividades em tarefas com status '{task.status}'.")
 
         # 3. Validação de domínio (end_time > start_time e cálculo de horas_spent)
