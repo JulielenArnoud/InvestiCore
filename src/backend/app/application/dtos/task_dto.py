@@ -1,6 +1,6 @@
 from datetime import date, time
 from typing import Optional
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 
 class CreateTaskDTO(BaseModel):
@@ -48,7 +48,7 @@ class FieldActivityResponseDTO(BaseModel):
     """
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
+    id: int = Field(validation_alias=AliasChoices("id", "activity_id"))
     task_id: int
     investigator_id: int
     description: str

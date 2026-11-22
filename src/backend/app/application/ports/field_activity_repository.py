@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import date, time
 from typing import Any, Protocol
 
+from app.domain.field_activity import FieldActivity
+
 
 # Contrato que o caso de uso de atividades de campo usa para acessar os dados.
 # Quem implementa não precisa herdar desta classe: basta ter os mesmos métodos.
@@ -28,7 +30,8 @@ class FieldActivityRepository(Protocol):
         """Tells whether the investigator already has an activity in that period."""
         ...
 
-    # Salva a atividade já montada pelo caso de uso e devolve o que foi salvo.
-    def save_activity(self, activity_model: Any) -> Any:
-        """Persists the field activity and returns it."""
+    # Salva a entidade de domínio já validada e devolve a mesma entidade, com o ID gerado.
+    # O modelo do banco fica com o adaptador, por isso a porta não o conhece.
+    def save_activity(self, activity: FieldActivity) -> FieldActivity:
+        """Persists the field activity and returns it with the generated ID."""
         ...
