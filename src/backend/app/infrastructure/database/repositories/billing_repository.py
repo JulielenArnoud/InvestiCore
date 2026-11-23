@@ -185,6 +185,66 @@ class SqlAlchemyBillingRepository(BillingRepository):
         model = self.db.get(ExpenseModel, expense_id)
         return self._to_expense(model) if model else None
 
+    def delete_expense(self, expense_id: int) -> tuple[bool, str | None]:
+        expense_model = self.db.get(ExpenseModel, expense_id)
+        if expense_model is None:
+            raise LookupError("Despesa não encontrada.")
+        if expense_model.invoice_id is not None:
+            raise ValueError("Não é possível excluir uma despesa que já foi faturada.")
+        storage_key = expense_model.receipt_storage_key
+        self.db.delete(expense_model)
+        self.db.commit()
+        return True, storage_key
+
+    def update_invoice_status(
+        self, invoice_id: int, status: PaymentStatus
+    ) -> Invoice:
+        invoice_model = (
+            self.db.query(InvoiceModel)
+            .options(joinedload(InvoiceModel.expenses))
+            .filter(InvoiceModel.id == invoice_id)
+            .first()
+        )
+        if invoice_model is None:
+            raise LookupError("Fatura não encontrada.")
+        invoice_model.payment_status = status
+        if status == PaymentStatus.CANCELLED:
+            self.db.execute(
+                update(ExpenseModel)
+                .where(ExpenseModel.invoice_id == invoice_id)
+                .values(invoice_id=None)
+            )
+        self.db.commit()
+        self.db.refresh(invoice_model)
+        expense_models = (
+            self.db.query(ExpenseModel)
+            .filter(ExpenseModel.invoice_id == invoice_model.id)
+            .order_by(ExpenseModel.id)
+            .all()
+        )
+        return self._to_invoice(invoice_model, expense_models)
+
+    def list_case_invoices(self, case_id: int) -> list[Invoice]:
+        models = (
+            self.db.query(InvoiceModel)
+            .options(joinedload(InvoiceModel.expenses))
+            .filter(InvoiceModel.case_id == case_id)
+            .order_by(InvoiceModel.issue_date.desc(), InvoiceModel.id.desc())
+            .all()
+        )
+        return [self._to_invoice(model, model.expenses) for model in models]
+
+    def get_invoice(self, invoice_id: int) -> Invoice | None:
+        model = (
+            self.db.query(InvoiceModel)
+            .options(joinedload(InvoiceModel.expenses))
+            .filter(InvoiceModel.id == invoice_id)
+            .first()
+        )
+        if model is None:
+            return None
+        return self._to_invoice(model, model.expenses)
+
     @staticmethod
     def _to_case(model: CaseModel) -> BillingCase:
         return BillingCase(

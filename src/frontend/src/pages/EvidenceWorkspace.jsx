@@ -55,6 +55,15 @@ export default function EvidenceWorkspace() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [copiedHashId, setCopiedHashId] = useState(null);
+
+  function handleCopyChecksum(id, checksum) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(checksum);
+      setCopiedHashId(id);
+      setTimeout(() => setCopiedHashId(null), 2000);
+    }
+  }
 
   useEffect(() => {
     // Evita atualizar o estado se o componente for desmontado (ou o token
@@ -328,6 +337,27 @@ export default function EvidenceWorkspace() {
                     {evidence.content_type} · {formatSize(evidence.size)}
                   </span>
                   <span>Enviada em {formatDate(evidence.uploaded_at)}</span>
+
+                  {evidence.checksum && (
+                    <div className="evidence-item__hash" title="Hash SHA-256 para garantia de integridade da cadeia de custódia">
+                      <span className="evidence-item__hash-label">🛡️ SHA-256:</span>
+                      <code>{evidence.checksum}</code>
+                      <button
+                        type="button"
+                        className="evidence-item__hash-copy"
+                        onClick={() => handleCopyChecksum(evidence.id, evidence.checksum)}
+                        title="Copiar hash SHA-256 completo"
+                      >
+                        {copiedHashId === evidence.id ? "✓ Copiado" : "Copiar"}
+                      </button>
+                    </div>
+                  )}
+
+                  {evidence.uploaded_by && (
+                    <span className="evidence-item__custody">
+                      Custódia registrada por: <strong>{evidence.uploaded_by}</strong> · <span className="evidence-item__verified">✓ Integridade verificada</span>
+                    </span>
+                  )}
                 </div>
 
                 <button

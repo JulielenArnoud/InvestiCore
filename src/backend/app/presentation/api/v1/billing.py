@@ -47,6 +47,7 @@ from app.presentation.api.v1.schemas.billing_schema import (
     ExpenseResponse,
     InvoiceIssueRequest,
     InvoiceResponse,
+    InvoiceStatusUpdateRequest,
 )
 
 router = APIRouter(tags=["Billing"])
@@ -255,14 +256,113 @@ def get_client_invoice(
     return _invoice_response(invoice)
 
 
+@router.delete("/expenses/{expense_id}")
+def delete_expense(
+    expense_id: int,
+    db: Annotated[Session, Depends(get_db)],
+    _: Annotated[UserModel, Depends(require_role(Role.BACKOFFICE_ANALYST))],
+):
+    repository = _repo(db)
+    expense = repository.get_expense(expense_id)
+    if expense is None:
+        raise HTTPException(status_code=404, detail="Despesa não encontrada.")
+    try:
+        _, storage_key = repository.delete_expense(expense_id)
+        if storage_key:
+            storage = LocalExpenseReceiptStorage(
+                settings.EXPENSE_RECEIPT_DIR, settings.FIELD_ENCRYPTION_KEY
+            )
+            try:
+                storage.delete(storage_key)
+            except Exception:
+                pass
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return {"message": "Despesa excluída com sucesso."}
+
+
+@router.patch("/invoices/{invoice_id}/status", response_model=InvoiceResponse)
+def update_invoice_status(
+    invoice_id: int,
+    payload: Annotated[InvoiceStatusUpdateRequest, Body()],
+    db: Annotated[Session, Depends(get_db)],
+    _: Annotated[UserModel, Depends(require_role(Role.BACKOFFICE_ANALYST))],
+):
+    repository = _repo(db)
+    try:
+        updated = repository.update_invoice_status(
+            invoice_id, PaymentStatus(payload.payment_status)
+        )
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    return _invoice_response(updated)
+
+
+@router.post("/invoices/{invoice_id}/pay", response_model=InvoiceResponse)
+def pay_client_invoice(
+    invoice_id: int,
+    db: Annotated[Session, Depends(get_db)],
+    user: Annotated[UserModel, Depends(require_role(Role.CLIENT))],
+):
+    repository = _repo(db)
+    invoice = repository.get_client_invoice(invoice_id, user.id)
+    if invoice is None:
+        raise HTTPException(status_code=404, detail="Fatura não encontrada.")
+    if invoice.payment_status == PaymentStatus.PAID:
+        return _invoice_response(invoice)
+    updated = repository.update_invoice_status(invoice_id, PaymentStatus.PAID)
+    return _invoice_response(updated)
+
+
+@router.get("/billing/cases/{case_id}/invoices", response_model=list[InvoiceResponse])
+def list_case_invoices(
+    case_id: int,
+    db: Annotated[Session, Depends(get_db)],
+    _: Annotated[UserModel, Depends(require_role(Role.BACKOFFICE_ANALYST))],
+):
+    repository = _repo(db)
+    if repository.get_case(case_id) is None:
+        raise HTTPException(status_code=404, detail="Caso não encontrado.")
+    return [_invoice_response(inv) for inv in repository.list_case_invoices(case_id)]
+
+
 @router.get("/expenses/{expense_id}/receipt")
 def download_expense_receipt(
     expense_id: int,
     db: Annotated[Session, Depends(get_db)],
     _: Annotated[UserModel, Depends(require_role(Role.BACKOFFICE_ANALYST))],
 ):
-    expense = _repo(db).get_expense(expense_id)
+    repository = _repo(db)
+    expense = repository.get_expense(expense_id)
     if expense is None or expense.receipt is None:
+        raise HTTPException(status_code=404, detail="Comprovante não encontrado.")
+    storage = LocalExpenseReceiptStorage(
+        settings.EXPENSE_RECEIPT_DIR, settings.FIELD_ENCRYPTION_KEY
+    )
+    try:
+        content = storage.read(expense.receipt.storage_key)
+    except (FileNotFoundError, ValueError) as error:
+        raise HTTPException(status_code=404, detail="Comprovante não encontrado.") from error
+    return Response(
+        content=content,
+        media_type=expense.receipt.content_type,
+        headers={"Content-Disposition": f'attachment; filename="{expense.receipt.filename}"'},
+    )
+
+
+@router.get("/invoices/{invoice_id}/expenses/{expense_id}/receipt")
+def download_client_expense_receipt(
+    invoice_id: int,
+    expense_id: int,
+    db: Annotated[Session, Depends(get_db)],
+    user: Annotated[UserModel, Depends(require_role(Role.CLIENT))],
+):
+    repository = _repo(db)
+    invoice = repository.get_client_invoice(invoice_id, user.id)
+    if invoice is None:
+        raise HTTPException(status_code=404, detail="Fatura não encontrada.")
+    expense = repository.get_expense(expense_id)
+    if expense is None or expense.invoice_id != invoice_id or expense.receipt is None:
         raise HTTPException(status_code=404, detail="Comprovante não encontrado.")
     storage = LocalExpenseReceiptStorage(
         settings.EXPENSE_RECEIPT_DIR, settings.FIELD_ENCRYPTION_KEY
