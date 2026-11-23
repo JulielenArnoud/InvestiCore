@@ -194,13 +194,13 @@ O Facade simplifica uma interface, e o Adapter converte uma interface em outra. 
 
 | Padrão | Arquivo | Tipo |
 |---|---|---|
-| State | `src/backend/app/domain/task_state.py` | Novo |
-| State | `src/backend/app/application/use_cases/register_field_activity_use_case.py` | Alterado (2 linhas) |
-| State | `src/backend/tests/test_task_state.py` | Novo (15 testes) |
-| Adapter | `src/backend/app/infrastructure/adapters/florence_client.py` | Novo |
-| Adapter | `src/backend/app/infrastructure/adapters/florence_forensic_extraction_adapter.py` | Novo |
-| Adapter | `src/backend/tests/test_florence_adapter.py` | Novo (6 testes) |
-| Ambos | `Docs/PadroesDeProjeto-Vitoria.md` | Novo (este documento) |
+| State | [`task_state.py`](../src/backend/app/domain/task_state.py) | Novo |
+| State | [`register_field_activity_use_case.py`](../src/backend/app/application/use_cases/register_field_activity_use_case.py) | Alterado (2 linhas) |
+| State | [`test_task_state.py`](../src/backend/tests/test_task_state.py) | Novo (15 testes) |
+| Adapter | [`florence_client.py`](../src/backend/app/infrastructure/adapters/florence_client.py) | Novo |
+| Adapter | [`florence_forensic_extraction_adapter.py`](../src/backend/app/infrastructure/adapters/florence_forensic_extraction_adapter.py) | Novo |
+| Adapter | [`test_florence_adapter.py`](../src/backend/tests/test_florence_adapter.py) | Novo (6 testes) |
+| Ambos | [`PadroesDeProjeto-Vitoria.md`](PadroesDeProjeto-Vitoria.md) | Novo (este documento) |
 
 **Resultado da suíte de testes do backend:** 271 passados (265 existentes e 6 do Adapter).
 
