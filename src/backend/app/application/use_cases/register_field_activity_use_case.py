@@ -1,4 +1,5 @@
-# Comentario: o modelo do banco nao e mais importado aqui; o caso de uso so conhece a entidade e a porta.
+# O modelo do banco nao e mais importado aqui; o caso de uso so conhece a entidade e a porta.
+# As regras de negócio seguem aqui, saiu a persistência
 from app.application.ports.field_activity_repository import FieldActivityRepository
 from app.domain.field_activity import FieldActivity
 from app.application.dtos.task_dto import RegisterFieldActivityDTO
