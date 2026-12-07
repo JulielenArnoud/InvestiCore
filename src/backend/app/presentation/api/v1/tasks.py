@@ -18,6 +18,7 @@ from app.application.use_cases.list_field_activities_use_case import (
 )
 from app.application.use_cases.task_use_cases import (
     CreateTaskUseCase,
+    ListAllTasksUseCase,
     ListInvestigatorTasksUseCase,
 )
 from app.application.dtos.task_dto import (
@@ -62,6 +63,15 @@ def get_list_tasks_use_case(
     Dependency injection for the investigator task listing use case.
     """
     return ListInvestigatorTasksUseCase(repo)
+
+
+def get_list_all_tasks_use_case(
+    repo: Annotated[TaskRepository, Depends(get_task_repo)],
+) -> ListAllTasksUseCase:
+    """
+    Dependency injection for the all-tasks listing use case.
+    """
+    return ListAllTasksUseCase(repo)
 
 
 def get_list_activities_use_case(
@@ -113,7 +123,9 @@ def list_tasks(
     ],
     investigator_id: Annotated[int | None, Query(description="ID do investigador")] = None,
     use_case: Annotated[ListInvestigatorTasksUseCase, Depends(get_list_tasks_use_case)] = None,
-    repo: Annotated[TaskRepository, Depends(get_task_repo)] = None,
+    all_tasks_use_case: Annotated[
+        ListAllTasksUseCase, Depends(get_list_all_tasks_use_case)
+    ] = None,
 ):
     # O investigador só vê as próprias tarefas; o filtro por investigador
     # vale apenas para o Head of Investigation.
@@ -121,7 +133,7 @@ def list_tasks(
         investigator_id = current_user.id
     if investigator_id is not None:
         return use_case.execute(investigator_id=investigator_id)
-    return repo.list_all()
+    return all_tasks_use_case.execute()
 
 
 @router.get(
