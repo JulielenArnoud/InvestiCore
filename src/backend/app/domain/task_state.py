@@ -12,6 +12,8 @@ class TaskState:
 
     name: str = ""
     accepts_activities: bool = True
+    can_submit_for_approval: bool = False
+    can_be_reviewed: bool = False
     next_states: tuple[str, ...] = ()
 
     def can_move_to(self, new_status: str) -> bool:
@@ -30,7 +32,14 @@ class Pending(TaskState):
 
 class InProgress(TaskState):
     name = "Em andamento"
-    next_states = ("Concluída", "Cancelada")
+    can_submit_for_approval = True
+    next_states = ("Aguardando aprovação", "Concluída", "Cancelada")
+
+
+class AwaitingApproval(TaskState):
+    name = "Aguardando aprovação"
+    can_be_reviewed = True
+    next_states = ("Em andamento", "Concluída")
 
 
 class Completed(TaskState):
@@ -44,7 +53,14 @@ class Cancelled(TaskState):
 
 
 _STATES: dict[str, TaskState] = {}
-for _state in (Unassigned(), Pending(), InProgress(), Completed(), Cancelled()):
+for _state in (
+    Unassigned(),
+    Pending(),
+    InProgress(),
+    AwaitingApproval(),
+    Completed(),
+    Cancelled(),
+):
     _STATES[_state.name] = _state
 
 # O enum TaskStatus usa nomes em inglês; os dois vocabulários levam ao mesmo estado
@@ -52,6 +68,7 @@ _ALIASES = {
     "unassigned": "Não Atribuída",
     "pending": "Pendente",
     "in_progress": "Em andamento",
+    "awaiting_approval": "Aguardando aprovação",
     "completed": "Concluída",
     "cancelled": "Cancelada",
 }

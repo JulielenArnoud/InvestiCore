@@ -1,4 +1,4 @@
-﻿"""Domain entity of the Investigation Request (RF09 / UC09).
+"""Domain entity of the Investigation Request (RF09 / UC09).
 
 It does not depend on a database, web framework or any
 infrastructure detail, in accordance with RNF-MAN-01.
@@ -10,6 +10,8 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from enum import Enum
 from uuid import UUID, uuid4
+
+from app.domain.request_state import request_state_of
 
 MAX_CASE_DESCRIPTION_LENGTH = 5000
 MAX_CLIENT_NAME_LENGTH = 200
@@ -87,7 +89,7 @@ class InvestigationRequest:
         object.__setattr__(self, "client_name", client_name)
 
     def _ensure_can_be_decided(self) -> None:
-        if self.status in (RequestStatus.ACCEPTED, RequestStatus.REJECTED):
+        if not request_state_of(self.status).can_be_decided:
             raise RequestAlreadyDecidedError("Esta solicitação já foi decidida.")
 
     def accept(self) -> InvestigationRequest:
