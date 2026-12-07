@@ -26,7 +26,7 @@ Documentação dos padrões de projeto identificados no código do grupo, dos pa
 | Factory Method | Criacional | Grupo | Aplicado (`Expense`, `Task.criar_tarefa`) |
 | Strategy | Comportamental | Grupo | Aplicado (cálculo de cobrança de faturas) |
 | Observer | Comportamental | Grupo | Aplicado (eventos de despesas) |
-| **State** | Comportamental | Esta entrega | **Aplicado** (status da tarefa) |
+| **State** | Comportamental | Esta entrega | **Aplicado** (atividades de campo, aprovação da tarefa e solicitação de investigação) |
 | **Adapter** | Estrutural | Esta entrega | **Aplicado** (extração forense) |
 | Chain of Responsibility | Comportamental | Identificado | Middlewares |
 | Facade | Estrutural | Identificado | Camada de serviços / casos de uso |
@@ -83,6 +83,8 @@ flowchart LR
 ---
 
 ## 4. Padrão aplicado: State
+
+> **4.1 Uso original** (entrega anterior): status da tarefa no registro de atividades de campo. Os **novos usos** estão em **4.2** (aprovação da tarefa) e **4.3** (solicitação de investigação).
 
 ### Problema
 
@@ -141,6 +143,115 @@ if not state_of(task.status).accepts_activities:
 
 O State é parecido com o Strategy, mas no State o objeto muda de comportamento conforme o estado, e os estados conhecem as transições entre si.
 
+### 4.2 Novo uso: aprovação da tarefa
+
+**Onde:** [`task.py`](../src/backend/app/domain/task.py) e [`task_state.py`](../src/backend/app/domain/task_state.py)
+
+#### Problema
+
+Os métodos `submit_for_approval`, `return_for_revision` e `complete_after_approval` comparavam o status diretamente (`!= TaskStatus.IN_PROGRESS`, `!= TaskStatus.AWAITING_APPROVAL`). Além disso, o estado **Aguardando aprovação** existia no enum, mas **não existia** no `task_state.py`: o `state_of` recusava esse valor.
+
+#### Solução
+
+Foi criado o estado `AwaitingApproval` e cada estado passou a declarar o que permite: `can_submit_for_approval` (só Em andamento) e `can_be_reviewed` (só Aguardando aprovação).
+
+```mermaid
+stateDiagram-v2
+    EmAndamento --> AguardandoAprovacao: submit_for_approval
+    AguardandoAprovacao --> EmAndamento: return_for_revision
+    AguardandoAprovacao --> Concluida: complete_after_approval
+```
+
+#### Antes
+
+```python
+def submit_for_approval(self) -> None:
+    if self.status != TaskStatus.IN_PROGRESS:
+        raise ValueError("Somente tarefas em andamento podem ir para aprovação.")
+    self.status = TaskStatus.AWAITING_APPROVAL
+
+def return_for_revision(self) -> None:
+    if self.status != TaskStatus.AWAITING_APPROVAL:
+        raise ValueError("Somente tarefas aguardando aprovação podem voltar para revisão.")
+    self.status = TaskStatus.IN_PROGRESS
+```
+
+#### Depois
+
+```python
+def submit_for_approval(self) -> None:
+    if not state_of(self.status).can_submit_for_approval:
+        raise ValueError("Somente tarefas em andamento podem ir para aprovação.")
+    self.status = TaskStatus.AWAITING_APPROVAL
+
+def return_for_revision(self) -> None:
+    if not state_of(self.status).can_be_reviewed:
+        raise ValueError("Somente tarefas aguardando aprovação podem voltar para revisão.")
+    self.status = TaskStatus.IN_PROGRESS
+```
+
+```python
+class AwaitingApproval(TaskState):
+    name = "Aguardando aprovação"
+    can_be_reviewed = True
+    next_states = ("Em andamento", "Concluída")
+```
+
+| Melhoria | Detalhe |
+|---|---|
+| Regra em um só lugar | As permissões ficam nas classes de estado, e não em `if` dentro do `Task` |
+| Estado que faltava | `state_of` agora reconhece Aguardando aprovação |
+| Mesmo comportamento | Mensagens de erro preservadas |
+
+### 4.3 Novo uso: solicitação de investigação
+
+**Onde:** [`investigation_request.py`](../src/backend/app/domain/investigation_request.py) e [`request_state.py`](../src/backend/app/domain/request_state.py) (novo)
+
+#### Problema
+
+A regra "uma solicitação já aceita ou recusada não pode ser decidida de novo" era uma comparação de status dentro do `_ensure_can_be_decided`.
+
+#### Solução
+
+Cada status da solicitação virou um objeto com a propriedade `can_be_decided`.
+
+| Estado | Pode ser decidida |
+|---|---|
+| pending | Sim |
+| under_review | Sim |
+| accepted | Não |
+| rejected | Não |
+
+#### Antes
+
+```python
+def _ensure_can_be_decided(self) -> None:
+    if self.status in (RequestStatus.ACCEPTED, RequestStatus.REJECTED):
+        raise RequestAlreadyDecidedError("Esta solicitação já foi decidida.")
+```
+
+#### Depois
+
+```python
+def _ensure_can_be_decided(self) -> None:
+    if not request_state_of(self.status).can_be_decided:
+        raise RequestAlreadyDecidedError("Esta solicitação já foi decidida.")
+```
+
+```python
+class Accepted(RequestState):
+    name = "accepted"
+    can_be_decided = False
+```
+
+| Melhoria | Detalhe |
+|---|---|
+| Sem lista de status no `if` | Um novo estado final é só uma nova classe |
+| Status inválido falha cedo | `request_state_of` rejeita valores desconhecidos |
+| Mesmo comportamento | A exceção e a mensagem continuam iguais |
+
+**Testes dos dois usos:** [`test_state_new_usages.py`](../src/backend/tests/test_state_new_usages.py) (13 testes).
+
 ---
 
 ## 5. Padrão aplicado: Adapter
@@ -159,6 +270,42 @@ Uma classe intermediária traduz as chamadas e os status da ferramenta para o co
 flowchart LR
     UC[ForensicExtractionUseCase] -->|"porta: start_extraction / get_progress"| AD[FlorenceForensicExtractionAdapter]
     AD -->|"submit_job / job_status"| FC["FlorenceClient (SDK externo)"]
+```
+
+### Antes e depois
+
+#### Antes (hipotético, sem o Adapter)
+
+O caso de uso teria que conhecer a ferramenta externa e fazer a tradução por conta própria.
+
+```python
+class ForensicExtractionUseCase:
+    def __init__(self, florence_client):
+        self._client = florence_client
+
+    def start(self, case_id, device_id):
+        response = self._client.submit_job(
+            device_serial=device_id,
+            case_reference=f"CASE-{case_id:06d}",
+        )
+        return response["job_id"]
+```
+
+#### Depois (com o Adapter)
+
+O caso de uso continua igual e só conhece a porta. A tradução fica isolada no adaptador.
+
+```python
+class ForensicExtractionUseCase:
+    def __init__(self, extraction_adapter: ForensicExtractionAdapter):
+        self._extraction_adapter = extraction_adapter
+
+    def start(self, case_id, device_id):
+        return self._extraction_adapter.start_extraction(case_id, device_id)
+
+use_case = ForensicExtractionUseCase(
+    FlorenceForensicExtractionAdapter(FlorenceClient())
+)
 ```
 
 ### O que o Adapter traduz
@@ -200,9 +347,14 @@ O Facade simplifica uma interface, e o Adapter converte uma interface em outra. 
 | Adapter | [`florence_client.py`](../src/backend/app/infrastructure/adapters/florence_client.py) | Novo |
 | Adapter | [`florence_forensic_extraction_adapter.py`](../src/backend/app/infrastructure/adapters/florence_forensic_extraction_adapter.py) | Novo |
 | Adapter | [`test_florence_adapter.py`](../src/backend/tests/test_florence_adapter.py) | Novo (6 testes) |
-| Ambos | [`PadroesDeProjeto-Vitoria.md`](PadroesDeProjeto-Vitoria.md) | Novo (este documento) |
+| State (novo uso) | [`task_state.py`](../src/backend/app/domain/task_state.py) | Alterado (estado Aguardando aprovação) |
+| State (novo uso) | [`task.py`](../src/backend/app/domain/task.py) | Alterado (3 condições) |
+| State (novo uso) | [`request_state.py`](../src/backend/app/domain/request_state.py) | Novo |
+| State (novo uso) | [`investigation_request.py`](../src/backend/app/domain/investigation_request.py) | Alterado (1 condição) |
+| State (novo uso) | [`test_state_new_usages.py`](../src/backend/tests/test_state_new_usages.py) | Novo (13 testes) |
+| Ambos | [`PadroesDeProjeto-Vitoria.md`](PadroesDeProjeto-Vitoria.md) | Atualizado (este documento) |
 
-**Resultado da suíte de testes do backend:** 271 passados (265 existentes e 6 do Adapter).
+**Resultado da suíte de testes do backend:** 284 passados (271 anteriores e 13 dos novos usos do State).
 
 ```powershell
 cd src\backend
