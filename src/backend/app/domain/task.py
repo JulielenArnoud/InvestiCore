@@ -96,6 +96,11 @@ class Task:
         self.assigned_investigator_id = value
 
     @classmethod
+    def builder(cls) -> "TaskBuilder":
+        """Retorna uma nova instância do TaskBuilder."""
+        return TaskBuilder()
+
+    @classmethod
     def criar_tarefa(cls, dados_tarefa: Dict[str, Any]) -> "Task":
         return cls(
             task_id=dados_tarefa.get("task_id"),
@@ -139,7 +144,6 @@ class Task:
             raise ValueError("Somente tarefas aguardando aprovação podem ser concluídas.")
         self.status = TaskStatus.COMPLETED
 
-
     def validar_restricoes(
         self,
         data_referencia: date,
@@ -158,3 +162,123 @@ class Task:
             )
 
         return True
+
+
+class TaskBuilder:
+    """Builder Pattern para construção da entidade.
+
+    - Normalizar e sanitizar dados de entrada (remoção de espaços, conversão de enums).
+    - Oferecer passos semânticos de negócio (ex: assign_to, as_urgent, for_case, for_dossier).
+    - Assegurar a coerência dos estados iniciais (ex: tarefa com investigador nasce PENDING, sem nasce UNASSIGNED).
+    - Validar invariantes compostas no momento do build().
+    """
+
+    def __init__(self) -> None:
+        self.reset()
+
+    def reset(self) -> "TaskBuilder":
+        self._task_id: Optional[int] = None
+        self._title: Optional[str] = None
+        self._description: str = ""
+        self._deadline: Optional[date] = None
+        self._priority: TaskPriority = TaskPriority.MEDIUM
+        self._investigator_id: Optional[int] = None
+        self._case_id: Optional[int] = None
+        self._dossier_id: Optional[UUID] = None
+        self._status: Optional[TaskStatus] = None
+        return self
+
+    def with_id(self, task_id: Optional[int]) -> "TaskBuilder":
+        self._task_id = task_id
+        return self
+
+    def with_title(self, title: str) -> "TaskBuilder":
+        cleaned = title.strip() if title else ""
+        if not cleaned:
+            raise ValueError("O título da tarefa não pode ser vazio.")
+        self._title = cleaned
+        return self
+
+    def with_description(self, description: str) -> "TaskBuilder":
+        self._description = description.strip() if description else ""
+        return self
+
+    def with_deadline(self, deadline: date) -> "TaskBuilder":
+        self._deadline = deadline
+        return self
+
+    def with_due_date(self, due_date: date) -> "TaskBuilder":
+        return self.with_deadline(due_date)
+
+    def with_priority(self, priority: str | TaskPriority) -> "TaskBuilder":
+        if isinstance(priority, str):
+            priority = TaskPriority(priority.lower())
+        self._priority = priority
+        return self
+
+    def assign_to(self, investigator_id: Optional[int]) -> "TaskBuilder":
+        """Passo semântico: atribui a um investigador e alinha o status da tarefa."""
+        self._investigator_id = investigator_id
+        if investigator_id is not None and self._status is None:
+            self._status = TaskStatus.PENDING
+        return self
+
+    def with_investigator(self, investigator_id: Optional[int]) -> "TaskBuilder":
+        return self.assign_to(investigator_id)
+
+    def as_urgent(self) -> "TaskBuilder":
+        """Passo semântico: eleva a prioridade da tarefa para HIGH."""
+        self._priority = TaskPriority.HIGH
+        return self
+
+    def for_case(self, case_id: Optional[int]) -> "TaskBuilder":
+        self._case_id = case_id
+        return self
+
+    def with_case(self, case_id: Optional[int]) -> "TaskBuilder":
+        return self.for_case(case_id)
+
+    def for_dossier(self, dossier_id: Optional[UUID]) -> "TaskBuilder":
+        self._dossier_id = dossier_id
+        return self
+
+    def with_dossier(self, dossier_id: Optional[UUID]) -> "TaskBuilder":
+        return self.for_dossier(dossier_id)
+
+    def with_status(self, status: str | TaskStatus | None) -> "TaskBuilder":
+        if isinstance(status, str):
+            status = TaskStatus(status.lower())
+        self._status = status
+        return self
+
+    def build(self) -> Task:
+        # Invariante 1: prazo obrigatório
+        if self._deadline is None:
+            raise ValueError("A data limite da tarefa é obrigatória.")
+
+        # Invariante 2: se não informou título nem descrição, não há objeto útil
+        final_title = self._title or self._description
+        if not final_title:
+            raise ValueError("A tarefa deve ter ao menos título ou descrição informados.")
+
+        # Invariante 3: alinhamento automático de status se não forçado explicitamente
+        final_status = self._status
+        if final_status is None:
+            final_status = (
+                TaskStatus.PENDING
+                if self._investigator_id is not None
+                else TaskStatus.UNASSIGNED
+            )
+
+        return Task(
+            task_id=self._task_id,
+            description=self._description or final_title,
+            status=final_status,
+            deadline=self._deadline,
+            priority=self._priority,
+            assigned_investigator_id=self._investigator_id,
+            case_id=self._case_id,
+            dossier_id=self._dossier_id,
+            title=final_title,
+        )
+

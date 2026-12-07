@@ -112,3 +112,126 @@ class Evidence:
         """Checks whether the stored content still matches the original checksum."""
 
         return hashlib.sha256(self.content).hexdigest() == self.checksum
+
+    @classmethod
+    def builder(cls) -> "EvidenceBuilder":
+        """Retorna uma nova instância do EvidenceBuilder."""
+        return EvidenceBuilder()
+
+
+class EvidenceBuilder:
+    """Builder Pattern para montagem e validação consistente da entidade imutável Evidence.
+
+    Responsabilidades do Builder:
+    - Normalizar e sanitizar metadados (nome do arquivo, tipo de conteúdo).
+    - Montar a cadeia de custódia inicial ou incrementalmente (add_custody_entry).
+    - Oferecer passos semânticos como .for_dossier(), .uploaded_by(), .with_file().
+    - Validar pré-requisitos antes de instanciar a entidade imutável (frozen).
+    """
+
+    def __init__(self) -> None:
+        self.reset()
+
+    def reset(self) -> "EvidenceBuilder":
+        self._id: UUID | None = None
+        self._dossier_id: UUID | None = None
+        self._filename: str = ""
+        self._content_type: str = ""
+        self._content: bytes = b""
+        self._uploaded_by: str = ""
+        self._uploaded_at: datetime | None = None
+        self._custody_log: list[CustodyLogEntry] = []
+        return self
+
+    def with_id(self, evidence_id: UUID) -> "EvidenceBuilder":
+        self._id = evidence_id
+        return self
+
+    def for_dossier(self, dossier_id: UUID) -> "EvidenceBuilder":
+        self._dossier_id = dossier_id
+        return self
+
+    def with_dossier_id(self, dossier_id: UUID) -> "EvidenceBuilder":
+        return self.for_dossier(dossier_id)
+
+    def with_file(
+        self,
+        filename: str,
+        content: bytes,
+        content_type: str | None = None,
+    ) -> "EvidenceBuilder":
+        """Passo composto: configura nome, bytes do arquivo e opcionalmente o tipo MIME."""
+        self._filename = (filename or "").strip()
+        self._content = content
+        if content_type:
+            self._content_type = content_type.strip().lower()
+        return self
+
+    def with_filename(self, filename: str) -> "EvidenceBuilder":
+        self._filename = (filename or "").strip()
+        return self
+
+    def with_content(self, content: bytes) -> "EvidenceBuilder":
+        self._content = content
+        return self
+
+    def with_content_type(self, content_type: str) -> "EvidenceBuilder":
+        self._content_type = (content_type or "").strip().lower()
+        return self
+
+    def uploaded_by(self, user: str) -> "EvidenceBuilder":
+        self._uploaded_by = (user or "").strip()
+        return self
+
+    def with_uploaded_by(self, user: str) -> "EvidenceBuilder":
+        return self.uploaded_by(user)
+
+    def with_uploaded_at(self, timestamp: datetime) -> "EvidenceBuilder":
+        self._uploaded_at = timestamp
+        return self
+
+    def add_custody_entry(
+        self,
+        action: str,
+        performed_by: str,
+        timestamp: datetime | None = None,
+    ) -> "EvidenceBuilder":
+        """Adiciona uma entrada explícita à cadeia de custódia durante a montagem."""
+        entry = CustodyLogEntry(
+            action=action.strip(),
+            performed_by=performed_by.strip(),
+            timestamp=timestamp or _utc_now(),
+        )
+        self._custody_log.append(entry)
+        return self
+
+    def build(self) -> Evidence:
+        if self._dossier_id is None:
+            raise ValueError("O ID do dossiê é obrigatório para registrar a evidência.")
+
+        if not self._uploaded_by:
+            raise ValueError("O responsável pelo envio da evidência é obrigatório.")
+
+        kwargs: dict = {
+            "dossier_id": self._dossier_id,
+            "filename": self._filename,
+            "content_type": self._content_type,
+            "content": self._content,
+            "uploaded_by": self._uploaded_by,
+        }
+
+        if self._id is not None:
+            kwargs["id"] = self._id
+
+        if self._uploaded_at is not None:
+            kwargs["uploaded_at"] = self._uploaded_at
+
+        if self._custody_log:
+            kwargs["custody_log"] = tuple(self._custody_log)
+
+        return Evidence(**kwargs)
+
+    @classmethod
+    def builder(cls) -> "EvidenceBuilder":
+        """Retorna uma nova instância do EvidenceBuilder."""
+        return EvidenceBuilder()
