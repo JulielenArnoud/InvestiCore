@@ -77,7 +77,7 @@ Nesta seção estão os requisitos funcionais definidos para o MVP e suas respec
 | ID | Prioridade | Status no MVP | UC |
 | :--- | :--- | :--- | :--- |
 | RF01 | Must Have | Incluído | UC01 |
-| RF02 | Should Have | Adiado | UC02 |
+| RF02 | Should Have | Incluído | UC02 |
 | RF03 | Must Have | Incluído | UC03 |
 | RF04 | Must Have | Incluído | UC04 |
 | RF05 | Should Have | Adiado | UC05 |
@@ -124,7 +124,8 @@ Nesta seção estão os requisitos funcionais definidos para o MVP e suas respec
 **Ator:** Head of Investigation  
 **UC:** UC02  
 **Prioridade:** Should Have  
-**Status:** Adiado
+**Status:** Incluído no MVP  
+**Código:** `src/backend/app/presentation/api/v1/reports.py`
 
 </details>
 
@@ -429,6 +430,7 @@ Os seguintes casos de uso serão incluídos na primeira versão:
 | UC | Funcionalidade | RF | Prioridade |
 | :--- | :--- | :--- | :--- |
 | UC01 | Atribuição de tarefa | RF01 | Must Have |
+| UC02 | Revisão de relatórios | RF02 | Should Have |
 | UC03 | Criação do dossiê de investigação | RF03 | Must Have |
 | UC04 | Geração de fatura | RF04 | Must Have |
 | UC07 | Registro de despesas | RF07 | Must Have |
@@ -626,7 +628,6 @@ Os demais RNFs classificados como Should Have, Could Have ou Won't Have poderão
 
 As funcionalidades abaixo não fazem parte do fluxo mínimo da primeira versão:
 
-- RF02: Revisão e aprovação de relatórios.
 - RF05: Consulta automática de dados públicos.
 - RF06: Gerenciamento do status do caso.
 - RF08: Análise de metadados.

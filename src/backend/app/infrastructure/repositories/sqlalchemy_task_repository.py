@@ -5,6 +5,8 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.domain.task import Task
+# Entidade de domínio: este adaptador a converte para o modelo do banco.
+from app.domain.field_activity import FieldActivity
 from app.domain.task_labels import priority_label, status_label
 from app.infrastructure.database.models.field_activity_model import (
     FieldActivityModel,
@@ -164,9 +166,24 @@ class TaskRepository:
 
     def save_activity(
         self,
-        activity_model: FieldActivityModel,
-    ) -> FieldActivityModel:
+        activity: FieldActivity,
+    ) -> FieldActivity:
+        """Maps the domain entity to the ORM model, persists it and returns the entity with the generated ID."""
+        # Conversão da entidade para o modelo do banco: só o adaptador conhece o SQLAlchemy.
+        activity_model = FieldActivityModel(
+            task_id=activity.task_id,
+            investigator_id=activity.investigator_id,
+            description=activity.description,
+            activity_date=activity.activity_date,
+            start_time=activity.start_time,
+            end_time=activity.end_time,
+            hours_spent=activity.hours_spent,
+            notes=activity.notes,
+            location=activity.location,
+        )
         self.db.add(activity_model)
         self.db.commit()
         self.db.refresh(activity_model)
-        return activity_model
+        # Copia o ID gerado pelo banco para a entidade devolvida à rota.
+        activity.activity_id = activity_model.id
+        return activity

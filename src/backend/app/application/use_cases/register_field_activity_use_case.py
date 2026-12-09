@@ -1,4 +1,5 @@
-from app.infrastructure.database.models.field_activity_model import FieldActivityModel
+# O modelo do banco nao e mais importado aqui; o caso de uso so conhece a entidade e a porta.
+# As regras de negócio seguem aqui, saiu a persistência
 from app.application.ports.field_activity_repository import FieldActivityRepository
 from app.domain.field_activity import FieldActivity
 from app.application.dtos.task_dto import RegisterFieldActivityDTO
@@ -19,7 +20,7 @@ class RegisterFieldActivityUseCase:
         task_id: int,
         investigator_id: int,
         dto: RegisterFieldActivityDTO,
-    ) -> FieldActivityModel:
+    ) -> FieldActivity:
         """
         Runs the validations and the registration of the field activity:
         1. Checks whether the task exists and is assigned to the investigator.
@@ -67,17 +68,5 @@ class RegisterFieldActivityUseCase:
                 "Conflito de horário: já existe uma atividade registrada para este investigador no período informado."
             )
 
-        # 5. Persistência
-        activity_model = FieldActivityModel(
-            task_id=activity_domain.task_id,
-            investigator_id=activity_domain.investigator_id,
-            description=activity_domain.description,
-            activity_date=activity_domain.activity_date,
-            start_time=activity_domain.start_time,
-            end_time=activity_domain.end_time,
-            hours_spent=activity_domain.hours_spent,
-            notes=activity_domain.notes,
-            location=activity_domain.location,
-        )
-
-        return self.task_repository.save_activity(activity_model)
+        # 5. Persistência: a entidade de domínio segue para a porta; o adaptador é que a converte para o modelo do banco.
+        return self.task_repository.save_activity(activity_domain)

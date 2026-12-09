@@ -56,3 +56,13 @@ class ListInvestigatorTasksUseCase:
 
     def execute(self, investigator_id: int) -> list[Task]:
         return self.task_repository.list_by_investigator(investigator_id)
+
+
+class ListAllTasksUseCase:
+    """Lists all registered tasks."""
+
+    def __init__(self, task_repository: TaskRepository) -> None:
+        self.task_repository = task_repository
+
+    def execute(self) -> list[Task]:
+        return self.task_repository.list_all()
