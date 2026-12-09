@@ -56,7 +56,7 @@ O projeto está em desenvolvimento. O [quadro de issues](https://github.com/Juli
 
 ## Arquitetura
 
-O sistema segue uma arquitetura em camadas, dividida em frontend e backend. O frontend apresenta as telas e consome a API HTTP. No backend, as rotas recebem as requisições, validam os dados com schemas e encaminham as operações para os casos de uso. As regras centrais ficam isoladas na camada de domínio, onde também estão os padrões de projeto aplicados: Factory Method na criação de despesas, Observer nos eventos de despesas e Strategy no cálculo de cobrança das faturas. Em algumas partes, como atividades de campo e faturamento, portas (interfaces) desacoplam os casos de uso da persistência, que é implementada na camada de infraestrutura.
+O sistema segue uma arquitetura em camadas, dividida em frontend e backend. O frontend apresenta as telas e consome a API HTTP. No backend, as rotas recebem as requisições, validam os dados com schemas e encaminham as operações para os casos de uso, que acessam os repositórios. As listagens de tarefas e de atividades de campo seguem esse fluxo de rota, caso de uso e repositório, sem acesso direto ao banco pela rota. As regras centrais ficam isoladas na camada de domínio, onde também estão os padrões de projeto aplicados: Factory Method na criação de despesas, Observer nos eventos de despesas e Strategy no cálculo de cobrança das faturas. Em algumas partes, como atividades de campo e faturamento, portas (interfaces) desacoplam os casos de uso da persistência, que é implementada na camada de infraestrutura.
 
 ```mermaid
 flowchart LR
