@@ -1,7 +1,7 @@
 <div align="center">
 <picture>
     <source media="(prefers-color-scheme: dark)" srcset="src/frontend/public/investicore-logo-transparent.png" />
-    <img src="src/frontend/public/investicore-logo-light.png" alt="Logo InvestiCore" width="420" />
+    <img src="src/frontend/public/investicore-logo.png" alt="Logo InvestiCore" width="420" />
   </picture>
 
   <p><strong>Mais que informação, resultados.</strong></p>
@@ -30,14 +30,14 @@ O acompanhamento da disciplina é feito por entregas semanais, com o [quadro de 
 
 ## Funcionalidades no escopo do MVP
 
-- Acesso ao sistema com perfis e permissões por função (RBAC).
+- Acesso ao sistema com perfis e permissões por função (RBAC), controle de acesso por dono do recurso (ABAC), registro das tentativas de acesso negado e limite de tentativas de login.
 - Apresentação pública da agência e acesso à tela de login.
 - Registro de solicitações de investigação.
 - Criação e organização de dossiês e entidades investigadas.
 - Atribuição e visualização de tarefas.
 - Registro de atividades de campo.
 - Envio e consulta de evidências, com trilha de auditoria imutável.
-- Registro de despesas e geração e consulta de faturas.
+- Registro e exclusão de despesas, geração, consulta, impressão e baixa de faturas, com pagamento via PIX e hash SHA-256.
 - Interface adaptada aos diferentes perfis de usuário (Cliente, Back Office Analyst, Head of Investigation, Investigador, Forensic Expert).
 
 O projeto está em desenvolvimento. O [quadro de issues](https://github.com/JulielenArnoud/InvestiCore/issues) indica o andamento de cada funcionalidade.
@@ -56,7 +56,7 @@ O projeto está em desenvolvimento. O [quadro de issues](https://github.com/Juli
 
 ## Arquitetura
 
-O sistema segue uma arquitetura em camadas, dividida em frontend e backend. O frontend apresenta as telas e consome a API HTTP. No backend, as rotas recebem as requisições, validam os dados com schemas e encaminham as operações para os casos de uso. As regras centrais ficam isoladas na camada de domínio. Portas (interfaces) desacoplam os casos de uso da persistência, que é implementada na camada de infraestrutura.
+O sistema segue uma arquitetura em camadas, dividida em frontend e backend. O frontend apresenta as telas e consome a API HTTP. No backend, as rotas recebem as requisições, validam os dados com schemas e encaminham as operações para os casos de uso. As regras centrais ficam isoladas na camada de domínio, onde também estão os padrões de projeto aplicados: Factory Method na criação de despesas, Observer nos eventos de despesas e Strategy no cálculo de cobrança das faturas. Em algumas partes, como atividades de campo e faturamento, portas (interfaces) desacoplam os casos de uso da persistência, que é implementada na camada de infraestrutura.
 
 ```mermaid
 flowchart LR
@@ -102,8 +102,10 @@ InvestiCore/
 │   │   │   ├── infrastructure/
 │   │   │   │   ├── adapters/
 │   │   │   │   ├── database/
-│   │   │   │   │   └── models/
-│   │   │   │   └── repositories/
+│   │   │   │   │   ├── models/
+│   │   │   │   │   └── repositories/
+│   │   │   │   ├── repositories/
+│   │   │   │   └── storage/
 │   │   │   ├── presentation/
 │   │   │   │   └── api/v1/
 │   │   │   │       └── schemas/
@@ -116,6 +118,7 @@ InvestiCore/
 │   └── frontend/
 │       ├── public/
 │       │   ├── investicore-logo.png
+│       │   ├── investicore-logo-transparent.png
 │       │   └── favicon.svg
 │       ├── src/
 │       │   ├── components/
@@ -133,7 +136,7 @@ InvestiCore/
 
 ## Como executar localmente
 
-### Pré requisitos
+### Pré-requisitos
 
 - Python 3.12 ou superior.
 - uv (https://docs.astral.sh/uv/).
