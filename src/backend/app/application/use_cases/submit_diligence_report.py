@@ -4,9 +4,12 @@ from dataclasses import dataclass
 
 from app.application.ports.diligence_report_repository import (
     DiligenceReportRepository,
-    ReportTaskContext,
 )
 from app.application.ports.report_attachment_storage import ReportAttachmentStorage
+from app.application.use_cases.report_submission_validation import (
+    SubmissaoRelatorio,
+    montar_cadeia_validacao_submissao,
+)
 from app.domain.diligence_report import DiligenceReport
 
 
@@ -25,6 +28,8 @@ class SubmitDiligenceReportUseCase:
     ) -> None:
         self.repository = repository
         self.storage = storage
+        # Chain of Responsibility: regras de validação da submissão (UC02).
+        self.validacao = montar_cadeia_validacao_submissao(repository)
 
     def execute(
         self,
@@ -36,8 +41,11 @@ class SubmitDiligenceReportUseCase:
         uploads: list[ReportUpload],
     ) -> DiligenceReport:
         task = self.repository.get_task_context(task_id)
-        self._validate_task(task, investigator_id)
-        self._validate_expenses(task, expense_ids)
+        self.validacao.validar(
+            SubmissaoRelatorio(
+                task=task, investigator_id=investigator_id, expense_ids=expense_ids
+            )
+        )
 
         report = DiligenceReport(
             task_id=task.task_id,
@@ -52,26 +60,6 @@ class SubmitDiligenceReportUseCase:
         except Exception:
             self._cleanup(saved_attachments)
             raise
-
-    @staticmethod
-    def _validate_task(task: ReportTaskContext | None, investigator_id: int) -> None:
-        if task is None:
-            raise LookupError("Tarefa não encontrada.")
-        if task.investigator_id != investigator_id:
-            raise PermissionError("A tarefa não pertence a este investigador.")
-        if task.status != "in_progress":
-            raise ValueError("Somente tarefas em andamento podem ser submetidas.")
-
-    def _validate_expenses(self, task: ReportTaskContext, expense_ids: list[int]) -> None:
-        if len(expense_ids) != len(set(expense_ids)):
-            raise ValueError("A lista contém despesas duplicadas.")
-        if not expense_ids:
-            return
-        expenses = self.repository.get_expense_contexts(expense_ids)
-        if len(expenses) != len(expense_ids) or any(
-            expense.case_id != task.case_id for expense in expenses
-        ):
-            raise ValueError("Existe despesa inválida ou vinculada a outro caso.")
 
     def _save_uploads(self, uploads: list[ReportUpload]):
         saved = []

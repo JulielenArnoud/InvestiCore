@@ -194,6 +194,7 @@ npm run build
 - [Casos de uso](Docs/UseCases/)
 - [Diagramas](Docs/Diagrams/)
 - [Padrão de projeto Strategy (regras de cobrança)](Docs/DesignPatterns/Strategy-Cobranca.md)
+- [Padrão de projeto Chain of Responsibility (validações)](Docs/DesignPatterns/ChainOfResponsibility-Validacoes.md)
 
 ## Colaboradores
 

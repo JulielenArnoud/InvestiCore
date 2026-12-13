@@ -12,43 +12,20 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024  # 25 MB
+# As regras de validação ficam na cadeia de responsabilidade (evidence_validation).
+# Os nomes abaixo continuam exportados aqui para não quebrar quem já os importa.
+from app.domain.evidence_validation import (  # noqa: F401
+    ALLOWED_CONTENT_TYPES,
+    MAX_FILE_SIZE_BYTES,
+    ArquivoEvidencia,
+    CorruptedFileError,
+    FileTooLargeError,
+    UnsupportedFileTypeError,
+    montar_cadeia_validacao_evidencia,
+)
 
-ALLOWED_CONTENT_TYPES = {
-    "image/jpeg",
-    "image/png",
-    "image/gif",
-    "video/mp4",
-    "video/quicktime",
-    "application/pdf",
-    "application/msword",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-}
-
-
-class UnsupportedFileTypeError(ValueError):
-    """UC16 Error Scenario I: unsupported file format."""
-
-    def __init__(self, content_type: str) -> None:
-        self.content_type = content_type
-        super().__init__(
-            f"Formato de arquivo '{content_type}' não suportado. "
-            f"Formatos aceitos: {', '.join(sorted(ALLOWED_CONTENT_TYPES))}."
-        )
-
-
-class CorruptedFileError(ValueError):
-    """UC16 Error Scenario II: empty or corrupted file."""
-
-
-class FileTooLargeError(ValueError):
-    """UC16 Error Scenario III: file size exceeded."""
-
-    def __init__(self, size: int) -> None:
-        self.size = size
-        super().__init__(
-            f"Arquivo de {size} bytes excede o limite de {MAX_FILE_SIZE_BYTES} bytes."
-        )
+# A cadeia não guarda estado de cada envio, então uma única instância é reutilizada.
+_CADEIA_VALIDACAO = montar_cadeia_validacao_evidencia()
 
 
 def _utc_now() -> datetime:
@@ -86,18 +63,15 @@ class Evidence:
     custody_log: tuple[CustodyLogEntry, ...] = field(default_factory=tuple)
 
     def __post_init__(self) -> None:
-        filename = (self.filename or "").strip()
-        if not filename:
-            raise ValueError("O nome do arquivo é obrigatório.")
-
-        if self.content_type not in ALLOWED_CONTENT_TYPES:
-            raise UnsupportedFileTypeError(self.content_type)
-
-        if not self.content:
-            raise CorruptedFileError("O arquivo enviado está vazio ou corrompido.")
-
-        if len(self.content) > MAX_FILE_SIZE_BYTES:
-            raise FileTooLargeError(len(self.content))
+        # Chain of Responsibility: o arquivo percorre os elos de validação do UC16.
+        _CADEIA_VALIDACAO.validar(
+            ArquivoEvidencia(
+                filename=self.filename,
+                content_type=self.content_type,
+                content=self.content,
+            )
+        )
+        filename = self.filename.strip()
 
         # A classe é frozen, então a normalização e o checksum precisam usar
         # object.__setattr__ em vez de atribuição direta.
