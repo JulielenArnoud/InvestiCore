@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import Response
+from sqlalchemy.orm import Session
 
 from app.application.ports.audit_log_repository import AuditLogRepository
 from app.application.ports.evidence_repository import EvidenceRepository
@@ -23,11 +23,10 @@ from app.domain.evidence import (
 )
 from app.domain.roles import Role
 from app.infrastructure.database.models.user_model import UserModel as User
-from app.infrastructure.repositories.in_memory_audit_log_repository import (
-    InMemoryAuditLogRepository,
-)
-from app.infrastructure.repositories.in_memory_evidence_repository import (
-    InMemoryEvidenceRepository,
+from app.infrastructure.database.session import get_db
+from app.infrastructure.repositories.sqlalchemy_evidence_repository import (
+    SqlAlchemyAuditLogRepository,
+    SqlAlchemyEvidenceRepository,
 )
 from app.presentation.api.v1.dossiers import get_dossier_repository
 from app.presentation.api.v1.schemas.evidence_schema import (
@@ -40,18 +39,15 @@ router = APIRouter(prefix="/evidences", tags=["Evidences"])
 _EVIDENCE_READERS = (Role.INVESTIGATOR, Role.FORENSIC_EXPERT)
 
 
-# Repositórios em memória (uma instância por processo via lru_cache): evidências
-# e trilha de auditoria se perdem quando o servidor reinicia.
-@lru_cache
-def get_evidence_repository() -> EvidenceRepository:
+# Evidências e trilha de auditoria ficam no banco e sobrevivem a um restart.
+def get_evidence_repository(session: Session = Depends(get_db)) -> EvidenceRepository:
     """Provides the evidence repository used by the API."""
-    return InMemoryEvidenceRepository()
+    return SqlAlchemyEvidenceRepository(session)
 
 
-@lru_cache
-def get_audit_log_repository() -> AuditLogRepository:
+def get_audit_log_repository(session: Session = Depends(get_db)) -> AuditLogRepository:
     """Provides the audit log repository used by the API."""
-    return InMemoryAuditLogRepository()
+    return SqlAlchemyAuditLogRepository(session)
 
 
 @router.post(
