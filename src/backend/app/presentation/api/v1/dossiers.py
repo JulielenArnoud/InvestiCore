@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
 from app.auth.dependencies import require_role
 from app.domain.roles import Role
@@ -15,8 +15,9 @@ from app.application.use_cases.link_entity_to_dossier import (
     LinkEntityToDossierInput,
     LinkEntityToDossierUseCase,
 )
-from app.infrastructure.repositories.in_memory_dossier_repository import (
-    InMemoryDossierRepository,
+from app.infrastructure.database.session import get_db
+from app.infrastructure.repositories.sqlalchemy_dossier_repository import (
+    SqlAlchemyDossierRepository,
 )
 from app.presentation.api.v1.investigated_entities import (
     get_investigated_entity_repository,
@@ -40,15 +41,10 @@ _STAFF_ROLES = (
 )
 
 
-@lru_cache
-def get_dossier_repository() -> DossierRepository:
-    """Provides the dossier repository used by the API.
+def get_dossier_repository(session: Session = Depends(get_db)) -> DossierRepository:
+    """Provides the dossier repository used by the API (persisted in the database)."""
 
-    Same pattern as the other in-memory repositories, a single
-    instance per process until a real database exists.
-    """
-
-    return InMemoryDossierRepository()
+    return SqlAlchemyDossierRepository(session)
 
 
 @router.post(

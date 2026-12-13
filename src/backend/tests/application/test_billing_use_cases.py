@@ -9,6 +9,13 @@ from app.application.use_cases.register_expense import (
     BillingExpenseInput,
     RegisterExpenseUseCase,
 )
+from app.domain.billing_strategies import (
+    CobrancaComTaxaAdministrativa,
+    CobrancaIntegral,
+    CobrancaPorTipo,
+    TipoCobranca,
+    criar_estrategia,
+)
 from app.domain.expense import Expense
 from app.domain.invoice import Invoice, PaymentStatus
 
@@ -55,11 +62,12 @@ class FakeBillingRepository:
     def get_case_hours(self, case_id):
         return self.hours
 
-    def issue_invoice(self, case_id, issue_date):
+    def issue_invoice(self, case_id, issue_date, strategy=None):
         pending = self.get_unbilled_expenses(case_id)
         if not pending:
             raise ValueError("O caso não possui despesas pendentes.")
-        total = sum((expense.amount for expense in pending), Decimal("0.00"))
+        strategy = strategy or CobrancaIntegral()
+        total = sum((strategy.calcular(expense) for expense in pending), Decimal("0.00"))
         invoice = Invoice(
             invoice_id=len(self.issued_invoices) + 1,
             case_id=case_id,
@@ -153,3 +161,59 @@ def test_generate_invoice_associates_pending_expenses_once():
     assert [expense.invoice_id for expense in invoice.expenses] == [invoice.invoice_id] * 2
     assert first.is_consolidated and second.is_consolidated
     assert preview_after.expenses == []
+
+
+def _repository_with_transport_and_food():
+    repository = FakeBillingRepository()
+    repository.save_expense(
+        Expense(1, "Combustível", Decimal("100.00"), date(2026, 10, 5),
+                expense_type="TRANSPORTE", case_id=1)
+    )
+    repository.save_expense(
+        Expense(2, "Almoço", Decimal("50.00"), date(2026, 10, 5),
+                expense_type="ALIMENTACAO", case_id=1)
+    )
+    return repository
+
+
+def test_preview_shows_billing_total_for_chosen_strategy():
+    repository = _repository_with_transport_and_food()
+
+    preview = GetBillingPreviewUseCase(repository).execute(
+        1, criar_estrategia(TipoCobranca.POR_TIPO)
+    )
+
+    assert preview.expense_total == Decimal("150.00")
+    assert preview.billing_total == Decimal("170.00")  # 100 * 1.20 + 50
+
+
+def test_preview_without_strategy_charges_full_amount():
+    repository = _repository_with_transport_and_food()
+
+    preview = GetBillingPreviewUseCase(repository).execute(1)
+
+    assert preview.billing_total == preview.expense_total == Decimal("150.00")
+
+
+def test_generate_invoice_applies_chosen_strategy():
+    repository = _repository_with_transport_and_food()
+
+    invoice = GenerateInvoiceUseCase(repository).execute(
+        1, date(2026, 10, 5), CobrancaComTaxaAdministrativa("0.10")
+    )
+
+    assert invoice.total_amount == Decimal("165.00")
+    assert [expense.amount for expense in invoice.expenses] == [
+        Decimal("100.00"),
+        Decimal("50.00"),
+    ]
+
+
+def test_criar_estrategia_maps_each_billing_type():
+    assert isinstance(criar_estrategia("INTEGRAL"), CobrancaIntegral)
+    assert isinstance(
+        criar_estrategia(TipoCobranca.TAXA_ADMINISTRATIVA), CobrancaComTaxaAdministrativa
+    )
+    assert isinstance(criar_estrategia(TipoCobranca.POR_TIPO), CobrancaPorTipo)
+    with pytest.raises(ValueError):
+        criar_estrategia("DESCONHECIDO")

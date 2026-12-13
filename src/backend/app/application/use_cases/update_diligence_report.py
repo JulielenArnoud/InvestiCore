@@ -7,6 +7,7 @@ from app.application.ports.diligence_report_repository import (
     ReportNotFoundError,
 )
 from app.application.ports.report_attachment_storage import ReportAttachmentStorage
+from app.application.use_cases.report_submission_validation import SubmissaoRelatorio
 from app.application.use_cases.submit_diligence_report import (
     ReportUpload,
     SubmitDiligenceReportUseCase,
@@ -41,10 +42,13 @@ class UpdateDiligenceReportUseCase:
             raise ValueError("Somente relatórios em revisão podem ser atualizados.")
 
         task = self.repository.get_task_context(original.task_id)
-        SubmitDiligenceReportUseCase._validate_task(task, investigator_id)
-        assert task is not None
         helper = SubmitDiligenceReportUseCase(self.repository, self.storage)
-        helper._validate_expenses(task, expense_ids)
+        # Mesma cadeia de responsabilidade usada na submissão (UC02).
+        helper.validacao.validar(
+            SubmissaoRelatorio(
+                task=task, investigator_id=investigator_id, expense_ids=expense_ids
+            )
+        )
 
         report = deepcopy(original)
         report.resubmit(content)
