@@ -1,8 +1,15 @@
-"""Domain entity for investigator-submitted diligence reports (RF02 / UC02)."""
+"""Domain entity for investigator-submitted diligence reports (RF02 / UC02).
+
+Padrão State: o comportamento de approve / request_revision / resubmit depende
+do estado atual do relatório. Cada estado é uma classe (ver "Estados" no fim
+do arquivo) que sabe quais ações aceita e para qual estado o relatório vai
+depois. O DiligenceReport (contexto) só delega, sem if/else sobre o status.
+"""
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
+from typing import Protocol
 
 
 class DiligenceReportStatus(str, Enum):
@@ -55,23 +62,72 @@ class DiligenceReport:
         if not self.content.strip():
             raise ValueError("O texto do relatório é obrigatório.")
 
+    # --- API pública (inalterada): delega ao estado atual -------------------
+    @property
+    def state(self) -> "ReportState":
+        """Estado atual, derivado de `status` (que continua sendo o valor persistido)."""
+        return _STATES[self.status]
+
     def approve(self, reviewer_id: int) -> None:
-        self._ensure_awaiting_approval()
-        self.status = DiligenceReportStatus.APPROVED
-        self.review_comment = None
-        self.review_events.append(
+        self.state.approve(self, reviewer_id)
+
+    def request_revision(self, reviewer_id: int, comment: str) -> None:
+        self.state.request_revision(self, reviewer_id, comment)
+
+    def resubmit(self, content: str) -> None:
+        self.state.resubmit(self, content)
+
+
+# =============================================================================
+# Estados (State pattern)
+# =============================================================================
+class ReportState(Protocol):
+    """Interface comum: toda ação pode ser pedida, mas só alguns estados a aceitam."""
+
+    def approve(self, report: DiligenceReport, reviewer_id: int) -> None: ...
+
+    def request_revision(
+        self, report: DiligenceReport, reviewer_id: int, comment: str
+    ) -> None: ...
+
+    def resubmit(self, report: DiligenceReport, content: str) -> None: ...
+
+
+class _BaseReportState:
+    """Por padrão, nenhuma ação é permitida; cada estado sobrescreve o que aceita."""
+
+    def approve(self, report: DiligenceReport, reviewer_id: int) -> None:
+        raise ValueError("O relatório não está aguardando aprovação.")
+
+    def request_revision(
+        self, report: DiligenceReport, reviewer_id: int, comment: str
+    ) -> None:
+        raise ValueError("O relatório não está aguardando aprovação.")
+
+    def resubmit(self, report: DiligenceReport, content: str) -> None:
+        raise ValueError("Somente relatórios em revisão podem ser reenviados.")
+
+
+class AwaitingApprovalState(_BaseReportState):
+    """Aguardando o chefe de investigação: pode ser aprovado ou devolvido."""
+
+    def approve(self, report: DiligenceReport, reviewer_id: int) -> None:
+        report.status = DiligenceReportStatus.APPROVED
+        report.review_comment = None
+        report.review_events.append(
             ReportReviewEvent(action=ReviewAction.APPROVED, reviewer_id=reviewer_id)
         )
 
-    def request_revision(self, reviewer_id: int, comment: str) -> None:
-        self._ensure_awaiting_approval()
+    def request_revision(
+        self, report: DiligenceReport, reviewer_id: int, comment: str
+    ) -> None:
         normalized_comment = comment.strip()
         if not normalized_comment:
             raise ValueError("O comentário da revisão é obrigatório.")
 
-        self.status = DiligenceReportStatus.NEEDS_REVISION
-        self.review_comment = normalized_comment
-        self.review_events.append(
+        report.status = DiligenceReportStatus.NEEDS_REVISION
+        report.review_comment = normalized_comment
+        report.review_events.append(
             ReportReviewEvent(
                 action=ReviewAction.REVISION_REQUESTED,
                 reviewer_id=reviewer_id,
@@ -79,18 +135,27 @@ class DiligenceReport:
             )
         )
 
-    def resubmit(self, content: str) -> None:
-        if self.status is not DiligenceReportStatus.NEEDS_REVISION:
-            raise ValueError("Somente relatórios em revisão podem ser reenviados.")
+
+class NeedsRevisionState(_BaseReportState):
+    """Devolvido ao investigador: só aceita o reenvio com o texto corrigido."""
+
+    def resubmit(self, report: DiligenceReport, content: str) -> None:
         normalized_content = content.strip()
         if not normalized_content:
             raise ValueError("O texto do relatório é obrigatório.")
 
-        self.content = normalized_content
-        self.status = DiligenceReportStatus.AWAITING_APPROVAL
-        self.submitted_at = _utc_now()
-        self.review_comment = None
+        report.content = normalized_content
+        report.status = DiligenceReportStatus.AWAITING_APPROVAL
+        report.submitted_at = _utc_now()
+        report.review_comment = None
 
-    def _ensure_awaiting_approval(self) -> None:
-        if self.status is not DiligenceReportStatus.AWAITING_APPROVAL:
-            raise ValueError("O relatório não está aguardando aprovação.")
+
+class ApprovedState(_BaseReportState):
+    """Estado final: nenhuma ação é aceita."""
+
+
+_STATES: dict[DiligenceReportStatus, ReportState] = {
+    DiligenceReportStatus.AWAITING_APPROVAL: AwaitingApprovalState(),
+    DiligenceReportStatus.NEEDS_REVISION: NeedsRevisionState(),
+    DiligenceReportStatus.APPROVED: ApprovedState(),
+}
