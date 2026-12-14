@@ -5,6 +5,7 @@ A Invoice (contexto) delega a uma BillingStrategy o cálculo de quanto cada
 despesa custa para o cliente. Assim a regra de cobrança pode ser trocada
 (por contrato, por cliente, etc.) sem alterar a classe Invoice.
 """
+import enum
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Mapping, Protocol
 
@@ -67,3 +68,29 @@ class CobrancaPorTipo:
         tipo = (despesa.expense_type or "").upper()
         multiplicador = self.multiplicadores.get(tipo, self.padrao)
         return _arredondar(despesa.amount * multiplicador)
+
+
+class TipoCobranca(str, enum.Enum):
+    """Regras de cobrança que podem ser escolhidas ao gerar uma fatura."""
+
+    INTEGRAL = "INTEGRAL"
+    TAXA_ADMINISTRATIVA = "TAXA_ADMINISTRATIVA"
+    POR_TIPO = "POR_TIPO"
+
+
+# Parâmetros das regras oferecidas pelo sistema.
+TAXA_ADMINISTRATIVA_PADRAO = Decimal("0.10")
+MULTIPLICADORES_POR_TIPO_PADRAO: Mapping[str, Decimal] = {
+    "TRANSPORTE": Decimal("1.20"),
+    "HOSPEDAGEM": Decimal("1.15"),
+}
+
+
+def criar_estrategia(tipo: TipoCobranca | str) -> BillingStrategy:
+    """Devolve a estratégia concreta correspondente ao tipo de cobrança escolhido."""
+    tipo = TipoCobranca(tipo)
+    if tipo is TipoCobranca.TAXA_ADMINISTRATIVA:
+        return CobrancaComTaxaAdministrativa(TAXA_ADMINISTRATIVA_PADRAO)
+    if tipo is TipoCobranca.POR_TIPO:
+        return CobrancaPorTipo(MULTIPLICADORES_POR_TIPO_PADRAO)
+    return CobrancaIntegral()

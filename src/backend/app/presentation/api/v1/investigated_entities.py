@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
+from collections.abc import Iterator
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
 from app.application.ports.investigated_entity_repository import (
     InvestigatedEntityRepository,
@@ -17,8 +18,9 @@ from app.application.use_cases.manage_investigated_entity import (
 )
 from app.auth.dependencies import require_role
 from app.domain.roles import Role
-from app.infrastructure.repositories.in_memory_investigated_entity_repository import (
-    InMemoryInvestigatedEntityRepository,
+from app.infrastructure.database.session import get_db
+from app.infrastructure.repositories.sqlalchemy_investigated_entity_repository import (
+    SqlAlchemyInvestigatedEntityRepository,
 )
 from app.presentation.api.v1.schemas.investigated_entity_schema import (
     CreateInvestigatedEntityBody,
@@ -32,11 +34,16 @@ router = APIRouter(
 )
 
 
-@lru_cache
-def get_investigated_entity_repository() -> InvestigatedEntityRepository:
-    """Provides the in-memory entity repository for the API."""
+def get_investigated_entity_repository(
+    session: Session = Depends(get_db),
+) -> Iterator[InvestigatedEntityRepository]:
+    """Provides the database-backed entity repository for the API.
 
-    return InMemoryInvestigatedEntityRepository()
+    The repository only flushes; the commit happens here, after the route ran.
+    """
+
+    yield SqlAlchemyInvestigatedEntityRepository(session)
+    session.commit()
 
 
 def get_manage_investigated_entity_use_case(

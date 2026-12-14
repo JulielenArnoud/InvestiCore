@@ -39,6 +39,8 @@ class DossierResponse(BaseModel):
     created_at: datetime
     observations: str
     linked_entity_ids: list[int]
+    # Caso aberto junto com o dossiê (usado em tarefas, despesas e faturas).
+    case_id: int | None = None
 
     @classmethod
     def from_entity(cls, dossier: Dossier) -> "DossierResponse":
@@ -49,4 +51,5 @@ class DossierResponse(BaseModel):
             created_at=dossier.created_at,
             observations=dossier.observations,
             linked_entity_ids=list(dossier.linked_entity_ids),
+            case_id=dossier.case_id,
         )
