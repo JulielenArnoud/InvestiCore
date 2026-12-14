@@ -13,6 +13,9 @@ class TaskPriority(str, Enum):
     HIGH = "high"
 
 
+from app.domain.task_state import state_of
+
+
 class TaskStatus(str, Enum):
     PENDING = "pending"
     UNASSIGNED = "unassigned"
@@ -125,17 +128,17 @@ class Task:
         self.status = novo_status
 
     def submit_for_approval(self) -> None:
-        if self.status != TaskStatus.IN_PROGRESS:
+        if not state_of(self.status).can_submit_for_approval:
             raise ValueError("Somente tarefas em andamento podem ir para aprovação.")
         self.status = TaskStatus.AWAITING_APPROVAL
 
     def return_for_revision(self) -> None:
-        if self.status != TaskStatus.AWAITING_APPROVAL:
+        if not state_of(self.status).can_be_reviewed:
             raise ValueError("Somente tarefas aguardando aprovação podem voltar para revisão.")
         self.status = TaskStatus.IN_PROGRESS
 
     def complete_after_approval(self) -> None:
-        if self.status != TaskStatus.AWAITING_APPROVAL:
+        if not state_of(self.status).can_be_reviewed:
             raise ValueError("Somente tarefas aguardando aprovação podem ser concluídas.")
         self.status = TaskStatus.COMPLETED
 
