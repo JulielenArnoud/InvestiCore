@@ -13,8 +13,12 @@ from app.infrastructure.repositories.sqlalchemy_task_repository import TaskRepos
 from app.application.use_cases.register_field_activity_use_case import (
     RegisterFieldActivityUseCase,
 )
+from app.application.use_cases.list_field_activities_use_case import (
+    ListFieldActivitiesUseCase,
+)
 from app.application.use_cases.task_use_cases import (
     CreateTaskUseCase,
+    ListAllTasksUseCase,
     ListInvestigatorTasksUseCase,
 )
 from app.application.dtos.task_dto import (
@@ -61,6 +65,24 @@ def get_list_tasks_use_case(
     return ListInvestigatorTasksUseCase(repo)
 
 
+def get_list_all_tasks_use_case(
+    repo: Annotated[TaskRepository, Depends(get_task_repo)],
+) -> ListAllTasksUseCase:
+    """
+    Dependency injection for the all-tasks listing use case.
+    """
+    return ListAllTasksUseCase(repo)
+
+
+def get_list_activities_use_case(
+    repo: Annotated[TaskRepository, Depends(get_task_repo)],
+) -> ListFieldActivitiesUseCase:
+    """
+    Dependency injection for the field activity listing use case.
+    """
+    return ListFieldActivitiesUseCase(repo)
+
+
 def _log_denied_task_access(db: Session, request: Request, user: UserModel) -> None:
     # Mesmo registro feito pelo require_role nas demais rotas protegidas.
     AccessDeniedLogRepository(db).append(
@@ -101,7 +123,9 @@ def list_tasks(
     ],
     investigator_id: Annotated[int | None, Query(description="ID do investigador")] = None,
     use_case: Annotated[ListInvestigatorTasksUseCase, Depends(get_list_tasks_use_case)] = None,
-    repo: Annotated[TaskRepository, Depends(get_task_repo)] = None,
+    all_tasks_use_case: Annotated[
+        ListAllTasksUseCase, Depends(get_list_all_tasks_use_case)
+    ] = None,
 ):
     # O investigador só vê as próprias tarefas; o filtro por investigador
     # vale apenas para o Head of Investigation.
@@ -109,7 +133,7 @@ def list_tasks(
         investigator_id = current_user.id
     if investigator_id is not None:
         return use_case.execute(investigator_id=investigator_id)
-    return repo.list_all()
+    return all_tasks_use_case.execute()
 
 
 @router.get(
@@ -120,9 +144,9 @@ def list_tasks(
 )
 def list_my_activities(
     current_user: Annotated[UserModel, Depends(require_role(Role.INVESTIGATOR))],
-    repo: Annotated[TaskRepository, Depends(get_task_repo)],
+    use_case: Annotated[ListFieldActivitiesUseCase, Depends(get_list_activities_use_case)],
 ):
-    return repo.get_activities_by_investigator(current_user.id)
+    return use_case.by_investigator(current_user.id)
 
 
 @router.get(
@@ -135,19 +159,16 @@ def list_task_activities(
     task_id: Annotated[int, Path(description="ID da tarefa")],
     request: Request,
     current_user: Annotated[UserModel, Depends(require_role(Role.INVESTIGATOR))],
-    repo: Annotated[TaskRepository, Depends(get_task_repo)],
+    use_case: Annotated[ListFieldActivitiesUseCase, Depends(get_list_activities_use_case)],
     db: Annotated[Session, Depends(get_db)],
 ):
-    task = repo.get_task_by_id(task_id)
-    if task is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tarefa não encontrada.")
-    if task.assigned_investigator_id != current_user.id:
+    try:
+        return use_case.by_task(task_id=task_id, investigator_id=current_user.id)
+    except PermissionError as e:
         _log_denied_task_access(db, request, current_user)
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="O investigador não tem permissão para consultar as atividades desta tarefa.",
-        )
-    return repo.get_activities_by_task(task_id)
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
 
 @router.post(

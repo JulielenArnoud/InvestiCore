@@ -20,14 +20,24 @@ export const listCaseExpenses = (caseId, token) =>
 export const registerExpense = (formData, token) =>
   request("/api/v1/expenses", token, { method: "POST", body: formData });
 
-export const getBillingPreview = (caseId, token) =>
-  request(`/api/v1/billing/cases/${encodeURIComponent(caseId)}/preview`, token);
+// Regras de cobrança disponíveis (padrão Strategy no backend).
+export const BILLING_TYPES = [
+  { value: "INTEGRAL", label: "Integral", description: "Repassa o valor original de cada despesa." },
+  { value: "TAXA_ADMINISTRATIVA", label: "Taxa administrativa (+10%)", description: "Acrescenta 10% sobre cada despesa." },
+  { value: "POR_TIPO", label: "Por categoria", description: "Transporte +20%, hospedagem +15%, demais categorias sem acréscimo." },
+];
 
-export const generateInvoice = (caseId, token) =>
+export const getBillingPreview = (caseId, token, billingType = "INTEGRAL") =>
+  request(
+    `/api/v1/billing/cases/${encodeURIComponent(caseId)}/preview?billing_type=${encodeURIComponent(billingType)}`,
+    token,
+  );
+
+export const generateInvoice = (caseId, token, billingType = "INTEGRAL") =>
   request("/api/v1/invoices", token, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ case_id: Number(caseId) }),
+    body: JSON.stringify({ case_id: Number(caseId), billing_type: billingType }),
   });
 
 export const listClientInvoices = (token) => request("/api/v1/invoices", token);

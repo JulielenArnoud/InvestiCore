@@ -88,6 +88,8 @@ class AssignTaskUseCase:
             priority=input_data.priority,
             investigator_id=input_data.investigator_id,
         )
+        # A tarefa herda o caso aberto junto com o dossiê (usado em despesas e relatórios).
+        task.case_id = getattr(dossier, "case_id", None)
 
         task.validar_restricoes(
             data_referencia=date.today(),

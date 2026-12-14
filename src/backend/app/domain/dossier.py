@@ -33,6 +33,9 @@ class Dossier:
     created_at: datetime = field(default_factory=_utc_now)
     observations: str = ""
     linked_entity_ids: list[int] = field(default_factory=list)
+    # Caso (tabela cases) aberto junto com o dossiê; é ele que liga o dossiê
+    # às tarefas, despesas e faturas. None enquanto o dossiê não foi persistido.
+    case_id: int | None = None
 
     def __post_init__(self) -> None:
         if len(self.observations) > MAX_OBSERVATIONS_LENGTH:

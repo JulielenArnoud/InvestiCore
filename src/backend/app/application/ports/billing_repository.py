@@ -5,6 +5,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Protocol
 
+from app.domain.billing_strategies import BillingStrategy
 from app.domain.expense import Expense
 from app.domain.invoice import Invoice, PaymentStatus
 
@@ -30,7 +31,12 @@ class BillingRepository(Protocol):
 
     def get_case_hours(self, case_id: int) -> Decimal: ...
 
-    def issue_invoice(self, case_id: int, issue_date: date) -> Invoice: ...
+    def issue_invoice(
+        self,
+        case_id: int,
+        issue_date: date,
+        strategy: BillingStrategy | None = None,
+    ) -> Invoice: ...
 
     def list_client_invoices(
         self, client_id: int, status_filter: PaymentStatus | None = None

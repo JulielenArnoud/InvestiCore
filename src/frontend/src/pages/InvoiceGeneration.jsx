@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
+  BILLING_TYPES,
   generateInvoice,
   getBillingPreview,
   listBillingCases,
@@ -27,6 +28,7 @@ export function InvoiceGeneration() {
   const { token } = useAuth();
   const [cases, setCases] = useState([]);
   const [caseId, setCaseId] = useState("");
+  const [billingType, setBillingType] = useState(BILLING_TYPES[0].value);
   const [preview, setPreview] = useState(null);
   const [caseInvoices, setCaseInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,7 +41,7 @@ export function InvoiceGeneration() {
       if (!selectedCaseId) return;
       try {
         const [prevData, invData] = await Promise.all([
-          getBillingPreview(selectedCaseId, token),
+          getBillingPreview(selectedCaseId, token, billingType),
           listCaseInvoices(selectedCaseId, token).catch(() => []),
         ]);
         setPreview(prevData);
@@ -48,7 +50,7 @@ export function InvoiceGeneration() {
         setError(reason.message);
       }
     },
-    [token],
+    [token, billingType],
   );
 
   useEffect(() => {
@@ -74,7 +76,7 @@ export function InvoiceGeneration() {
     if (!caseId) return;
     let active = true;
     Promise.all([
-      getBillingPreview(caseId, token),
+      getBillingPreview(caseId, token, billingType),
       listCaseInvoices(caseId, token).catch(() => []),
     ])
       .then(([prevData, invData]) => {
@@ -88,7 +90,10 @@ export function InvoiceGeneration() {
     return () => {
       active = false;
     };
-  }, [caseId, token]);
+  }, [caseId, billingType, token]);
+
+  const selectedBillingType =
+    BILLING_TYPES.find((item) => item.value === billingType) ?? BILLING_TYPES[0];
 
   async function issue() {
     if (!preview?.expenses.length || busy) return;
@@ -96,9 +101,9 @@ export function InvoiceGeneration() {
     setError("");
     setNotice("");
     try {
-      const invoice = await generateInvoice(caseId, token);
+      const invoice = await generateInvoice(caseId, token, billingType);
       setNotice(
-        `Fatura #${invoice.id} emitida com sucesso! ${invoice.expenses.length} despesa(s) consolidada(s).`,
+        `Fatura #${invoice.id} emitida com sucesso no valor de ${money(invoice.total_value)}! ${invoice.expenses.length} despesa(s) consolidada(s).`,
       );
       await loadCaseData(caseId);
     } catch (reason) {
@@ -187,6 +192,24 @@ export function InvoiceGeneration() {
                 </select>
               </label>
 
+              <label className="billing-select-label billing-strategy-label">
+                Regra de cobrança
+                <select
+                  value={billingType}
+                  onChange={(event) => {
+                    setError("");
+                    setBillingType(event.target.value);
+                  }}
+                >
+                  {BILLING_TYPES.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+                <small className="billing-muted">{selectedBillingType.description}</small>
+              </label>
+
               <div className="billing-panel-heading billing-table-heading">
                 <div>
                   <span className="billing-step">02</span>
@@ -226,6 +249,12 @@ export function InvoiceGeneration() {
                     <div>
                       <span>Total de despesas</span>
                       <strong>{money(preview.expense_total)}</strong>
+                    </div>
+                    <div>
+                      <span>
+                        Total a cobrar <small>({selectedBillingType.label})</small>
+                      </span>
+                      <strong>{money(preview.billing_total ?? preview.expense_total)}</strong>
                     </div>
                     <div>
                       <span>

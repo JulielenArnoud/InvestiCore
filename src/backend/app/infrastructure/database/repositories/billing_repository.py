@@ -8,6 +8,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, joinedload
 
 from app.application.ports.billing_repository import BillingCase, BillingRepository
+from app.domain.billing_strategies import BillingStrategy, CobrancaIntegral
 from app.domain.expense import Expense, ExpenseReceipt
 from app.domain.invoice import Invoice, PaymentStatus
 from app.infrastructure.database.models.case_model import CaseModel
@@ -82,7 +83,13 @@ class SqlAlchemyBillingRepository(BillingRepository):
         )
         return Decimal(str(hours)).quantize(Decimal("0.01"))
 
-    def issue_invoice(self, case_id: int, issue_date: date) -> Invoice:
+    def issue_invoice(
+        self,
+        case_id: int,
+        issue_date: date,
+        strategy: BillingStrategy | None = None,
+    ) -> Invoice:
+        strategy = strategy or CobrancaIntegral()
         try:
             case = self.db.get(CaseModel, case_id)
             if case is None:
@@ -100,7 +107,11 @@ class SqlAlchemyBillingRepository(BillingRepository):
             if not pending:
                 raise ValueError("O caso não possui despesas pendentes.")
 
-            total = sum((Decimal(row.amount) for row in pending), Decimal("0.00"))
+            # Strategy: o valor cobrado de cada despesa depende da regra escolhida.
+            total = sum(
+                (strategy.calcular(self._to_expense(row)) for row in pending),
+                Decimal("0.00"),
+            )
             hours = self.get_case_hours(case_id)
             invoice_model = InvoiceModel(
                 case_id=case_id,

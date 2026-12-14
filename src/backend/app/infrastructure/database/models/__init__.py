@@ -9,6 +9,11 @@ from app.infrastructure.database.models.diligence_report_model import (
     DiligenceReportExpenseModel,
     DiligenceReportModel,
 )
+from app.infrastructure.database.models.dossier_model import DossierModel
+from app.infrastructure.database.models.evidence_model import (
+    AuditLogModel,
+    EvidenceModel,
+)
 from app.infrastructure.database.models.expense_model import ExpenseModel
 from app.infrastructure.database.models.field_activity_model import FieldActivityModel
 from app.infrastructure.database.models.investigated_entity_model import (
@@ -28,10 +33,13 @@ from app.infrastructure.database.models.user_model import UserModel
 
 __all__ = [
     "AccessDeniedLogModel",
+    "AuditLogModel",
     "Base",
     "CaseModel",
     "DiligenceReportExpenseModel",
     "DiligenceReportModel",
+    "DossierModel",
+    "EvidenceModel",
     "ExpenseModel",
     "FieldActivityModel",
     "InvestigatedEntityModel",

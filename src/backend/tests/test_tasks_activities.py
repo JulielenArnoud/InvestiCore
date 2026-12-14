@@ -214,7 +214,8 @@ def test_register_activity_success(db_session):
     )
     activity = use_case.execute(task_id=1, investigator_id=100, dto=dto)
 
-    assert activity.id is not None
+    # Entidade de dominio usa activity_id (o ID gerado pelo banco).
+    assert activity.activity_id is not None
     assert activity.hours_spent == 4.0
     assert activity.notes == "Tiradas 15 fotos da movimentação."
     assert activity.task_id == 1
