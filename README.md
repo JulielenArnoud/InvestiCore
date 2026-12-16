@@ -152,7 +152,6 @@ InvestiCore/
 ├── .gitignore
 ├── .gitleaks.toml
 ├── dev.py
-├── PADRAO_STATE.md
 └── README.md
 ```
 
@@ -237,7 +236,7 @@ npm run build
 - [Diagramas](Docs/Diagrams/)
 - [Padrão de projeto Strategy (regras de cobrança)](Docs/DesignPatterns/Strategy-Cobranca.md)
 - [Padrão de projeto Chain of Responsibility (validações)](Docs/DesignPatterns/ChainOfResponsibility-Validacoes.md)
-- [Padrão de projeto State (relatório de diligência)](PADRAO_STATE.md)
+- [Padrão de projeto State (relatório de diligência)](Docs/DesignPatterns/State-Relatorio.md)
 - [Padrões de projeto State e Adapter](Docs/PadroesDeProjeto-Vitoria.md)
 
 ## Colaboradores
