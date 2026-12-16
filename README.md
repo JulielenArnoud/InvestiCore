@@ -10,7 +10,7 @@
   <a href="https://github.com/JulielenArnoud/InvestiCore"><img src="https://img.shields.io/badge/status-em%20desenvolvimento-1688e8" alt="Status: em desenvolvimento" /></a>
   <img src="https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white" alt="Backend FastAPI" />
   <img src="https://img.shields.io/badge/frontend-React-149eca?logo=react&logoColor=white" alt="Frontend React" />
-  <img src="https://img.shields.io/badge/arquitetura-em%20camadas-6d28d9" alt="Arquitetura em camadas" />
+  <img src="https://img.shields.io/badge/arquitetura-hexagonal-6d28d9" alt="Arquitetura hexagonal" />
   <img src="https://img.shields.io/badge/licença-acadêmico-64748b" alt="Projeto acadêmico" />
 </div>
 
@@ -18,15 +18,9 @@
 
 ## Sobre o projeto
 
-O InvestiCore é um sistema web para apoiar uma agência de investigação corporativa na organização de solicitações, dossiês, tarefas, evidências e atividades relacionadas aos casos.
+O InvestiCore é um sistema web que organiza o trabalho de uma agência de investigação corporativa: solicitações, dossiês, tarefas, evidências e atividades de cada caso.
 
 O MVP foi pensado para conectar as etapas principais do trabalho, desde a solicitação de uma investigação até o acompanhamento das tarefas, o registro de evidências com trilha de auditoria, o controle de despesas e a geração e consulta de faturas.
-
-## Contexto acadêmico
-
-Este projeto é desenvolvido como trabalho da disciplina Resolução de Problemas IV, do curso de Engenharia de Software da Universidade Federal do Pampa (Unipampa), Campus Alegrete.
-
-O acompanhamento da disciplina é feito por entregas semanais, com o [quadro de issues do repositório](https://github.com/JulielenArnoud/InvestiCore/issues) servindo como registro de progresso do grupo ao longo do desenvolvimento do MVP.
 
 ## Funcionalidades no escopo do MVP
 
@@ -47,16 +41,30 @@ O projeto está em desenvolvimento. O [quadro de issues](https://github.com/Juli
 | Camada | Tecnologias |
 | --- | --- |
 | Frontend | React, JavaScript, Vite, React Router e CSS |
-| Backend | Python 3.12+, FastAPI, Pydantic, SQLAlchemy/SQLModel |
+| Backend | Python 3.12+, FastAPI, Pydantic, SQLAlchemy, Alembic |
 | Autenticação | JWT, hash de senha com Argon2 |
 | Persistência | SQLite no ambiente local, com estrutura preparada para banco relacional |
-| Qualidade | Pytest e Ruff no backend, ESLint no frontend |
+| Qualidade | Pytest e Ruff no backend, ESLint e Vitest no frontend |
+| Integração contínua | GitHub Actions (testes, lint, build e varredura de segredos com Gitleaks) |
 | Gerenciamento de dependências | uv no backend e npm no frontend |
 | Documentação | Markdown, diagramas de casos de uso e diagramas de sequência |
 
 ## Arquitetura
 
-O sistema segue uma arquitetura em camadas, dividida em frontend e backend. O frontend apresenta as telas e consome a API HTTP. No backend, as rotas recebem as requisições, validam os dados com schemas e encaminham as operações para os casos de uso, que acessam os repositórios. As listagens de tarefas e de atividades de campo seguem esse fluxo de rota, caso de uso e repositório, sem acesso direto ao banco pela rota. As regras centrais ficam isoladas na camada de domínio, onde também estão os padrões de projeto aplicados: Factory Method na criação de despesas, Observer nos eventos de despesas e Strategy no cálculo de cobrança das faturas. Em algumas partes, como atividades de campo e faturamento, portas (interfaces) desacoplam os casos de uso da persistência, que é implementada na camada de infraestrutura.
+O sistema é dividido em frontend e backend. O frontend apresenta as telas e consome a API HTTP. O backend segue uma arquitetura hexagonal (portas e adaptadores), organizada em camadas: as rotas recebem as requisições, validam os dados com schemas e chamam os casos de uso. Os casos de uso dependem de portas (interfaces), e não do banco. As portas são implementadas por adaptadores na camada de infraestrutura, como os repositórios SQLAlchemy, os repositórios em memória usados nos testes e o adaptador de extração forense. As regras centrais ficam isoladas na camada de domínio, sem depender de banco ou framework.
+
+Padrões de projeto aplicados:
+
+| Padrão | Onde aparece |
+| --- | --- |
+| Repository | Portas de repositório com versões SQLAlchemy e em memória |
+| Adapter | Extração forense simulada e armazenamento de arquivos |
+| Strategy | Cálculo de cobrança das faturas |
+| Chain of Responsibility | Validações de evidência e de solicitação |
+| Observer | Eventos de despesa registrada |
+| Factory Method | Criação de despesas |
+| State | Status de tarefa, solicitação e relatório |
+| Builder | Criação de evidências e tarefas |
 
 ```mermaid
 flowchart LR
@@ -76,10 +84,16 @@ Detalhes específicos de cada parte estão nos READMEs próprios, em `src/backen
 
 ```text
 InvestiCore/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── Docs/
 │   ├── DesignPatterns/
 │   ├── Diagrams/
 │   │   ├── ClassDiagrams/
+│   │   ├── ComponentDiagram/
+│   │   ├── ExecutableComponentDiagram/
+│   │   ├── PackageDiagram/
 │   │   ├── SequenceDiagrams/
 │   │   └── UseCases/
 │   ├── Requirements/
@@ -88,7 +102,8 @@ InvestiCore/
 │   │   ├── NonfunctionalRequirements.md
 │   │   ├── RequirementsPrioritization.md
 │   │   └── LGPD-Finalidade-Tratamento.md
-│   └── UseCases/
+│   ├── UseCases/
+│   └── PadroesDeProjeto-Vitoria.md
 ├── src/
 │   ├── backend/
 │   │   ├── app/
@@ -110,7 +125,9 @@ InvestiCore/
 │   │   │   ├── presentation/
 │   │   │   │   └── api/v1/
 │   │   │   │       └── schemas/
-│   │   │   └── main.py
+│   │   │   ├── main.py
+│   │   │   ├── seed.py
+│   │   │   └── seed_cases.py
 │   │   ├── tests/
 │   │   ├── .env.example
 │   │   ├── pyproject.toml
@@ -129,9 +146,13 @@ InvestiCore/
 │       │   ├── lib/
 │       │   ├── pages/
 │       │   └── services/
+│       ├── .env.example
 │       ├── package.json
 │       └── vite.config.js
 ├── .gitignore
+├── .gitleaks.toml
+├── dev.py
+├── PADRAO_STATE.md
 └── README.md
 ```
 
@@ -162,17 +183,34 @@ Na primeira execução, o banco `investicore.db` é criado automaticamente. Para
 uv run python -m app.seed
 ```
 
+Para criar também casos de demonstração, usados nas telas de despesas e faturas:
+
+```powershell
+uv run python -m app.seed_cases
+```
+
 ### 2. Iniciar o frontend
 
 Abra outro terminal na raiz do repositório:
 
 ```powershell
 cd src/frontend
+Copy-Item .env.example .env
 npm install
 npm run dev
 ```
 
 O Vite exibe o endereço local da interface, normalmente `http://localhost:5173`.
+
+### Atalho: backend e frontend juntos
+
+Depois de preparar os dois uma vez (passos 1 e 2), dá para iniciar tudo com um comando só, na raiz do repositório:
+
+```powershell
+python dev.py
+```
+
+Para encerrar os dois, use Ctrl+C.
 
 ### Comandos úteis
 
@@ -181,9 +219,10 @@ O Vite exibe o endereço local da interface, normalmente `http://localhost:5173`
 cd src/backend
 uv run pytest tests/
 
-# Frontend: lint e build de produção
+# Frontend: lint, testes e build de produção
 cd src/frontend
 npm run lint
+npm test
 npm run build
 ```
 
@@ -198,6 +237,8 @@ npm run build
 - [Diagramas](Docs/Diagrams/)
 - [Padrão de projeto Strategy (regras de cobrança)](Docs/DesignPatterns/Strategy-Cobranca.md)
 - [Padrão de projeto Chain of Responsibility (validações)](Docs/DesignPatterns/ChainOfResponsibility-Validacoes.md)
+- [Padrão de projeto State (relatório de diligência)](PADRAO_STATE.md)
+- [Padrões de projeto State e Adapter](Docs/PadroesDeProjeto-Vitoria.md)
 
 ## Colaboradores
 
@@ -213,5 +254,5 @@ npm run build
 github.com/JulielenArnoud/InvestiCore
 
 <div align="center">
-  <sub>InvestiCore. Projeto acadêmico desenvolvido pelo grupo para a disciplina Resolução de Problemas IV, Engenharia de Software, Unipampa.</sub>
+  <sub>InvestiCore. Projeto acadêmico desenvolvido pelo grupo no curso de Engenharia de Software da Unipampa.</sub>
 </div>
