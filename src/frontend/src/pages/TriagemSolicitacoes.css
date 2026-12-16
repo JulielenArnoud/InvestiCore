@@ -1,0 +1,204 @@
+.triage-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  text-align: left;
+}
+
+.triage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.triage-page .triage-eyebrow {
+  margin: 0 0 4px;
+  color: #60a5fa;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.triage-page .triage-title {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 32px;
+}
+
+.triage-page .triage-subtitle {
+  margin: 0;
+  color: #e5e7eb;
+}
+
+.triage-refresh {
+  padding: 8px 16px;
+  border: 1px solid #1e40af;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e40af;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.triage-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.triage-filter {
+  padding: 8px 14px;
+  border: 1px solid #94a3b8;
+  border-radius: 999px;
+  background: transparent;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.triage-filter--active {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #1e3a8a;
+  font-weight: 700;
+}
+
+.triage-page .triage-state {
+  color: #e5e7eb;
+}
+
+.triage-page .triage-error {
+  padding: 10px 14px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.triage-empty {
+  padding: 24px;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.triage-empty h2,
+.triage-empty p {
+  color: #111827;
+}
+
+.triage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.triage-card {
+  padding: 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.triage-card p {
+  margin: 8px 0;
+  color: #111827;
+}
+
+.triage-card .triage-date {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.triage-card .triage-reason {
+  color: #b91c1c;
+}
+
+.triage-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.triage-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.triage-badge--pending,
+.triage-badge--under_review {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.triage-badge--accepted {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.triage-badge--rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.triage-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.triage-actions button {
+  padding: 8px 16px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.triage-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.triage-accept {
+  background: #166534;
+  color: #ffffff;
+}
+
+.triage-reject {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.triage-cancel {
+  background: #ffffff;
+  border-color: #d1d5db !important;
+  color: #111827;
+}
+
+.triage-reject-form {
+  margin-top: 12px;
+}
+
+.triage-reject-form label {
+  display: block;
+  margin-bottom: 6px;
+  color: #111827;
+  font-weight: 600;
+}
+
+.triage-reject-form textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111827;
+  font: inherit;
+  box-sizing: border-box;
+}

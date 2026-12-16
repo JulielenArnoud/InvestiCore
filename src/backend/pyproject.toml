@@ -1,0 +1,29 @@
+[project]
+name = "investicore-backend"
+version = "0.1.0"
+description = "Backend for InvestiCore system"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "cryptography>=43.0.0",
+    "fastapi>=0.141.1",
+    "pydantic[email]>=2.13.5",
+    "python-dotenv>=1.0.1",
+    "python-jose[cryptography]>=3.5.0",
+    "python-multipart>=0.0.32",
+    "sqlalchemy>=2.0.54",
+    "uvicorn>=0.52.4",
+]
+
+[dependency-groups]
+dev = [
+    "alembic>=1.20.0",
+    "httpx>=0.28.1",
+    "pytest>=9.1.1",
+    "ruff>=0.16.7",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,44 @@
+# Cache e arquivos compilados do Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Testes e linters
+.pytest_cache/
+.ruff_cache/
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Configurações locais e segredos
+.env
+.env.*
+!.env.example
+
+# IDEs e editores
+.idea/
+.vscode/
+
+# Bancos de dados locais (SQLite)
+*.db
+*.sqlite
+*.sqlite3
+
+# Dependências do Node
+node_modules/
+
+# Build do frontend
+dist/
+conflitos*.txt
+dev_*.txt
+
+*.db
+
+src/backend/var/
+
+src/backend/var/

@@ -1,0 +1,200 @@
+import unittest
+from datetime import date
+from uuid import uuid4
+
+from app.domain.user import User
+from app.domain.task import Task
+from app.domain.invoice import Invoice
+from app.domain.investigated_entity import (
+    InvestigatedEntity,
+    InvestigatedEntityType,
+)
+from app.domain.field_activity import FieldActivity
+from app.domain.expense import Expense
+from app.domain.evidence import Evidence
+from app.domain.case import Case
+
+from app.domain.profiles.investigator import Investigator
+from app.domain.profiles.head_of_investigation import HeadOfInvestigation
+from app.domain.profiles.forensic_expert import ForensicExpert
+from app.domain.profiles.client import Client
+from app.domain.profiles.back_office_analyst import BackOfficeAnalyst
+
+
+class TestClassCreation(unittest.TestCase):
+
+    def test_create_investigated_entity(self):
+        entity = InvestigatedEntity(
+            entity_id=1,
+            name="Empresa XYZ Ltda",
+            entity_type=InvestigatedEntityType.ORGANIZATION,
+            document="12.345.678/0001-90",
+            address="Av. Paulista, 1000",
+        )
+        self.assertEqual(entity.name, "Empresa XYZ Ltda")
+        self.assertEqual(
+            entity.entity_type,
+            InvestigatedEntityType.ORGANIZATION,
+        )
+        self.assertEqual(entity.entity_id, 1)
+
+    def test_create_user(self):
+        user = User(
+            user_id=101,
+            name="Agente Smith",
+            email="smith@investigacao.com",
+            access_level="Administrador",
+        )
+        self.assertEqual(user.name, "Agente Smith")
+        self.assertEqual(user.access_level, "Administrador")
+        self.assertFalse(hasattr(user, "password"))
+
+    def test_create_case(self):
+        case = Case(
+            case_id=500,
+            title="Fraude Corporativa",
+            description="Investigação de desvio de fundos",
+            status="Em Andamento",
+            opening_date=date(2023, 10, 1),
+            closing_date=date(2023, 12, 31),
+            priority="Alta",
+            secrecy_level="Confidencial",
+        )
+        self.assertEqual(case.title, "Fraude Corporativa")
+        self.assertEqual(case.status, "Em Andamento")
+        self.assertEqual(case.opening_date, date(2023, 10, 1))
+
+    def test_create_task(self):
+        task = Task(
+            task_id=99,
+            description="Coletar depoimento de testemunha",
+            status="Pendente",
+            deadline=date(2023, 10, 15),
+            priority="Média",
+        )
+        self.assertEqual(task.description, "Coletar depoimento de testemunha")
+        self.assertEqual(task.status, "Pendente")
+
+    def test_create_evidence(self):
+        evidence = Evidence(
+            dossier_id=uuid4(),
+            filename="extrato.pdf",
+            content_type="application/pdf",
+            content=b"%PDF-1.4 conteudo de teste",
+            uploaded_by="perito-teste",
+        )
+        self.assertEqual(evidence.filename, "extrato.pdf")
+        self.assertEqual(evidence.content_type, "application/pdf")
+        self.assertTrue(evidence.verify_integrity())
+
+    def test_create_expense(self):
+        expense = Expense(
+            expense_id=45,
+            description="Passagem aérea",
+            amount=1500.50,
+            date=date(2023, 10, 3),
+            type="Viagem",
+        )
+        self.assertEqual(expense.amount, 1500.50)
+        self.assertEqual(expense.type, "Viagem")
+
+    def test_create_invoice(self):
+        invoice = Invoice(
+            invoice_id=300,
+            total_amount=5000.00,
+            issue_date=date(2023, 10, 10),
+            payment_status="Pendente",
+        )
+        self.assertEqual(invoice.total_amount, 5000.00)
+        self.assertEqual(invoice.payment_status, "Pendente")
+
+    def test_create_field_activity(self):
+        activity = FieldActivity(
+            activity_id=1,
+            description="Vigilância na residência do suspeito",
+            execution_date=date(2023, 10, 12),
+            location="Rua das Flores, 123",
+            observations="Nenhuma movimentação suspeita até o momento.",
+        )
+        self.assertEqual(
+            activity.description,
+            "Vigilância na residência do suspeito",
+        )
+        self.assertEqual(activity.location, "Rua das Flores, 123")
+
+    def test_create_client(self):
+        client = Client(
+            client_id=50,
+            name="Carlos Silva",
+            email="carlos.silva@email.com",
+        )
+        self.assertEqual(client.client_id, 50)
+        self.assertEqual(client.name, "Carlos Silva")
+        self.assertEqual(client.email, "carlos.silva@email.com")
+        self.assertFalse(hasattr(client, "phone"))
+        self.assertFalse(hasattr(client, "address"))
+
+    def test_create_back_office_analyst(self):
+        analyst = BackOfficeAnalyst(
+            user_id=201,
+            name="Mariana Costa",
+            email="mariana.costa@investigacao.com",
+            access_level="Analista",
+            sector="Financeiro",
+            responsibility_level="Alto",
+        )
+        self.assertEqual(analyst.user_id, 201)
+        self.assertEqual(analyst.name, "Mariana Costa")
+        self.assertEqual(analyst.access_level, "Analista")
+        self.assertEqual(analyst.sector, "Financeiro")
+        self.assertEqual(analyst.responsibility_level, "Alto")
+
+    def test_create_head_of_investigation(self):
+        head = HeadOfInvestigation(
+            user_id=301,
+            name="Roberto Almeida",
+            email="roberto.almeida@investigacao.com",
+            access_level="Chefe",
+            department="Departamento de Fraudes",
+            secrecy_level="Ultra Secreto",
+        )
+        self.assertEqual(head.name, "Roberto Almeida")
+        self.assertEqual(head.access_level, "Chefe")
+        self.assertEqual(head.department, "Departamento de Fraudes")
+        self.assertEqual(head.secrecy_level, "Ultra Secreto")
+
+    def test_create_investigator(self):
+        investigator = Investigator(
+            user_id=401,
+            name="Fernanda Lima",
+            email="fernanda.lima@investigacao.com",
+            access_level="Investigador",
+            registration_id=98765,
+            area_of_expertise="Crimes Cibernéticos",
+        )
+        self.assertEqual(investigator.name, "Fernanda Lima")
+        self.assertEqual(investigator.email, "fernanda.lima@investigacao.com")
+        self.assertEqual(investigator.registration_id, 98765)
+        self.assertEqual(
+            investigator.area_of_expertise,
+            "Crimes Cibernéticos",
+        )
+
+    def test_create_forensic_expert(self):
+        expert = ForensicExpert(
+            user_id=501,
+            name="Dr. Paulo Mendes",
+            email="paulo.mendes@investigacao.com",
+            access_level="Perito",
+            specialty="Balística",
+            professional_license="CRM-12345",
+        )
+        self.assertEqual(expert.name, "Dr. Paulo Mendes")
+        self.assertEqual(expert.access_level, "Perito")
+        self.assertEqual(expert.specialty, "Balística")
+        self.assertEqual(expert.professional_license, "CRM-12345")
+
+
+if __name__ == "__main__":
+    print("Executando testes de criação de classes...")
+    unittest.main()
